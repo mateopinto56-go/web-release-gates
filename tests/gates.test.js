@@ -179,6 +179,14 @@ test("llms.txt: generate preserves dash-leading summary text", () => {
   const optionName = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary=--summary", "--out", out);
   assert.equal(optionName.status, 0, optionName.stderr);
   assert.match(readFileSync(out, "utf8"), /^# Example\n\n> --summary\n/);
+
+  const intended = join(d, "intended-output.txt");
+  const rogue = join(d, "rogue-output.txt");
+  const optionLikeName = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "--out=" + rogue, "--summary", "A sample site.", "--out", intended);
+  assert.equal(optionLikeName.status, 0, optionLikeName.stderr);
+  assert.equal(existsSync(intended), true);
+  assert.equal(existsSync(rogue), false);
+  assert.match(readFileSync(intended, "utf8"), /^# --out=/);
 });
 
 test("llms.txt: generate refuses invalid generated content without writing it", () => {
