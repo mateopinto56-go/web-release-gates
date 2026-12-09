@@ -137,3 +137,9 @@ test("a11y-gate: self-test, good page passes, broken page fails", () => {
   assert.equal(cli("a11y-gate", bad, "--min-impact", "critical").status, 1);
   assert.equal(cli("a11y-gate").status, 2);
 });
+
+test("parsePage ignores HTML comments", () => {
+  const p = parsePage("<html lang=\"en\"><body><!-- <h1>old</h1><img src=\"a.png\"> --><h1>Hi</h1></body></html>");
+  assert.equal(p.h1, 1);
+  assert.equal(p.imagesWithoutAlt, 0);
+});
