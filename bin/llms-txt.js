@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// llms-txt generate DIR --site-url URL --name NAME [--summary TEXT] [--optional /prefix]... [--out FILE]
+// llms-txt generate DIR --site-url URL --name NAME --summary TEXT [--optional /prefix]... [--out FILE]
 // llms-txt check FILE
 // Builds llms.txt (https://llmstxt.org format) from the title and meta description of every built page,
 // or validates an existing file against that format. Exit 0 ok, 1 invalid, 2 usage error.
@@ -19,12 +19,24 @@ export function run(argv) {
     console.log(problems.length ? `${problems.length} problem(s)` : "OK: valid llms.txt");
     return problems.length ? 1 : 0;
   }
-  if (cmd === "generate" && target && existsSync(target) && opt("--site-url") && opt("--name")) {
+  if (cmd === "generate" && target && existsSync(target) && opt("--site-url") && opt("--name") && opt("--summary")) {
+    let siteUrl;
+    try { siteUrl = new URL(opt("--site-url")); } catch {}
+    if (!siteUrl || !["http:", "https:"].includes(siteUrl.protocol) || !siteUrl.hostname) {
+      console.error("--site-url must be an absolute http:// or https:// URL");
+      return 2;
+    }
     const text = generate(readPages(target), { name: opt("--name"), summary: opt("--summary"), siteUrl: opt("--site-url"), optional: all("--optional") });
+    const problems = validate(text);
+    if (problems.length) {
+      for (const problem of problems) console.error("FAIL " + problem);
+      console.error(`${problems.length} problem(s); output was not written`);
+      return 1;
+    }
     if (opt("--out")) { writeFileSync(opt("--out"), text); console.log("wrote " + opt("--out")); } else process.stdout.write(text);
     return 0;
   }
-  console.error("usage: llms-txt generate DIR --site-url URL --name NAME [--summary T] [--optional /p] [--out F] | llms-txt check FILE");
+  console.error("usage: llms-txt generate DIR --site-url URL --name NAME --summary T [--optional /p] [--out F] | llms-txt check FILE");
   return 2;
 }
 

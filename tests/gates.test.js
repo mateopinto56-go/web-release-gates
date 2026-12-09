@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -139,6 +139,31 @@ test("llms.txt: generate follows the format and validates; invalid files fail", 
   assert.ok(validate("no heading").length >= 2);
   assert.ok(validate("# T\n\n> s\n\n## S\n\n- not a link\n").some((p) => /malformed/.test(p)));
   assert.equal(cli("llms-txt").status, 2);
+});
+
+test("llms.txt: generate rejects invalid URLs and missing summaries as usage errors", () => {
+  const d = site({ "index.html": page() });
+  const out = join(d, "must-not-exist.txt");
+  const badUrl = cli("llms-txt", "generate", d, "--site-url", "example.com", "--name", "Example", "--summary", "A sample site.", "--out", out);
+  assert.equal(badUrl.status, 2);
+  assert.match(badUrl.stderr, /--site-url must be an absolute http:\/\/ or https:\/\//);
+  assert.equal(existsSync(out), false);
+
+  const noSummary = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--out", out);
+  assert.equal(noSummary.status, 2);
+  assert.match(noSummary.stderr, /--summary T/);
+  assert.equal(existsSync(out), false);
+});
+
+test("llms.txt: generate refuses invalid generated content without writing it", () => {
+  const d = site({ "index.html": page({ title: "" }) });
+  const out = join(d, "invalid-llms.txt");
+  const result = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary", "A sample site.", "--out", out);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /no H2 sections with link lists found/);
+  assert.match(result.stderr, /output was not written/);
+  assert.equal(existsSync(out), false);
+  assert.equal(result.stdout, "");
 });
 
 test("contrast ratio matches known WCAG values", () => {
