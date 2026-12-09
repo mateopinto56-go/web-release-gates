@@ -27,7 +27,9 @@ export function run(argv) {
     } else {
       const next = rest[i + 1];
       const nextKey = next?.includes("=") ? next.slice(0, next.indexOf("=")) : next;
-      if (next === undefined || (key !== "--name" && recognizedOptions.has(nextKey))) {
+      // --out accepts any single FILE token, including a filename that resembles an option.
+      // Other value options reject a missing operand when the next token is another option.
+      if (next === undefined || (key !== "--name" && key !== "--out" && recognizedOptions.has(nextKey))) {
         invalidOptions = true;
         continue;
       }
@@ -35,7 +37,9 @@ export function run(argv) {
       i++;
     }
     if (key === "--optional") optional.push(value);
-    else options.set(key, value);
+    // Keep the first value for singleton options; in particular, the first --out
+    // remains the destination instead of silently redirecting a successful write.
+    else if (!options.has(key)) options.set(key, value);
   }
   const opt = (key) => options.get(key);
   if (cmd === "check" && target && existsSync(target)) {

@@ -47,7 +47,7 @@ test("seo-gate passes a good site and fails each broken rule", () => {
   assert.equal(cli("seo-gate", good).status, 0);
   const cases = [
     ["title-length", page({ title: "Hi" })],
-    ["title-truncated", page({ title: "A title that was cut off with an ellipsis\u2026" })],
+    ["title-truncated", page({ title: "A title that was cut off with an ellipsis…" })],
     ["description", page({ desc: "" }).replace(/<meta name="description"[^>]*>/, "")],
     ["description-length", page({ desc: "short" })],
     ["canonical", page({ canonical: "" })],
@@ -187,6 +187,24 @@ test("llms.txt: generate preserves dash-leading summary text", () => {
   assert.equal(existsSync(intended), true);
   assert.equal(existsSync(rogue), false);
   assert.match(readFileSync(intended, "utf8"), /^# --out=/);
+});
+
+test("llms.txt: generate preserves option-like output filenames and first-output precedence", () => {
+  const d = site({ "index.html": page() });
+  const cliPath = join(ROOT, "bin", "llms-txt.js");
+  const optionLikeFile = spawnSync("node", [cliPath, "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary", "A sample site.", "--out", "--summary"], { cwd: d, encoding: "utf8" });
+  assert.equal(optionLikeFile.status, 0, optionLikeFile.stderr);
+  assert.equal(existsSync(join(d, "--summary")), true);
+  assert.match(readFileSync(join(d, "--summary"), "utf8"), /^# Example/);
+
+  const first = join(d, "first-output.txt");
+  const second = join(d, "second-output.txt");
+  writeFileSync(first, "old first output");
+  writeFileSync(second, "old second output");
+  const duplicateOutput = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary", "A sample site.", "--out", first, "--out", second);
+  assert.equal(duplicateOutput.status, 0, duplicateOutput.stderr);
+  assert.match(readFileSync(first, "utf8"), /^# Example/);
+  assert.equal(readFileSync(second, "utf8"), "old second output");
 });
 
 test("llms.txt: generate refuses invalid generated content without writing it", () => {
