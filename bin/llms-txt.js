@@ -12,6 +12,10 @@ import { readPages } from "../lib/html.js";
 export function run(argv) {
   const [cmd, target, ...rest] = argv.slice(2);
   const opt = (k) => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : undefined; };
+  const summaryIndex = rest.indexOf("--summary");
+  const summary = summaryIndex >= 0 ? rest[summaryIndex + 1] : undefined;
+  const recognizedOptions = new Set(["--site-url", "--name", "--summary", "--optional", "--out"]);
+  const missingSummary = summaryIndex >= 0 && (summary === undefined || recognizedOptions.has(summary));
   const all = (k) => rest.flatMap((v, i) => (v === k ? [rest[i + 1]] : []));
   if (cmd === "check" && target && existsSync(target)) {
     const problems = validate(readFileSync(target, "utf8"));
@@ -19,17 +23,17 @@ export function run(argv) {
     console.log(problems.length ? `${problems.length} problem(s)` : "OK: valid llms.txt");
     return problems.length ? 1 : 0;
   }
-  if (cmd === "generate" && target && existsSync(target) && opt("--site-url") && opt("--name") && opt("--summary")) {
+  if (cmd === "generate" && target && existsSync(target) && opt("--site-url") && opt("--name") && summary !== undefined && !missingSummary) {
     let siteUrl;
     try { siteUrl = new URL(opt("--site-url")); } catch {}
     if (!siteUrl || !["http:", "https:"].includes(siteUrl.protocol) || !siteUrl.hostname) {
       console.error("--site-url must be an absolute http:// or https:// URL");
       return 2;
     }
-    const text = generate(readPages(target), { name: opt("--name"), summary: opt("--summary"), siteUrl: opt("--site-url"), optional: all("--optional") });
+    const text = generate(readPages(target), { name: opt("--name"), summary, siteUrl: opt("--site-url"), optional: all("--optional") });
     const problems = validate(text);
     if (problems.length) {
-      for (const problem of problems) console.error("FAIL " + problem);
+      console.error("FAIL generated llms.txt does not satisfy the required format");
       console.error(`${problems.length} problem(s); output was not written`);
       return 1;
     }

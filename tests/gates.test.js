@@ -155,12 +155,30 @@ test("llms.txt: generate rejects invalid URLs and missing summaries as usage err
   assert.equal(existsSync(out), false);
 });
 
+test("llms.txt: generate rejects a missing summary operand before writing", () => {
+  const d = site({ "index.html": page() });
+  const out = join(d, "missing-summary.txt");
+  const result = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary", "--out", out);
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /--summary T/);
+  assert.equal(existsSync(out), false);
+});
+
+test("llms.txt: generate preserves dash-leading summary text", () => {
+  const d = site({ "index.html": page() });
+  const out = join(d, "dash-summary.txt");
+  const result = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary", "--A dash-leading summary.", "--out", out);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(readFileSync(out, "utf8"), /^# Example\n\n> --A dash-leading summary\./);
+});
+
 test("llms.txt: generate refuses invalid generated content without writing it", () => {
   const d = site({ "index.html": page({ title: "" }) });
   const out = join(d, "invalid-llms.txt");
   const result = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary", "A sample site.", "--out", out);
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /no H2 sections with link lists found/);
+  assert.match(result.stderr, /generated llms\.txt does not satisfy the required format/);
+  assert.doesNotMatch(result.stderr, /Home page|no H2 sections with link lists found/);
   assert.match(result.stderr, /output was not written/);
   assert.equal(existsSync(out), false);
   assert.equal(result.stdout, "");
