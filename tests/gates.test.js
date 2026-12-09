@@ -149,6 +149,11 @@ test("llms.txt: generate rejects invalid URLs and missing summaries as usage err
   assert.match(badUrl.stderr, /--site-url must be an absolute http:\/\/ or https:\/\//);
   assert.equal(existsSync(out), false);
 
+  const normalizedUrl = cli("llms-txt", "generate", d, "--site-url", "https:example.com", "--name", "Example", "--summary", "A sample site.", "--out", out);
+  assert.equal(normalizedUrl.status, 2);
+  assert.match(normalizedUrl.stderr, /--site-url must be an absolute http:\/\/ or https:\/\//);
+  assert.equal(existsSync(out), false);
+
   const noSummary = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--out", out);
   assert.equal(noSummary.status, 2);
   assert.match(noSummary.stderr, /--summary T/);
@@ -170,6 +175,10 @@ test("llms.txt: generate preserves dash-leading summary text", () => {
   const result = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary", "--A dash-leading summary.", "--out", out);
   assert.equal(result.status, 0, result.stderr);
   assert.match(readFileSync(out, "utf8"), /^# Example\n\n> --A dash-leading summary\./);
+
+  const optionName = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary=--summary", "--out", out);
+  assert.equal(optionName.status, 0, optionName.stderr);
+  assert.match(readFileSync(out, "utf8"), /^# Example\n\n> --summary\n/);
 });
 
 test("llms.txt: generate refuses invalid generated content without writing it", () => {
@@ -177,11 +186,21 @@ test("llms.txt: generate refuses invalid generated content without writing it", 
   const out = join(d, "invalid-llms.txt");
   const result = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary", "A sample site.", "--out", out);
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /generated llms\.txt does not satisfy the required format/);
-  assert.doesNotMatch(result.stderr, /Home page|no H2 sections with link lists found/);
+  assert.match(result.stderr, /no H2 sections with link lists found/);
   assert.match(result.stderr, /output was not written/);
   assert.equal(existsSync(out), false);
   assert.equal(result.stdout, "");
+});
+
+test("llms.txt: generated validation diagnostics are useful without echoing page content", () => {
+  const d = site({ "Private Section/private route.html": page({ title: "Private client record" }) });
+  const out = join(d, "private-llms.txt");
+  const result = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary", "A sample site.", "--out", out);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /link item does not match the required format/);
+  assert.match(result.stderr, /output was not written/);
+  assert.doesNotMatch(result.stderr, /Private Section|private route|Private client record|https:\/\/example\.com/);
+  assert.equal(existsSync(out), false);
 });
 
 test("contrast ratio matches known WCAG values", () => {
