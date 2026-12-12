@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -38,7 +38,7 @@ test("seo-gate passes a good site and fails each broken rule", () => {
   assert.equal(cli("seo-gate", good).status, 0);
   const cases = [
     ["title-length", page({ title: "Hi" })],
-    ["title-truncated", page({ title: "A title that was cut off with an ellipsis\u2026" })],
+    ["title-truncated", page({ title: "A title that was cut off with an ellipsis…" })],
     ["description", page({ desc: "" }).replace(/<meta name="description"[^>]*>/, "")],
     ["description-length", page({ desc: "short" })],
     ["canonical", page({ canonical: "" })],
@@ -84,6 +84,94 @@ test("llms.txt: generate follows the format and validates; invalid files fail", 
   assert.ok(validate("no heading").length >= 2);
   assert.ok(validate("# T\n\n> s\n\n## S\n\n- not a link\n").some((p) => /malformed/.test(p)));
   assert.equal(cli("llms-txt").status, 2);
+});
+
+test("llms.txt: generate rejects invalid URLs and missing summaries as usage errors", () => {
+  const d = site({ "index.html": page() });
+  const out = join(d, "must-not-exist.txt");
+  const badUrl = cli("llms-txt", "generate", d, "--site-url", "example.com", "--name", "Example", "--summary", "A sample site.", "--out", out);
+  assert.equal(badUrl.status, 2);
+  assert.match(badUrl.stderr, /--site-url must be an absolute http:\/\/ or https:\/\//);
+  assert.equal(existsSync(out), false);
+
+  const normalizedUrl = cli("llms-txt", "generate", d, "--site-url", "https:example.com", "--name", "Example", "--summary", "A sample site.", "--out", out);
+  assert.equal(normalizedUrl.status, 2);
+  assert.match(normalizedUrl.stderr, /--site-url must be an absolute http:\/\/ or https:\/\//);
+  assert.equal(existsSync(out), false);
+
+  const noSummary = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--out", out);
+  assert.equal(noSummary.status, 2);
+  assert.match(noSummary.stderr, /--summary T/);
+  assert.equal(existsSync(out), false);
+});
+
+test("llms.txt: generate rejects a missing summary operand before writing", () => {
+  const d = site({ "index.html": page() });
+  const out = join(d, "missing-summary.txt");
+  const result = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary", "--out", out);
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /--summary T/);
+  assert.equal(existsSync(out), false);
+});
+
+test("llms.txt: generate preserves dash-leading summary text", () => {
+  const d = site({ "index.html": page() });
+  const out = join(d, "dash-summary.txt");
+  const result = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary", "--A dash-leading summary.", "--out", out);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(readFileSync(out, "utf8"), /^# Example\n\n> --A dash-leading summary\./);
+
+  const optionName = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary=--summary", "--out", out);
+  assert.equal(optionName.status, 0, optionName.stderr);
+  assert.match(readFileSync(out, "utf8"), /^# Example\n\n> --summary\n/);
+
+  const intended = join(d, "intended-output.txt");
+  const rogue = join(d, "rogue-output.txt");
+  const optionLikeName = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "--out=" + rogue, "--summary", "A sample site.", "--out", intended);
+  assert.equal(optionLikeName.status, 0, optionLikeName.stderr);
+  assert.equal(existsSync(intended), true);
+  assert.equal(existsSync(rogue), false);
+  assert.match(readFileSync(intended, "utf8"), /^# --out=/);
+});
+
+test("llms.txt: generate preserves option-like output filenames and first-output precedence", () => {
+  const d = site({ "index.html": page() });
+  const cliPath = join(ROOT, "bin", "llms-txt.js");
+  const optionLikeFile = spawnSync("node", [cliPath, "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary", "A sample site.", "--out", "--summary"], { cwd: d, encoding: "utf8" });
+  assert.equal(optionLikeFile.status, 0, optionLikeFile.stderr);
+  assert.equal(existsSync(join(d, "--summary")), true);
+  assert.match(readFileSync(join(d, "--summary"), "utf8"), /^# Example/);
+
+  const first = join(d, "first-output.txt");
+  const second = join(d, "second-output.txt");
+  writeFileSync(first, "old first output");
+  writeFileSync(second, "old second output");
+  const duplicateOutput = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary", "A sample site.", "--out", first, "--out", second);
+  assert.equal(duplicateOutput.status, 0, duplicateOutput.stderr);
+  assert.match(readFileSync(first, "utf8"), /^# Example/);
+  assert.equal(readFileSync(second, "utf8"), "old second output");
+});
+
+test("llms.txt: generate refuses invalid generated content without writing it", () => {
+  const d = site({ "index.html": page({ title: "" }) });
+  const out = join(d, "invalid-llms.txt");
+  const result = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary", "A sample site.", "--out", out);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /no H2 sections with link lists found/);
+  assert.match(result.stderr, /output was not written/);
+  assert.equal(existsSync(out), false);
+  assert.equal(result.stdout, "");
+});
+
+test("llms.txt: generated validation diagnostics are useful without echoing page content", () => {
+  const d = site({ "Private Section/private route.html": page({ title: "Private client record" }) });
+  const out = join(d, "private-llms.txt");
+  const result = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary", "A sample site.", "--out", out);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /link item does not match the required format/);
+  assert.match(result.stderr, /output was not written/);
+  assert.doesNotMatch(result.stderr, /Private Section|private route|Private client record|https:\/\/example\.com/);
+  assert.equal(existsSync(out), false);
 });
 
 test("contrast ratio matches known WCAG values", () => {
