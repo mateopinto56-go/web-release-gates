@@ -9,6 +9,7 @@ import { parsePage, routeOf } from "../lib/html.js";
 import { generate, validate } from "../lib/llms.js";
 import { ratio, passes } from "../lib/contrast.js";
 import { checkJsonLd, parseRobots, crawlerAccess } from "../lib/ai.js";
+import { audit as auditA11y } from "../lib/axe.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const cli = (tool, ...args) => spawnSync("node", [join(ROOT, "bin", tool + ".js"), ...args], { encoding: "utf8" });
@@ -188,4 +189,16 @@ test("a11y-gate: popover does not hide an svg", () => {
   const r = cli("a11y-gate", site({ "index.html": page('<svg popover role="img"></svg>') }));
   assert.equal(r.status, 1, r.stdout);
   assert.match(r.stdout, /\[svg-img-alt\]/);
+});
+
+test("a11y-gate validates --min-impact and accepts case-insensitive values", async () => {
+  // Page with a moderate 'region' violation (h1 outside a landmark) and no serious/critical violations
+  const moderateOnly = site({ "index.html": page() });
+  assert.equal(cli("a11y-gate", moderateOnly, "--min-impact", "moderate").status, 1);
+  assert.equal(cli("a11y-gate", moderateOnly, "--min-impact", "serious").status, 0);
+  assert.equal(cli("a11y-gate", moderateOnly, "--min-impact", "Serious").status, 0);
+  assert.equal(cli("a11y-gate", moderateOnly, "--min-impact", "high").status, 2);
+  assert.equal(cli("a11y-gate", moderateOnly, "--min-impact").status, 2);
+  await assert.rejects(() => auditA11y(page(), { minImpact: "high" }), RangeError);
+  await assert.rejects(() => auditA11y(page(), { minImpact: null }), RangeError);
 });
