@@ -20,7 +20,8 @@
   },
   "dependencies": {
     "axe-core": "^4.10.0",
-    "jsdom": "^27.4.0"
+    "jsdom": "^27.4.0",
+    "parse5": "^8.0.0"
   },
   "repository": {
     "type": "git",
