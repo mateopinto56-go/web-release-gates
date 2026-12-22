@@ -35,7 +35,7 @@ Releases are also published to GitHub Packages. The registry asks you to log in 
 
 ```sh
 npm login --scope=@mateopinto56-go --auth-type=legacy --registry=https://npm.pkg.github.com
-npm install --save-dev @mateopinto56-go/web-release-gates
+npm install --save-dev --@mateopinto56-go:registry=https://npm.pkg.github.com @mateopinto56-go/web-release-gates
 ./node_modules/.bin/seo-gate dist   # also: llms-txt, ai-readiness, a11y-gate, contrast
 ```
 

@@ -35,7 +35,7 @@ Cada versión se publica también en GitHub Packages. El registro pide iniciar s
 
 ```sh
 npm login --scope=@mateopinto56-go --auth-type=legacy --registry=https://npm.pkg.github.com
-npm install --save-dev @mateopinto56-go/web-release-gates
+npm install --save-dev --@mateopinto56-go:registry=https://npm.pkg.github.com @mateopinto56-go/web-release-gates
 ./node_modules/.bin/seo-gate dist   # también: llms-txt, ai-readiness, a11y-gate, contrast
 ```
 
