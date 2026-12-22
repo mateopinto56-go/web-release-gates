@@ -1,7 +1,7 @@
 // A misspelled option or an unusable value must be a usage error (2), never a gate that passes without checking it.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -68,4 +68,16 @@ test("a repeated option keeps its first value", () => {
   const d = site();
   assert.equal(cli("a11y-gate", d, "--min-impact", "moderate", "--min-impact", "critical").status, 1);
   assert.equal(cli("a11y-gate", d, "--min-impact", "critical", "--min-impact", "moderate").status, 0);
+});
+
+test("a path that cannot be read or written exits with 2, without a stack trace", () => {
+  const d = site();
+  const file = join(d, "index.html");
+  usageError(/index\.html/, "a11y-gate", file);
+  usageError(/index\.html/, "llms-txt", "generate", file, ...GENERATE);
+  usageError(/directory/, "llms-txt", "check", d);
+  usageError(/no-such-folder/, "llms-txt", "generate", d, ...GENERATE, "--out", join(d, "no-such-folder", "llms.txt"));
+  const odd = site();
+  mkdirSync(join(odd, "robots.txt"));
+  usageError(/directory/, "ai-readiness", odd);
 });

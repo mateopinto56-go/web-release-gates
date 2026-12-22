@@ -3,7 +3,7 @@
 // WCAG contrast ratio of two colors (#rgb, #rrggbb or rgb(r,g,b)). Exit 0 passes, 1 fails, 2 usage error.
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { readArgs } from "../lib/args.js";
+import { main, readArgs } from "../lib/args.js";
 import { passes } from "../lib/contrast.js";
 
 const USAGE = "usage: contrast FG BG [--level AA|AAA] [--large]";
@@ -21,4 +21,4 @@ export function run(argv) {
   } catch (e) { console.error(e.message); return 2; }
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) process.exit(run(process.argv));
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main(run);

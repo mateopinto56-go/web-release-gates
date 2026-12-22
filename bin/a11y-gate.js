@@ -8,7 +8,7 @@
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { existsSync, readFileSync } from "node:fs";
-import { readArgs } from "../lib/args.js";
+import { main, readArgs } from "../lib/args.js";
 import { audit, BROKEN_PAGE, IMPACT } from "../lib/axe.js";
 import { readPages } from "../lib/html.js";
 
@@ -39,4 +39,4 @@ export async function run(argv) {
   return bad.length ? 1 : 0;
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) run(process.argv).then((c) => process.exit(c));
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main(run);

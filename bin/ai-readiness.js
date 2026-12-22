@@ -2,12 +2,12 @@
 // ai-readiness DIR [--require-llms] [--crawlers GPTBot,ClaudeBot,...] [--json]
 // Static audit of a built site for automated crawlers: robots.txt (per-crawler access, sitemap line), sitemap.xml,
 // llms.txt format, and JSON-LD well-formedness (required properties per type). Rules and sources: see README.
-// Exit 0 no failures (warnings allowed), 1 failures, 2 usage error.
+// Exit 0 no failures (warnings allowed), 1 failures, 2 usage or read error.
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { readArgs } from "../lib/args.js";
+import { main, readArgs } from "../lib/args.js";
 import { AI_CRAWLERS, checkJsonLd, crawlerAccess, parseRobots } from "../lib/ai.js";
 import { readPages } from "../lib/html.js";
 import { validate } from "../lib/llms.js";
@@ -61,4 +61,4 @@ export function run(argv) {
   return fails.length ? 1 : 0;
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) process.exit(run(process.argv));
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main(run);

@@ -5,7 +5,7 @@
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { readArgs } from "../lib/args.js";
+import { main, readArgs } from "../lib/args.js";
 import { DEFAULTS, checkSite } from "../lib/rules.js";
 import { readPages } from "../lib/html.js";
 
@@ -44,4 +44,4 @@ export function run(argv) {
   return problems.length ? 1 : 0;
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) process.exit(run(process.argv));
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main(run);

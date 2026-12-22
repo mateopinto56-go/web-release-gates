@@ -3,10 +3,11 @@
 // llms-txt check FILE
 // Options also accept --option=VALUE, which is how to pass a value that is itself the name of an option.
 // Builds llms.txt (https://llmstxt.org format) from the title and meta description of every built page,
-// or validates an existing file against that format. Exit 0 ok, 1 invalid, 2 usage error.
+// or validates an existing file against that format. Exit 0 ok, 1 invalid, 2 usage, read or write error.
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { main } from "../lib/args.js";
 import { generate, validate } from "../lib/llms.js";
 import { readPages } from "../lib/html.js";
 
@@ -90,4 +91,4 @@ export function run(argv) {
   return 2;
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) process.exit(run(process.argv));
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main(run);
