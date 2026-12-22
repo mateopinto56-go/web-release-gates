@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -425,3 +425,24 @@ test("comment-like text that a browser does not treat as a comment is kept", () 
   assert.equal(offsets.h1, 1);
   assert.equal(offsets.imagesWithoutAlt, 0);
 });
+
+// npm and npx start the tools through links without .js. Each call here must fail, so a tool that does nothing cannot pass.
+for (const [tool, ...args] of [
+  ["seo-gate", site({ "index.html": page({ h1: 0 }) })],
+  ["llms-txt", "check", join(tmpdir(), "no-such-llms.txt")],
+  ["ai-readiness"],
+  ["a11y-gate", site({ "index.html": page({ lang: "" }) })],
+  ["contrast", "#777", "#888"],
+]) {
+  test(`${tool}: a symlink without .js gives the same output and exit code as the script`, () => {
+    const link = join(mkdtempSync(join(tmpdir(), "gates-link-")), tool);
+    symlinkSync(join(ROOT, "bin", tool + ".js"), link);
+    const direct = cli(tool, ...args);
+    const linked = spawnSync("node", [link, ...args], { encoding: "utf8" });
+    assert.notEqual(direct.status, 0);
+    assert.notEqual(direct.stdout + direct.stderr, "");
+    // Node writes its process id in the warnings of a dependency
+    const result = (r) => [r.status, r.stdout, r.stderr.replace(/\(node:\d+\)/g, "(node)")];
+    assert.deepEqual(result(linked), result(direct));
+  });
+}
