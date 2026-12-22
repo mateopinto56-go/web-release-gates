@@ -76,7 +76,7 @@ contrast FG BG [--level AA|AAA] [--large]
 
 Códigos de salida: `0` pasa, `1` hay problemas, `2` error de uso, o un archivo o carpeta que no se puede leer o escribir. Una opción que no existe o un argumento de más es un error de uso, así que un error al teclear no pasa por un resultado limpio. Úsalos como pasos de CI.
 
-`ai-readiness` falla (`1`) cuando `robots.txt` bloquea a todos los rastreadores, `llms.txt` no es válido o un bloque JSON-LD está mal. Solo avisa, y sale con `0`, cuando falta `robots.txt`, su línea `Sitemap`, el sitemap o `llms.txt`; con `--require-llms`, que falte `llms.txt` es un fallo. El acceso de cada rastreador con nombre solo se informa.
+`ai-readiness` falla (`1`) cuando `robots.txt` bloquea a todos los rastreadores, `llms.txt` no es válido o un bloque JSON-LD está mal. Solo avisa, y sale con `0`, cuando falta `robots.txt`, su línea `Sitemap`, el sitemap o `llms.txt`; con `--require-llms`, que falte `llms.txt` es un fallo. El acceso de cada rastreador con nombre solo se informa. Una carpeta sin páginas HTML sale con `2`.
 
 ## Reglas y fuentes
 

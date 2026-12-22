@@ -9,7 +9,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { main, readArgs } from "../lib/args.js";
 import { AI_CRAWLERS, checkJsonLd, crawlerAccess, parseRobots } from "../lib/ai.js";
-import { readPages } from "../lib/html.js";
+import { readPages, walkHtml } from "../lib/html.js";
 import { validate } from "../lib/llms.js";
 
 const USAGE = "usage: ai-readiness DIR [--require-llms] [--crawlers A,B] [--json]";
@@ -46,6 +46,7 @@ export function run(argv) {
   if (!args) return 2;
   const [dir] = args.operands;
   if (!dir || !existsSync(dir) || !statSync(dir).isDirectory()) { console.error(USAGE); return 2; }
+  if (walkHtml(dir).length === 0) { console.error("no HTML pages found in " + dir); return 2; }
   let crawlers = AI_CRAWLERS;
   if (args.values.crawlers !== undefined) {
     crawlers = args.values.crawlers.split(",").map((s) => s.trim()).filter(Boolean);
