@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { checkJsonLd } from "../lib/ai.js";
 import { generate } from "../lib/llms.js";
 import { checkPage, DEFAULTS } from "../lib/rules.js";
+import { passes } from "../lib/contrast.js";
 
 const ld = (o) => checkJsonLd(JSON.stringify({ "@context": "https://schema.org", ...o }));
 
@@ -51,4 +52,11 @@ test('robots "none" is treated as noindex', () => {
   assert.deepEqual(checkPage(p("NOFOLLOW, None"), DEFAULTS), []);
   assert.ok(checkPage(p("max-image-preview:none"), DEFAULTS).length > 0);
   assert.equal(generate([p("none")].map((x) => ({ ...x, title: "t" })), { name: "x", siteUrl: "https://example.com" }), "# x\n");
+});
+
+test("contrast never shows a failing ratio rounded up to the threshold", () => {
+  const r = passes("#1b8577", "#ffffff");
+  assert.equal(r.passed, false);
+  assert.ok(r.ratio < r.need, String(r.ratio));
+  assert.equal(passes("#000000", "#ffffff").ratio, 21);
 });
