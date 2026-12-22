@@ -107,6 +107,23 @@ test("seo-gate usage errors", () => {
   }
 });
 
+test("seo-gate and ai-readiness: option values that are not usable are usage errors", () => {
+  const d = site({ "index.html": page() });
+  const c = site({ "list.json": "[1]", "text.json": '"abc"' });
+  for (const [tool, ...args] of [
+    ["seo-gate", d, "--config", c],
+    ["seo-gate", d, "--config", join(c, "list.json")],
+    ["seo-gate", d, "--config", join(c, "text.json")],
+    ["seo-gate", d, "--config", "--json"],
+    ["ai-readiness", d, "--crawlers", ","],
+    ["ai-readiness", d, "--crawlers", "--json"],
+  ]) {
+    const r = cli(tool, ...args);
+    assert.equal(r.status, 2, `${tool} ${args.join(" ")}: ${r.stderr}`);
+    assert.doesNotMatch(r.stderr, /\n\s+at /);
+  }
+});
+
 test("llms.txt: generate follows the format and validates; invalid files fail", () => {
   const d = site({ "index.html": page({ title: "Home page of the example" }), "guides/start/index.html": page({ title: "Getting started guide", canonical: "https://example.com/guides/start/" }),
     "legal/index.html": page({ title: "Legal notice for the site", canonical: "https://example.com/legal/" }) });
