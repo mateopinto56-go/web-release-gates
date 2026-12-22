@@ -173,3 +173,19 @@ test("JSON-LD @graph root requires @context", () => {
   // @graph without @context should fail (inconsistent with plain object handling)
   assert.ok(checkJsonLd('{"@graph":[{"@type":"Organization","name":"X"}]}').some((p) => /@context/.test(p)));
 });
+
+test("a11y-gate: a page whose only defect is a marquee fails", () => {
+  const page = (body) => `<!doctype html><html lang="en"><head><title>Offers</title></head><body><main><h1>Offers</h1>${body}</main></body></html>`;
+  const r = cli("a11y-gate", site({ "index.html": page("<marquee>Sale today</marquee>") }));
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout, /\[marquee\]/);
+  assert.equal(cli("a11y-gate", site({ "index.html": page("<math><marquee>x</marquee></math>") })).stderr.includes("TypeError"), false);
+  assert.equal(cli("a11y-gate", site({ "index.html": page('<marquee style="display: none">Sale today</marquee>') })).status, 0);
+});
+
+test("a11y-gate: popover does not hide an svg", () => {
+  const page = (body) => `<!doctype html><html lang="en"><head><title>Icons</title></head><body><main><h1>Icons</h1>${body}</main></body></html>`;
+  const r = cli("a11y-gate", site({ "index.html": page('<svg popover role="img"></svg>') }));
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout, /\[svg-img-alt\]/);
+});
