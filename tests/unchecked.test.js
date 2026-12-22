@@ -62,6 +62,8 @@ test("JSON-LD is read when the type has no quotes", () => {
       assert.equal(cli(tool, bad).status, 1, tool + type); assert.equal(cli(tool, good).status, 0, tool + type);
     }
   }
+  const glued = site({ "index.html": page({ head: '<script id="a"type="application/ld+json">{broken</script>' }) }); // no space before type: browsers read it
+  for (const tool of ["ai-readiness", "seo-gate"]) assert.equal(cli(tool, glued).status, 1, tool);
   const other = site({ "index.html": page({ head: "<script type=application/ld+jsonx>{broken</script><script data-type=application/ld+json>{broken</script>" }) });
   assert.equal(cli("seo-gate", other).status, 0); // not JSON-LD
 });
