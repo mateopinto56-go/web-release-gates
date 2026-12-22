@@ -182,3 +182,10 @@ test("a11y-gate: a page whose only defect is a marquee fails", () => {
   assert.equal(cli("a11y-gate", site({ "index.html": page("<math><marquee>x</marquee></math>") })).stderr.includes("TypeError"), false);
   assert.equal(cli("a11y-gate", site({ "index.html": page('<marquee style="display: none">Sale today</marquee>') })).status, 0);
 });
+
+test("a11y-gate: popover does not hide an svg", () => {
+  const page = (body) => `<!doctype html><html lang="en"><head><title>Icons</title></head><body><main><h1>Icons</h1>${body}</main></body></html>`;
+  const r = cli("a11y-gate", site({ "index.html": page('<svg popover role="img"></svg>') }));
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout, /\[svg-img-alt\]/);
+});
