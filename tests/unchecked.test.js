@@ -53,3 +53,15 @@ test("seo-gate: a name it does not know in the configuration gives a warning", (
   const example = JSON.parse(readFileSync(join(ROOT, "examples", "gate.example.json"), "utf8"));
   for (const value of [DEFAULTS, example, {}, { title: null }]) assert.equal(run(value).stderr, "");
 });
+
+test("JSON-LD is read when the type has no quotes", () => {
+  for (const type of ["application/ld+json", " application/ld+json", '"application/ld+json; charset=utf-8"', "'application/ld+json'"]) {
+    const head = (json) => ({ head: `<script id=a type=${type}>${json}</script>` });
+    const bad = site({ "index.html": page(head("{broken")) }), good = site({ "index.html": page(head('{"@context":"https://schema.org","@type":"Thing","name":"x"}')) });
+    for (const tool of ["ai-readiness", "seo-gate"]) {
+      assert.equal(cli(tool, bad).status, 1, tool + type); assert.equal(cli(tool, good).status, 0, tool + type);
+    }
+  }
+  const other = site({ "index.html": page({ head: "<script type=application/ld+jsonx>{broken</script><script data-type=application/ld+json>{broken</script>" }) });
+  assert.equal(cli("seo-gate", other).status, 0); // not JSON-LD
+});
