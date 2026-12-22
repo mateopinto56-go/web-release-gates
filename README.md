@@ -26,7 +26,7 @@ Tell us what you run today and you get scope and timeline before any work starts
 
 ```sh
 git clone <this repo> && cd web-release-gates && npm ci
-npx seo-gate dist            # or: node bin/seo-gate.js dist
+node bin/seo-gate.js /path/to/your-site/dist
 ```
 
 Node 20+.
@@ -36,8 +36,10 @@ Releases are also published to GitHub Packages. The registry asks you to log in 
 ```sh
 npm login --scope=@mateopinto56-go --auth-type=legacy --registry=https://npm.pkg.github.com
 npm install --save-dev @mateopinto56-go/web-release-gates
-npx seo-gate dist            # also: llms-txt, ai-readiness, a11y-gate, contrast
+./node_modules/.bin/seo-gate dist   # also: llms-txt, ai-readiness, a11y-gate, contrast
 ```
+
+Do not use `npx seo-gate`: if this package is not installed in the current folder, `npx` can download the unrelated `seo-gate` package from npmjs.com. The same goes for `ai-readiness`, `a11y-gate` and `contrast`, which are also other authors' packages there.
 
 ## Examples
 

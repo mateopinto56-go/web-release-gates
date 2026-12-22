@@ -26,7 +26,7 @@ Cuéntanos qué usas hoy y te respondemos con alcance y plazo antes de empezar: 
 
 ```sh
 git clone <este repositorio> && cd web-release-gates && npm ci
-npx seo-gate dist            # o: node bin/seo-gate.js dist
+node bin/seo-gate.js /ruta/a/tu-sitio/dist
 ```
 
 Node 20+.
@@ -36,8 +36,10 @@ Cada versión se publica también en GitHub Packages. El registro pide iniciar s
 ```sh
 npm login --scope=@mateopinto56-go --auth-type=legacy --registry=https://npm.pkg.github.com
 npm install --save-dev @mateopinto56-go/web-release-gates
-npx seo-gate dist            # también: llms-txt, ai-readiness, a11y-gate, contrast
+./node_modules/.bin/seo-gate dist   # también: llms-txt, ai-readiness, a11y-gate, contrast
 ```
+
+No uses `npx seo-gate`: si este paquete no está instalado en la carpeta actual, `npx` puede descargar de npmjs.com el paquete `seo-gate`, que es de otro autor y no tiene relación con este. Lo mismo pasa con `ai-readiness`, `a11y-gate` y `contrast`, que allí también son de otros autores.
 
 ## Ejemplos
 
