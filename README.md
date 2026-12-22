@@ -9,8 +9,8 @@ Five small command-line gates to run on a **built static site** (a `dist/` folde
 | `seo-gate` | Per page: title and meta description (presence, length range, not cut off with an ellipsis), one `rel=canonical` (absolute https), exactly one `<h1>`, `lang`, images with `alt`, JSON-LD is valid JSON; across the site: duplicate titles and descriptions. |
 | `llms-txt` | `generate` an `llms.txt` from the title and description of every built page, or `check` an existing file against the format. |
 | `ai-readiness` | `robots.txt` (access of named crawlers, `Sitemap` line), `sitemap.xml`, `llms.txt` format, and JSON-LD well-formedness (required properties per type). |
-| `a11y-gate` | [axe-core](https://github.com/dequelabs/axe-core) on every page, with a `--self-test` that proves the gate fails on a page with seeded defects. |
-| `contrast` | WCAG contrast ratio of two colors, AA or AAA, normal or large text. |
+| `a11y-gate` | [axe-core](https://github.com/dequelabs/axe-core) on every page, except color contrast, which needs a real browser. Its `--self-test` proves that the gate fails on a page with seeded defects. |
+| `contrast` | WCAG contrast ratio of two colors that you type, AA or AAA, normal or large text. It does not read your pages. |
 
 ## We install it for you
 

@@ -9,8 +9,8 @@ Cinco compuertas pequeñas de línea de comandos para ejecutar sobre un **sitio 
 | `seo-gate` | Por página: título y meta descripción (presencia, rango de longitud, sin cortar con puntos suspensivos), un solo `rel=canonical` (https absoluto), exactamente un `<h1>`, `lang`, imágenes con `alt`, JSON-LD con JSON válido; en todo el sitio: títulos y descripciones duplicados. |
 | `llms-txt` | `generate` crea un `llms.txt` con el título y la descripción de cada página construida, o `check` valida un archivo existente contra el formato. |
 | `ai-readiness` | `robots.txt` (acceso de rastreadores con nombre, línea `Sitemap`), `sitemap.xml`, formato de `llms.txt` y JSON-LD bien formado (propiedades requeridas por tipo). |
-| `a11y-gate` | [axe-core](https://github.com/dequelabs/axe-core) en cada página, con un `--self-test` que demuestra que la compuerta falla ante una página con defectos sembrados. |
-| `contrast` | Razón de contraste WCAG de dos colores, AA o AAA, texto normal o grande. |
+| `a11y-gate` | [axe-core](https://github.com/dequelabs/axe-core) en cada página, salvo el contraste de color, que necesita un navegador real. Su `--self-test` demuestra que la compuerta falla ante una página con defectos sembrados. |
+| `contrast` | Razón de contraste WCAG de dos colores que escribes tú, AA o AAA, texto normal o grande. No lee tus páginas. |
 
 ## Lo instalamos por ti
 
