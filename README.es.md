@@ -29,7 +29,7 @@ git clone <este repositorio> && cd web-release-gates && npm ci
 npx seo-gate dist            # o: node bin/seo-gate.js dist
 ```
 
-Node 20+.
+Node 20.19+, 22.12+ o 24+.
 
 Cada versión se publica también en GitHub Packages. El registro pide iniciar sesión incluso para paquetes públicos: usa tu usuario de GitHub y, como contraseña, un token personal (classic) con `read:packages` ([documentación de GitHub](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry)).
 
@@ -40,6 +40,8 @@ npx seo-gate dist            # también: llms-txt, ai-readiness, a11y-gate, cont
 ```
 
 ## Ejemplos
+
+`dist` no forma parte de este repositorio: es la salida de compilación de tu propio sitio. Cambia `dist` por la carpeta que contiene tu HTML compilado (si no existe, `seo-gate` imprime su uso y sale con `2`).
 
 ```sh
 node bin/seo-gate.js dist --config examples/gate.example.json
@@ -59,6 +61,7 @@ Todo lo siguiente sale de documentación pública. Donde un umbral es solo una c
 - **Formato llms.txt:** <https://llmstxt.org> (H1 con el nombre, resumen en cita, secciones H2 con `- [nombre](url): notas` y una sección `Optional` para enlaces secundarios).
 - **Datos estructurados:** <https://schema.org> (vocabulario) y Google Search Central, [Introducción a los datos estructurados](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data) y las páginas por función (por ejemplo [FAQ](https://developers.google.com/search/docs/appearance/structured-data/faqpage), [Breadcrumb](https://developers.google.com/search/docs/appearance/structured-data/breadcrumb)) para las propiedades requeridas de `lib/ai.js`.
 - **Títulos y descripciones:** Google Search Central, [Title links](https://developers.google.com/search/docs/appearance/title-link) y [Snippets](https://developers.google.com/search/docs/appearance/snippet). Google documenta que **no hay un límite fijo de longitud**; los rangos por defecto (título 15-65, descripción 50-170) son convenciones propias, no reglas de Google. Lo que recomienda la documentación es texto único y descriptivo por página.
+- **Variantes aceptadas:** una Review anidada con `review` no necesita `itemReviewed` ([fragmentos de reseñas](https://developers.google.com/search/docs/appearance/structured-data/review-snippet)); una Question de página de preguntas y respuestas puede tener solo `suggestedAnswer` ([Q&A](https://developers.google.com/search/docs/appearance/structured-data/qapage)); un `ListItem` de carrusel de resumen solo necesita `position` y `url` ([carrusel](https://developers.google.com/search/docs/appearance/structured-data/carousel)); un `JobPosting` totalmente remoto con `applicantLocationRequirements` no necesita `jobLocation` ([ofertas de empleo](https://developers.google.com/search/docs/appearance/structured-data/job-posting)).
 - **URL canónicas:** Google Search Central, [Consolidate duplicate URLs](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls).
 - **robots.txt:** [RFC 9309](https://www.rfc-editor.org/rfc/rfc9309) y la [introducción a robots.txt](https://developers.google.com/search/docs/crawling-indexing/robots/intro) de Google. Los tokens de rastreador de `lib/ai.js` (`GPTBot`, `OAI-SearchBot`, `ChatGPT-User`, `ClaudeBot`, `PerplexityBot`, `Google-Extended`, `CCBot`) son los nombres de user-agent publicados por sus operadores; son identificadores que el verificador necesita y nada más. Consulta la documentación de cada operador para la lista vigente y sustitúyela con `--crawlers`.
 - **Accesibilidad:** [WCAG 2.2](https://www.w3.org/TR/WCAG22/) (fórmula y umbrales de contraste) y las reglas propias de axe-core.
