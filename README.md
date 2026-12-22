@@ -93,7 +93,7 @@ Everything below comes from public documentation. Where a threshold is only a co
 
 ## Limits
 
-These gates check that files and markup are **well formed**. They do not predict rankings, citations or user experience. The HTML reader is regular-expression based (fine for static-site builds, not a full parser). `a11y-gate` runs in jsdom, which has no layout: color-contrast is disabled there, and other rules that need rendering may not report anything (use `contrast` for known color pairs and a real browser for the rest), and it does not replace manual review with a keyboard and a screen reader.
+These gates check that files and markup are **well formed**. They do not predict rankings, citations or user experience. The HTML is read with `parse5`, as a browser with scripts off would read it: text inside a `<script>` or a comment is not part of the page. `a11y-gate` runs in jsdom, which has no layout: color-contrast is disabled there, and other rules that need rendering may not report anything (use `contrast` for known color pairs and a real browser for the rest), and it does not replace manual review with a keyboard and a screen reader.
 
 ## Tests
 

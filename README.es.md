@@ -93,7 +93,7 @@ Todo lo siguiente sale de documentación pública. Donde un umbral es solo una c
 
 ## Límites
 
-Estas compuertas comprueban que archivos y marcado estén **bien formados**. No predicen posicionamiento, citas ni experiencia de usuario. El lector de HTML se basa en expresiones regulares (suficiente para sitios estáticos construidos, no es un analizador completo). `a11y-gate` corre en jsdom, que no tiene motor de maquetación: allí el contraste de color está desactivado y otras reglas que necesitan renderizado pueden no avisar de nada (usa `contrast` para pares de colores conocidos y un navegador real para el resto), y no sustituye la revisión manual con teclado y lector de pantalla.
+Estas compuertas comprueban que archivos y marcado estén **bien formados**. No predicen posicionamiento, citas ni experiencia de usuario. El HTML se lee con `parse5`, como lo leería un navegador con los scripts desactivados: el texto dentro de un `<script>` o de un comentario no es parte de la página. `a11y-gate` corre en jsdom, que no tiene motor de maquetación: allí el contraste de color está desactivado y otras reglas que necesitan renderizado pueden no avisar de nada (usa `contrast` para pares de colores conocidos y un navegador real para el resto), y no sustituye la revisión manual con teclado y lector de pantalla.
 
 ## Pruebas
 
