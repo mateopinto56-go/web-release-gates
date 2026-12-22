@@ -9,8 +9,8 @@ Cinco compuertas pequeñas de línea de comandos para ejecutar sobre un **sitio 
 | `seo-gate` | Por página: título y meta descripción (presencia, rango de longitud, sin cortar con puntos suspensivos), un solo `rel=canonical` (https absoluto), exactamente un `<h1>`, `lang`, imágenes con `alt`, JSON-LD con JSON válido; en todo el sitio: títulos y descripciones duplicados. |
 | `llms-txt` | `generate` crea un `llms.txt` con el título y la descripción de cada página construida, o `check` valida un archivo existente contra el formato. |
 | `ai-readiness` | `robots.txt` (acceso de rastreadores con nombre, línea `Sitemap`), `sitemap.xml`, formato de `llms.txt` y JSON-LD bien formado (propiedades requeridas por tipo). |
-| `a11y-gate` | [axe-core](https://github.com/dequelabs/axe-core) en cada página, con un `--self-test` que demuestra que la compuerta falla ante una página con defectos sembrados. |
-| `contrast` | Razón de contraste WCAG de dos colores, AA o AAA, texto normal o grande. |
+| `a11y-gate` | [axe-core](https://github.com/dequelabs/axe-core) en cada página, salvo el contraste de color, que necesita un navegador real. Su `--self-test` demuestra que la compuerta falla ante una página con defectos sembrados. |
+| `contrast` | Razón de contraste WCAG de dos colores que escribes tú, AA o AAA, texto normal o grande. No lee tus páginas. |
 
 ## Lo instalamos por ti
 
@@ -25,8 +25,8 @@ Cuéntanos qué usas hoy y te respondemos con alcance y plazo antes de empezar: 
 ## Instalación
 
 ```sh
-git clone <este repositorio> && cd web-release-gates && npm ci
-npx seo-gate dist            # o: node bin/seo-gate.js dist
+git clone https://github.com/mateopinto56-go/web-release-gates.git && cd web-release-gates && npm ci
+node bin/seo-gate.js /ruta/a/tu-sitio/dist
 ```
 
 Node 20.19+, 22.12+ o 24+.
@@ -35,9 +35,13 @@ Cada versión se publica también en GitHub Packages. El registro pide iniciar s
 
 ```sh
 npm login --scope=@mateopinto56-go --auth-type=legacy --registry=https://npm.pkg.github.com
-npm install --save-dev @mateopinto56-go/web-release-gates
-npx seo-gate dist            # también: llms-txt, ai-readiness, a11y-gate, contrast
+npm install --save-dev --@mateopinto56-go:registry=https://npm.pkg.github.com @mateopinto56-go/web-release-gates
+./node_modules/.bin/seo-gate dist
 ```
+
+Las otras herramientas están en la misma carpeta: `llms-txt`, `ai-readiness`, `a11y-gate` y `contrast`.
+
+No uses `npx seo-gate`: si este paquete no está instalado en la carpeta actual, `npx` puede descargar de npmjs.com el paquete `seo-gate`, que es de otro autor y no tiene relación con este. Lo mismo pasa con `ai-readiness`, `a11y-gate` y `contrast`, que allí también son de otros autores.
 
 ## Ejemplos
 
@@ -52,7 +56,7 @@ node bin/a11y-gate.js --self-test && node bin/a11y-gate.js dist --min-impact ser
 node bin/contrast.js "#767676" "#ffffff" --level AA
 ```
 
-Códigos de salida: `0` pasa, `1` hay problemas, `2` error de uso. Úsalos como pasos de CI (ver `.github/workflows/ci.yml`).
+Códigos de salida: `0` pasa, `1` hay problemas, `2` error de uso. Úsalos como pasos de CI.
 
 ## Reglas y fuentes
 
@@ -68,7 +72,7 @@ Todo lo siguiente sale de documentación pública. Donde un umbral es solo una c
 
 ## Límites
 
-Estas compuertas comprueban que archivos y marcado estén **bien formados**. No predicen posicionamiento, citas ni experiencia de usuario. El lector de HTML se basa en expresiones regulares (suficiente para sitios estáticos construidos, no es un analizador completo). `a11y-gate` corre en jsdom, que no tiene motor de maquetación: el contraste de color y otras reglas de renderizado están desactivadas allí (usa `contrast` para pares de colores conocidos y un navegador real para el resto), y no sustituye la revisión manual con teclado y lector de pantalla.
+Estas compuertas comprueban que archivos y marcado estén **bien formados**. No predicen posicionamiento, citas ni experiencia de usuario. El lector de HTML se basa en expresiones regulares (suficiente para sitios estáticos construidos, no es un analizador completo). `a11y-gate` corre en jsdom, que no tiene motor de maquetación: allí el contraste de color está desactivado y otras reglas que necesitan renderizado pueden no avisar de nada (usa `contrast` para pares de colores conocidos y un navegador real para el resto), y no sustituye la revisión manual con teclado y lector de pantalla.
 
 ## Pruebas
 

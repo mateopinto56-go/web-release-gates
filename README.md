@@ -9,8 +9,8 @@ Five small command-line gates to run on a **built static site** (a `dist/` folde
 | `seo-gate` | Per page: title and meta description (presence, length range, not cut off with an ellipsis), one `rel=canonical` (absolute https), exactly one `<h1>`, `lang`, images with `alt`, JSON-LD is valid JSON; across the site: duplicate titles and descriptions. |
 | `llms-txt` | `generate` an `llms.txt` from the title and description of every built page, or `check` an existing file against the format. |
 | `ai-readiness` | `robots.txt` (access of named crawlers, `Sitemap` line), `sitemap.xml`, `llms.txt` format, and JSON-LD well-formedness (required properties per type). |
-| `a11y-gate` | [axe-core](https://github.com/dequelabs/axe-core) on every page, with a `--self-test` that proves the gate fails on a page with seeded defects. |
-| `contrast` | WCAG contrast ratio of two colors, AA or AAA, normal or large text. |
+| `a11y-gate` | [axe-core](https://github.com/dequelabs/axe-core) on every page, except color contrast, which needs a real browser. Its `--self-test` proves that the gate fails on a page with seeded defects. |
+| `contrast` | WCAG contrast ratio of two colors that you type, AA or AAA, normal or large text. It does not read your pages. |
 
 ## We install it for you
 
@@ -25,8 +25,8 @@ Tell us what you run today and you get scope and timeline before any work starts
 ## Install
 
 ```sh
-git clone <this repo> && cd web-release-gates && npm ci
-npx seo-gate dist            # or: node bin/seo-gate.js dist
+git clone https://github.com/mateopinto56-go/web-release-gates.git && cd web-release-gates && npm ci
+node bin/seo-gate.js /path/to/your-site/dist
 ```
 
 Node 20.19+, 22.12+ or 24+.
@@ -35,9 +35,13 @@ Releases are also published to GitHub Packages. The registry asks you to log in 
 
 ```sh
 npm login --scope=@mateopinto56-go --auth-type=legacy --registry=https://npm.pkg.github.com
-npm install --save-dev @mateopinto56-go/web-release-gates
-npx seo-gate dist            # also: llms-txt, ai-readiness, a11y-gate, contrast
+npm install --save-dev --@mateopinto56-go:registry=https://npm.pkg.github.com @mateopinto56-go/web-release-gates
+./node_modules/.bin/seo-gate dist
 ```
+
+The other tools are in the same folder: `llms-txt`, `ai-readiness`, `a11y-gate` and `contrast`.
+
+Do not use `npx seo-gate`: if this package is not installed in the current folder, `npx` can download the unrelated `seo-gate` package from npmjs.com. The same goes for `ai-readiness`, `a11y-gate` and `contrast`, which are also other authors' packages there.
 
 ## Examples
 
@@ -52,7 +56,7 @@ node bin/a11y-gate.js --self-test && node bin/a11y-gate.js dist --min-impact ser
 node bin/contrast.js "#767676" "#ffffff" --level AA
 ```
 
-Exit codes: `0` passed, `1` problems found, `2` usage error. Use them as CI steps (see `.github/workflows/ci.yml`).
+Exit codes: `0` passed, `1` problems found, `2` usage error. Use them as CI steps.
 
 ## Rules and sources
 
@@ -68,7 +72,7 @@ Everything below comes from public documentation. Where a threshold is only a co
 
 ## Limits
 
-These gates check that files and markup are **well formed**. They do not predict rankings, citations or user experience. The HTML reader is regular-expression based (fine for static-site builds, not a full parser). `a11y-gate` runs in jsdom, which has no layout: color-contrast and other rendering rules are disabled there (use `contrast` for known color pairs and a real browser for the rest), and it does not replace manual review with a keyboard and a screen reader.
+These gates check that files and markup are **well formed**. They do not predict rankings, citations or user experience. The HTML reader is regular-expression based (fine for static-site builds, not a full parser). `a11y-gate` runs in jsdom, which has no layout: color-contrast is disabled there, and other rules that need rendering may not report anything (use `contrast` for known color pairs and a real browser for the rest), and it does not replace manual review with a keyboard and a screen reader.
 
 ## Tests
 
