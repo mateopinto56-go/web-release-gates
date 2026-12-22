@@ -1,7 +1,7 @@
 // A misspelled option or an unusable value must be a usage error (2), never a gate that passes without checking it.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync, mkdirSync } from "node:fs";
+import { mkdtempSync, writeFileSync, readFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -108,4 +108,15 @@ test("seo-gate: limits that already worked keep working", () => {
   for (const max of [80, "80", " 80 ", 80.5]) assert.equal(cli("seo-gate", long, "--config", config({ title: { max } })).status, 0, String(max));
   assert.equal(cli("seo-gate", long, "--config", config({ title: { max: "79" } })).status, 1);
   assert.equal(cli("seo-gate", site(), "--config", config({ title: { min: 0 }, description: null })).status, 0);
+});
+
+test("both READMEs show the usage of every tool as the tool prints it", () => {
+  for (const file of ["README.md", "README.es.md"]) {
+    const readme = readFileSync(join(ROOT, file), "utf8");
+    for (const tool of ["seo-gate", "llms-txt", "ai-readiness", "a11y-gate", "contrast"]) {
+      const usage = cli(tool).stderr.trim().split("\n").at(-1);
+      assert.match(usage, /^usage: /);
+      for (const form of usage.slice("usage: ".length).split(" | ")) assert.ok(readme.includes("\n" + form + "\n"), `${file} lacks: ${form}`);
+    }
+  }
 });

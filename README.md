@@ -56,7 +56,27 @@ node bin/a11y-gate.js --self-test && node bin/a11y-gate.js dist --min-impact ser
 node bin/contrast.js "#767676" "#ffffff" --level AA
 ```
 
-Exit codes: `0` passed, `1` problems found, `2` usage error. Use them as CI steps.
+## Options
+
+```text
+seo-gate DIR [--config gate.json] [--json]
+llms-txt generate DIR --site-url URL --name NAME [--summary TEXT] [--optional /prefix]... [--out FILE]
+llms-txt check FILE
+ai-readiness DIR [--require-llms] [--crawlers A,B] [--json]
+a11y-gate DIR [--min-impact serious|critical|moderate|minor] [--json]
+a11y-gate --self-test
+contrast FG BG [--level AA|AAA] [--large]
+```
+
+- `--json` prints the result as JSON. An option can also be written as `--option=VALUE`.
+- `seo-gate --config` changes only the values that your file names; the rest keep their defaults. `min` and `max` must be numbers.
+- `llms-txt --optional` puts the pages whose path starts with that prefix in the `Optional` section. It can be repeated. Without `--out`, the text goes to the console.
+- `a11y-gate` counts problems of impact `serious` or higher unless you set `--min-impact`.
+- `contrast` uses level `AA` and normal text unless you set `--level` or `--large`.
+
+Exit codes: `0` passed, `1` problems found, `2` usage error, or a file or folder that cannot be read or written. An option that does not exist or an extra argument is a usage error, so a typing mistake does not pass for a clean result. Use them as CI steps.
+
+`ai-readiness` fails (`1`) when `robots.txt` blocks all crawlers, `llms.txt` is not valid or a JSON-LD block is wrong. It only warns, and still exits with `0`, when `robots.txt`, its `Sitemap` line, the sitemap or `llms.txt` is missing; with `--require-llms`, a missing `llms.txt` is a failure. The access of each named crawler is only reported.
 
 ## Rules and sources
 

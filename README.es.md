@@ -56,7 +56,27 @@ node bin/a11y-gate.js --self-test && node bin/a11y-gate.js dist --min-impact ser
 node bin/contrast.js "#767676" "#ffffff" --level AA
 ```
 
-Códigos de salida: `0` pasa, `1` hay problemas, `2` error de uso. Úsalos como pasos de CI.
+## Opciones
+
+```text
+seo-gate DIR [--config gate.json] [--json]
+llms-txt generate DIR --site-url URL --name NAME [--summary TEXT] [--optional /prefix]... [--out FILE]
+llms-txt check FILE
+ai-readiness DIR [--require-llms] [--crawlers A,B] [--json]
+a11y-gate DIR [--min-impact serious|critical|moderate|minor] [--json]
+a11y-gate --self-test
+contrast FG BG [--level AA|AAA] [--large]
+```
+
+- `--json` imprime el resultado en JSON. Una opción también se puede escribir como `--opción=VALOR`.
+- `seo-gate --config` cambia solo los valores que nombra tu archivo; los demás siguen con los de fábrica. `min` y `max` deben ser números.
+- `llms-txt --optional` pone en la sección `Optional` las páginas cuya ruta empieza por ese prefijo. Se puede repetir. Sin `--out`, el texto sale por la consola.
+- `a11y-gate` cuenta los problemas de impacto `serious` o mayor, salvo que indiques `--min-impact`.
+- `contrast` usa el nivel `AA` y texto normal, salvo que indiques `--level` o `--large`.
+
+Códigos de salida: `0` pasa, `1` hay problemas, `2` error de uso, o un archivo o carpeta que no se puede leer o escribir. Una opción que no existe o un argumento de más es un error de uso, así que un error al teclear no pasa por un resultado limpio. Úsalos como pasos de CI.
+
+`ai-readiness` falla (`1`) cuando `robots.txt` bloquea a todos los rastreadores, `llms.txt` no es válido o un bloque JSON-LD está mal. Solo avisa, y sale con `0`, cuando falta `robots.txt`, su línea `Sitemap`, el sitemap o `llms.txt`; con `--require-llms`, que falte `llms.txt` es un fallo. El acceso de cada rastreador con nombre solo se informa.
 
 ## Reglas y fuentes
 
