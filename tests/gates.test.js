@@ -240,15 +240,25 @@ test("llms.txt: generate refuses invalid generated content without writing it", 
   assert.equal(result.stdout, "");
 });
 
-test("llms.txt: generated validation diagnostics are useful without echoing page content", () => {
+test("llms.txt: generated validation diagnostics name the page without echoing its content", () => {
   const d = site({ "Private Section/private route.html": page({ title: "Private client record" }) });
   const out = join(d, "private-llms.txt");
   const result = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary", "A sample site.", "--out", out);
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /link item does not match the required format/);
+  assert.match(result.stderr, /link item does not match the required format: page "\/Private Section\/private route"/);
   assert.match(result.stderr, /output was not written/);
-  assert.doesNotMatch(result.stderr, /Private Section|private route|Private client record|https:\/\/example\.com/);
+  assert.doesNotMatch(result.stderr, /Private client record|https:\/\/example\.com/);
   assert.equal(existsSync(out), false);
+});
+
+test("llms.txt: each page that cannot be listed is named, and the good ones are not", () => {
+  const d = site({ "index.html": page(), "foo (1).html": page(), "empty.html": page({ title: "[]" }), "fine.html": page() });
+  const r = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example");
+  assert.equal(r.status, 1);
+  assert.equal(r.stdout, "");
+  assert.match(r.stderr, /page "\/foo \(1\)"/);
+  assert.match(r.stderr, /page "\/empty"/);
+  assert.doesNotMatch(r.stderr, /page "\/(fine)?"/);
 });
 
 test("contrast ratio matches known WCAG values", () => {
