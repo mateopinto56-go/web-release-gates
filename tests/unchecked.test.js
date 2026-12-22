@@ -25,3 +25,17 @@ test("ai-readiness: a folder with no HTML pages is an error, not a pass", () => 
   }
   assert.equal(cli("ai-readiness", site({ ...other, "index.html": page() })).status, 0);
 });
+
+test("seo-gate: pages skipped because of noindex are counted apart", () => {
+  const noindex = '<meta name="robots" content="noindex">';
+  const all = site({ "index.html": page({ title: "x", head: noindex }) });
+  let r = cli("seo-gate", all);
+  assert.equal(r.status, 0); assert.equal(r.stdout.trim(), "OK: 0 page(s) checked, 1 skipped (noindex)");
+  assert.deepEqual(JSON.parse(cli("seo-gate", all, "--json").stdout), { pages: 0, skipped: 1, problems: [] });
+  r = cli("seo-gate", site({ "index.html": page({ title: "x" }), "b.html": page({ title: "x", head: noindex }) }));
+  assert.equal(r.status, 1); assert.match(r.stdout, /1 problem\(s\) in 1 page\(s\), 1 skipped \(noindex\)/);
+  assert.equal(cli("seo-gate", site({ "index.html": page() })).stdout.trim(), "OK: 1 page(s) checked");
+  const cfg = join(site({ "gate.json": '{"skipNoindex": false}' }), "gate.json");
+  r = cli("seo-gate", all, "--config", cfg);
+  assert.equal(r.status, 1); assert.match(r.stdout, /1 problem\(s\) in 1 page\(s\)$/m);
+});
