@@ -69,6 +69,8 @@ export function run(argv) {
     const pages = readPages(target);
     const text = generate(pages, { name: opt("--name"), summary: opt("--summary"), siteUrl: siteUrl.href, optional });
     const problems = validate(text);
+    // valid in the format, but here it means that no page could be listed
+    if (!/^## \S/m.test(text)) problems.push("no H2 sections with link lists found");
     if (problems.length) {
       const malformed = (problem) => problem.startsWith('malformed link item in "');
       // each page checked on its own, to name the ones that cause a problem (the route only: no page content)

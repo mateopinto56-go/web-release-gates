@@ -136,7 +136,7 @@ test("llms.txt: generate follows the format and validates; invalid files fail", 
   assert.ok(text.indexOf("## Optional") > text.indexOf("## Guides"));
   assert.equal(cli("llms-txt", "check", out).status, 0);
   assert.deepEqual(validate(text), []);
-  assert.ok(validate("no heading").length >= 2);
+  assert.ok(validate("no heading").length >= 1);
   assert.ok(validate("# T\n\n> s\n\n## S\n\n- not a link\n").some((p) => /malformed/.test(p)));
   assert.equal(cli("llms-txt").status, 2);
 });
