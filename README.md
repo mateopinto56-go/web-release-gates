@@ -41,6 +41,8 @@ npx seo-gate dist            # also: llms-txt, ai-readiness, a11y-gate, contrast
 
 ## Examples
 
+`dist` is not part of this repository: it is the build output of your own site. Replace `dist` with the folder that holds your built HTML (if it does not exist, `seo-gate` prints its usage and exits `2`).
+
 ```sh
 node bin/seo-gate.js dist --config examples/gate.example.json
 node bin/llms-txt.js generate dist --site-url https://example.com --name "Example" --summary "What the site is." --out dist/llms.txt
