@@ -52,7 +52,7 @@ node bin/a11y-gate.js --self-test && node bin/a11y-gate.js dist --min-impact ser
 node bin/contrast.js "#767676" "#ffffff" --level AA
 ```
 
-Códigos de salida: `0` pasa, `1` hay problemas, `2` error de uso. Úsalos como pasos de CI (ver `.github/workflows/ci.yml`).
+Códigos de salida: `0` pasa, `1` hay problemas, `2` error de uso. Úsalos como pasos de CI.
 
 ## Reglas y fuentes
 

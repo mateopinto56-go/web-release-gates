@@ -52,7 +52,7 @@ node bin/a11y-gate.js --self-test && node bin/a11y-gate.js dist --min-impact ser
 node bin/contrast.js "#767676" "#ffffff" --level AA
 ```
 
-Exit codes: `0` passed, `1` problems found, `2` usage error. Use them as CI steps (see `.github/workflows/ci.yml`).
+Exit codes: `0` passed, `1` problems found, `2` usage error. Use them as CI steps.
 
 ## Rules and sources
 
