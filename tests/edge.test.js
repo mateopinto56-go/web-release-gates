@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { checkJsonLd } from "../lib/ai.js";
 import { generate } from "../lib/llms.js";
+import { checkPage, DEFAULTS } from "../lib/rules.js";
 
 const ld = (o) => checkJsonLd(JSON.stringify({ "@context": "https://schema.org", ...o }));
 
@@ -42,4 +43,12 @@ test("llms.txt section order does not depend on the order of the pages", () => {
   const sections = (routes) => generate(routes.map((route) => ({ route, title: route, robots: null })), { name: "x", siteUrl: "https://example.com" }).match(/^## .*/gm);
   const expected = ["## Pages", "## Blog", "## Zeta"];
   for (const routes of [["/blog/a", "/", "/zeta/a"], ["/zeta/a", "/blog/a", "/"], ["/", "/zeta/a", "/blog/a"]]) assert.deepEqual(sections(routes), expected);
+});
+
+test('robots "none" is treated as noindex', () => {
+  const p = (robots) => ({ route: "/", robots, title: null, canonicals: [], jsonld: [] });
+  assert.deepEqual(checkPage(p("none"), DEFAULTS), []);
+  assert.deepEqual(checkPage(p("NOFOLLOW, None"), DEFAULTS), []);
+  assert.ok(checkPage(p("max-image-preview:none"), DEFAULTS).length > 0);
+  assert.equal(generate([p("none")].map((x) => ({ ...x, title: "t" })), { name: "x", siteUrl: "https://example.com" }), "# x\n");
 });
