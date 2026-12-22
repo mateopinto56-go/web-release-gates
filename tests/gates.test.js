@@ -449,9 +449,12 @@ for (const [tool, ...args] of [
   ["a11y-gate", site({ "index.html": page({ lang: "" }) })],
   ["contrast", "#777", "#888"],
 ]) {
-  test(`${tool}: a symlink without .js gives the same output and exit code as the script`, () => {
+  test(`${tool}: a symlink without .js gives the same output and exit code as the script`, (t) => {
     const link = join(mkdtempSync(join(tmpdir(), "gates-link-")), tool);
-    symlinkSync(join(ROOT, "bin", tool + ".js"), link);
+    try { symlinkSync(join(ROOT, "bin", tool + ".js"), link); } catch (e) {
+      if (process.platform === "win32" && e.code === "EPERM") return t.skip("needs permission to create symlinks");
+      throw e;
+    }
     const direct = cli(tool, ...args);
     const linked = spawnSync("node", [link, ...args], { encoding: "utf8" });
     assert.notEqual(direct.status, 0);
