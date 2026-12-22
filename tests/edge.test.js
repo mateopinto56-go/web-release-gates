@@ -28,3 +28,11 @@ test("an empty suggestedAnswer or a ListItem outside an ItemList is still report
   assert.ok(ld({ "@type": "QAPage", mainEntity: { "@type": "Question", name: "Q", suggestedAnswer: [] } }).some((p) => /acceptedAnswer/.test(p)));
   assert.ok(ld({ "@type": "ListItem", position: 1, url: "https://example.com/a" }).some((p) => /"name"/.test(p)));
 });
+
+test("a fully remote JobPosting needs no jobLocation", () => {
+  const job = { "@type": "JobPosting", title: "T", description: "D", datePosted: "2026-01-01", hiringOrganization: { "@type": "Organization", name: "O" } };
+  const remote = { jobLocationType: "TELECOMMUTE", applicantLocationRequirements: { "@type": "Country", name: "CO" } };
+  assert.deepEqual(ld({ ...job, ...remote }), []);
+  for (const partial of [{}, { jobLocationType: "TELECOMMUTE" }, { applicantLocationRequirements: remote.applicantLocationRequirements }])
+    assert.ok(ld({ ...job, ...partial }).some((p) => /jobLocation/.test(p)));
+});
