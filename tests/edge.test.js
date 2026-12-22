@@ -7,3 +7,24 @@ const ld = (o) => checkJsonLd(JSON.stringify({ "@context": "https://schema.org",
 test("a required property given as an empty list is reported", () => {
   assert.ok(ld({ "@type": "FAQPage", mainEntity: [] }).some((p) => /mainEntity/.test(p)));
 });
+
+test("JSON-LD that Google documents as valid is not reported", () => {
+  const review = { "@type": "Review", reviewRating: { "@type": "Rating", ratingValue: 4 }, author: { "@type": "Person", name: "A" } };
+  assert.deepEqual(ld({ "@type": "Product", name: "P", review }), []);
+  assert.deepEqual(ld({ "@type": "Product", name: "P", review: [review] }), []);
+  const q = { "@type": "Question", name: "Q", suggestedAnswer: [{ "@type": "Answer", text: "A" }] };
+  assert.deepEqual(ld({ "@type": "QAPage", mainEntity: q }), []);
+  assert.deepEqual(ld({ "@type": "ItemList", itemListElement: [{ "@type": "ListItem", position: 1, url: "https://example.com/a" }] }), []);
+  assert.deepEqual(ld({ "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, item: { "@id": "https://example.com/", name: "Home" } }] }), []);
+});
+
+test("the same properties are still required elsewhere", () => {
+  assert.ok(ld({ "@type": "Review", reviewRating: {}, author: "A" }).some((p) => /itemReviewed/.test(p)));
+  assert.ok(ld({ "@type": "FAQPage", mainEntity: [{ "@type": "Question", name: "Q", suggestedAnswer: { "@type": "Answer", text: "A" } }] }).some((p) => /acceptedAnswer/.test(p)));
+  assert.ok(ld({ "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, item: "https://example.com/" }] }).some((p) => /"name"/.test(p)));
+});
+
+test("an empty suggestedAnswer or a ListItem outside an ItemList is still reported", () => {
+  assert.ok(ld({ "@type": "QAPage", mainEntity: { "@type": "Question", name: "Q", suggestedAnswer: [] } }).some((p) => /acceptedAnswer/.test(p)));
+  assert.ok(ld({ "@type": "ListItem", position: 1, url: "https://example.com/a" }).some((p) => /"name"/.test(p)));
+});
