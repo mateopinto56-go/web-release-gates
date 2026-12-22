@@ -47,7 +47,7 @@ test("seo-gate passes a good site and fails each broken rule", () => {
   assert.equal(cli("seo-gate", good).status, 0);
   const cases = [
     ["title-length", page({ title: "Hi" })],
-    ["title-truncated", page({ title: "A title that was cut off with an ellipsis…" })],
+    ["title-truncated", page({ title: "A title that was cut off with an ellipsis\u2026" })],
     ["description", page({ desc: "" }).replace(/<meta name="description"[^>]*>/, "")],
     ["description-length", page({ desc: "short" })],
     ["canonical", page({ canonical: "" })],
@@ -141,7 +141,7 @@ test("llms.txt: generate follows the format and validates; invalid files fail", 
   assert.equal(cli("llms-txt").status, 2);
 });
 
-test("llms.txt: generate rejects invalid URLs and missing summaries as usage errors", () => {
+test("llms.txt: generate rejects invalid URLs as usage errors", () => {
   const d = site({ "index.html": page() });
   const out = join(d, "must-not-exist.txt");
   const badUrl = cli("llms-txt", "generate", d, "--site-url", "example.com", "--name", "Example", "--summary", "A sample site.", "--out", out);
@@ -154,10 +154,32 @@ test("llms.txt: generate rejects invalid URLs and missing summaries as usage err
   assert.match(normalizedUrl.stderr, /--site-url must be an absolute http:\/\/ or https:\/\//);
   assert.equal(existsSync(out), false);
 
+});
+
+test("llms.txt: --summary is optional and the file without it passes check", () => {
+  const d = site({ "index.html": page() });
+  const out = join(d, "llms.txt");
   const noSummary = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--out", out);
-  assert.equal(noSummary.status, 2);
-  assert.match(noSummary.stderr, /--summary T/);
-  assert.equal(existsSync(out), false);
+  assert.equal(noSummary.status, 0, noSummary.stderr);
+  assert.match(readFileSync(out, "utf8"), /^# Example\n\n## Pages\n/);
+  assert.equal(cli("llms-txt", "check", out).status, 0);
+});
+
+test("llms.txt: an empty operand is a usage error in both forms", () => {
+  const d = site({ "index.html": page() });
+  const base = ["generate", d, "--site-url", "https://example.com", "--name", "Example"];
+  for (const extra of [["--out="], ["--out", ""], ["--summary="], ["--summary", ""], ["--optional="], ["--optional", ""]]) {
+    const r = cli("llms-txt", ...base, ...extra);
+    assert.equal(r.status, 2, JSON.stringify(extra));
+    assert.equal(r.stdout, "", JSON.stringify(extra));
+  }
+});
+
+test("llms.txt: generate still ignores an option it does not know", () => {
+  const d = site({ "index.html": page() });
+  const r = cli("llms-txt", "generate", d, "--verbose", "--site-url", "https://example.com", "--name", "Example");
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^# Example\n/);
 });
 
 test("llms.txt: generate rejects a missing summary operand before writing", () => {

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// llms-txt generate DIR --site-url URL --name NAME --summary TEXT (or --summary=TEXT) [--optional /prefix]... [--out FILE]
+// llms-txt generate DIR --site-url URL --name NAME [--summary TEXT] [--optional /prefix]... [--out FILE]
 // llms-txt check FILE
+// Options also accept --option=VALUE, which is how to pass a value that is itself the name of an option.
 // Builds llms.txt (https://llmstxt.org format) from the title and meta description of every built page,
 // or validates an existing file against that format. Exit 0 ok, 1 invalid, 2 usage error.
 import { realpathSync } from "node:fs";
@@ -19,11 +20,10 @@ export function run(argv) {
     const token = rest[i];
     const equals = token.indexOf("=");
     const key = equals > 0 ? token.slice(0, equals) : token;
-    if (!recognizedOptions.has(key)) { invalidOptions = true; continue; }
+    if (!recognizedOptions.has(key)) continue;
     let value;
     if (equals > 0) {
       value = token.slice(equals + 1);
-      if (value === "") invalidOptions = true;
     } else {
       const next = rest[i + 1];
       const nextKey = next?.includes("=") ? next.slice(0, next.indexOf("=")) : next;
@@ -36,6 +36,7 @@ export function run(argv) {
       value = next;
       i++;
     }
+    if (value === "") invalidOptions = true;
     if (key === "--optional") optional.push(value);
     // Keep the first value for singleton options; in particular, the first --out
     // remains the destination instead of silently redirecting a successful write.
@@ -48,7 +49,7 @@ export function run(argv) {
     console.log(problems.length ? `${problems.length} problem(s)` : "OK: valid llms.txt");
     return problems.length ? 1 : 0;
   }
-  if (cmd === "generate" && target && existsSync(target) && !invalidOptions && opt("--site-url") && opt("--name") && opt("--summary") !== undefined) {
+  if (cmd === "generate" && target && existsSync(target) && !invalidOptions && opt("--site-url") && opt("--name")) {
     const rawSiteUrl = opt("--site-url");
     let siteUrl;
     if (/^https?:\/\//i.test(rawSiteUrl)) {
@@ -75,7 +76,7 @@ export function run(argv) {
     if (opt("--out")) { writeFileSync(opt("--out"), text); console.log("wrote " + opt("--out")); } else process.stdout.write(text);
     return 0;
   }
-  console.error("usage: llms-txt generate DIR --site-url URL --name NAME --summary T (or --summary=T) [--optional /p] [--out F] | llms-txt check FILE");
+  console.error("usage: llms-txt generate DIR --site-url URL --name NAME [--summary T] [--optional /p] [--out F] | llms-txt check FILE");
   return 2;
 }
 
