@@ -420,6 +420,11 @@ test("comment-like text that a browser does not treat as a comment is kept", () 
   assert.equal(template.h1, 1);
   assert.equal(template.imagesWithoutAlt, 0);
 
+  // <noscript> is read as markup, as in a page without scripts, so a comment inside it is a comment
+  const noscript = parsePage('<h1>One</h1><noscript><!-- <h1>Two</h1><img src="b.png"> --></noscript>');
+  assert.equal(noscript.h1, 1);
+  assert.equal(noscript.imagesWithoutAlt, 0);
+
   // Offsets stay aligned after astral characters and CRLF line endings
   const offsets = parsePage('<p>😀😀</p>\r\n<!--\r\n<h1>Two</h1><img src="b.png">\r\n-->\r\n<h1>One</h1><html lang="fr">');
   assert.equal(offsets.h1, 1);
