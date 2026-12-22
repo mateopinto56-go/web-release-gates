@@ -25,7 +25,7 @@ Tell us what you run today and you get scope and timeline before any work starts
 ## Install
 
 ```sh
-git clone <this repo> && cd web-release-gates && npm ci
+git clone https://github.com/mateopinto56-go/web-release-gates.git && cd web-release-gates && npm ci
 node bin/seo-gate.js /path/to/your-site/dist
 ```
 

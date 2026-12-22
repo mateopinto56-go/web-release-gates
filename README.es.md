@@ -25,7 +25,7 @@ Cuéntanos qué usas hoy y te respondemos con alcance y plazo antes de empezar: 
 ## Instalación
 
 ```sh
-git clone <este repositorio> && cd web-release-gates && npm ci
+git clone https://github.com/mateopinto56-go/web-release-gates.git && cd web-release-gates && npm ci
 node bin/seo-gate.js /ruta/a/tu-sitio/dist
 ```
 
