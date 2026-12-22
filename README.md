@@ -29,7 +29,7 @@ git clone <this repo> && cd web-release-gates && npm ci
 npx seo-gate dist            # or: node bin/seo-gate.js dist
 ```
 
-Node 20+.
+Node 20.19+, 22.12+ or 24+.
 
 Releases are also published to GitHub Packages. The registry asks you to log in even for public packages: use your GitHub username and a personal access token (classic) with `read:packages` as the password ([GitHub docs](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry)).
 

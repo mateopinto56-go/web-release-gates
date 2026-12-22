@@ -29,7 +29,7 @@ git clone <este repositorio> && cd web-release-gates && npm ci
 npx seo-gate dist            # o: node bin/seo-gate.js dist
 ```
 
-Node 20+.
+Node 20.19+, 22.12+ o 24+.
 
 Cada versión se publica también en GitHub Packages. El registro pide iniciar sesión incluso para paquetes públicos: usa tu usuario de GitHub y, como contraseña, un token personal (classic) con `read:packages` ([documentación de GitHub](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry)).
 
