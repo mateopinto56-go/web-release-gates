@@ -175,11 +175,12 @@ test("llms.txt: an empty operand is a usage error in both forms", () => {
   }
 });
 
-test("llms.txt: generate still ignores an option it does not know", () => {
+test("llms.txt: generate rejects an option it does not know", () => {
   const d = site({ "index.html": page() });
   const r = cli("llms-txt", "generate", d, "--verbose", "--site-url", "https://example.com", "--name", "Example");
-  assert.equal(r.status, 0, r.stderr);
-  assert.match(r.stdout, /^# Example\n/);
+  assert.equal(r.status, 2, r.stderr);
+  assert.equal(r.stdout, "");
+  assert.match(r.stderr, /"--verbose"/);
 });
 
 test("llms.txt: generate rejects a missing summary operand before writing", () => {

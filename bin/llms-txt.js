@@ -10,6 +10,8 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { generate, validate } from "../lib/llms.js";
 import { readPages } from "../lib/html.js";
 
+const USAGE = "usage: llms-txt generate DIR --site-url URL --name NAME [--summary TEXT] [--optional /prefix]... [--out FILE] | llms-txt check FILE";
+
 export function run(argv) {
   const [cmd, target, ...rest] = argv.slice(2);
   const recognizedOptions = new Set(["--site-url", "--name", "--summary", "--optional", "--out"]);
@@ -20,7 +22,11 @@ export function run(argv) {
     const token = rest[i];
     const equals = token.indexOf("=");
     const key = equals > 0 ? token.slice(0, equals) : token;
-    if (!recognizedOptions.has(key)) continue;
+    // check takes only FILE
+    if (cmd === "check" || !recognizedOptions.has(key)) {
+      console.error(`unexpected argument ${JSON.stringify(token)}\n${USAGE}`);
+      return 2;
+    }
     let value;
     if (equals > 0) {
       value = token.slice(equals + 1);
@@ -80,7 +86,7 @@ export function run(argv) {
     if (opt("--out")) { writeFileSync(opt("--out"), text); console.log("wrote " + opt("--out")); } else process.stdout.write(text);
     return 0;
   }
-  console.error("usage: llms-txt generate DIR --site-url URL --name NAME [--summary T] [--optional /p] [--out F] | llms-txt check FILE");
+  console.error(USAGE);
   return 2;
 }
 

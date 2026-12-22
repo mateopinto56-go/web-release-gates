@@ -7,9 +7,12 @@ import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { readArgs } from "../lib/args.js";
 import { AI_CRAWLERS, checkJsonLd, crawlerAccess, parseRobots } from "../lib/ai.js";
 import { readPages } from "../lib/html.js";
 import { validate } from "../lib/llms.js";
+
+const USAGE = "usage: ai-readiness DIR [--require-llms] [--crawlers A,B] [--json]";
 
 export function audit(dir, { requireLlms = false, crawlers = AI_CRAWLERS } = {}) {
   const findings = [];
@@ -39,20 +42,18 @@ export function audit(dir, { requireLlms = false, crawlers = AI_CRAWLERS } = {})
 }
 
 export function run(argv) {
-  const args = argv.slice(2);
-  const ci = args.indexOf("--crawlers");
-  const dir = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--crawlers");
-  if (!dir || !existsSync(dir) || !statSync(dir).isDirectory()) { console.error("usage: ai-readiness DIR [--require-llms] [--crawlers A,B] [--json]"); return 2; }
+  const args = readArgs(argv, { "require-llms": { type: "boolean" }, crawlers: { type: "string" }, json: { type: "boolean" } }, 1, USAGE);
+  if (!args) return 2;
+  const [dir] = args.operands;
+  if (!dir || !existsSync(dir) || !statSync(dir).isDirectory()) { console.error(USAGE); return 2; }
   let crawlers = AI_CRAWLERS;
-  if (ci >= 0) {
-    const raw = args[ci + 1];
-    if (!raw || raw.startsWith("--")) { console.error("usage: ai-readiness DIR [--require-llms] [--crawlers A,B] [--json]"); return 2; }
-    crawlers = raw.split(",").map((s) => s.trim()).filter(Boolean);
-    if (!crawlers.length) { console.error("usage: ai-readiness DIR [--require-llms] [--crawlers A,B] [--json]"); return 2; }
+  if (args.values.crawlers !== undefined) {
+    crawlers = args.values.crawlers.split(",").map((s) => s.trim()).filter(Boolean);
+    if (!crawlers.length) { console.error(USAGE); return 2; }
   }
-  const findings = audit(dir, { requireLlms: args.includes("--require-llms"), crawlers });
+  const findings = audit(dir, { requireLlms: args.values["require-llms"], crawlers });
   const fails = findings.filter((f) => f.level === "fail");
-  if (args.includes("--json")) console.log(JSON.stringify({ findings }, null, 2));
+  if (args.values.json) console.log(JSON.stringify({ findings }, null, 2));
   else {
     for (const f of findings) console.log(`${f.level.toUpperCase().padEnd(4)} [${f.rule}] ${f.message}`);
     console.log(fails.length ? `${fails.length} failure(s)` : "OK: no failures");

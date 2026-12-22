@@ -5,18 +5,21 @@
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { existsSync, readFileSync, statSync } from "node:fs";
+import { readArgs } from "../lib/args.js";
 import { DEFAULTS, checkSite } from "../lib/rules.js";
 import { readPages } from "../lib/html.js";
 
+const USAGE = "usage: seo-gate DIR [--config gate.json] [--json]";
+
 export function run(argv) {
-  const args = argv.slice(2);
-  const dir = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--config");
-  const ci = args.indexOf("--config");
-  if (!dir || !existsSync(dir) || !statSync(dir).isDirectory()) { console.error("usage: seo-gate DIR [--config gate.json] [--json]"); return 2; }
+  const args = readArgs(argv, { config: { type: "string" }, json: { type: "boolean" } }, 1, USAGE);
+  if (!args) return 2;
+  const [dir] = args.operands;
+  if (!dir || !existsSync(dir) || !statSync(dir).isDirectory()) { console.error(USAGE); return 2; }
   let cfg = DEFAULTS;
-  if (ci >= 0) {
-    const cfgPath = args[ci + 1];
-    if (!cfgPath || cfgPath.startsWith("--")) { console.error("usage: seo-gate DIR [--config gate.json] [--json]"); return 2; }
+  if (args.values.config !== undefined) {
+    const cfgPath = args.values.config;
+    if (!cfgPath) { console.error(USAGE); return 2; }
     let user;
     try {
       user = JSON.parse(readFileSync(cfgPath, "utf8"));
@@ -33,7 +36,7 @@ export function run(argv) {
   const pages = readPages(dir);
   if (pages.length === 0) { console.error("no HTML pages found in " + dir); return 2; }
   const problems = checkSite(pages, cfg);
-  if (args.includes("--json")) console.log(JSON.stringify({ pages: pages.length, problems }, null, 2));
+  if (args.values.json) console.log(JSON.stringify({ pages: pages.length, problems }, null, 2));
   else {
     for (const p of problems) console.log(`FAIL ${p.route} [${p.rule}] ${p.message}`);
     console.log(problems.length ? `${problems.length} problem(s) in ${pages.length} page(s)` : `OK: ${pages.length} page(s) checked`);
