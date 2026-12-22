@@ -24,6 +24,11 @@ function readLimits(user, key) {
   return limits;
 }
 
+const unknownNames = (user) => [
+  ...Object.keys(user).filter((k) => !Object.hasOwn(DEFAULTS, k)),
+  ...["title", "description"].flatMap((key) => Object.keys(user[key] ?? {}).filter((k) => !Object.hasOwn(DEFAULTS[key], k)).map((k) => `${key}.${k}`)),
+];
+
 export function run(argv) {
   const args = readArgs(argv, { config: { type: "string" }, json: { type: "boolean" } }, 1, USAGE);
   if (!args) return 2;
@@ -50,6 +55,7 @@ export function run(argv) {
       console.error(`invalid config ${cfgPath}: ${e.message}`);
       return 2;
     }
+    for (const name of unknownNames(user)) console.error(`warning: ${cfgPath}: "${name}" is not a known name, so it is ignored`);
   }
   const pages = readPages(dir);
   if (pages.length === 0) { console.error("no HTML pages found in " + dir); return 2; }

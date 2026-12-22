@@ -69,7 +69,7 @@ contrast FG BG [--level AA|AAA] [--large]
 ```
 
 - `--json` imprime el resultado en JSON. Una opción también se puede escribir como `--opción=VALOR`.
-- `seo-gate --config` cambia solo los valores que nombra tu archivo; los demás siguen con los de fábrica. `min` y `max` deben ser números.
+- `seo-gate --config` cambia solo los valores que nombra tu archivo; los demás siguen con los de fábrica. `min` y `max` deben ser números. Un nombre que no conoce se ignora con un aviso y el código de salida no cambia: revisa cómo está escrito.
 - `seo-gate` se salta las páginas con `noindex` y dice cuántas son; pon `"skipNoindex": false` en la configuración para comprobarlas.
 - `llms-txt --optional` pone en la sección `Optional` las páginas cuya ruta empieza por ese prefijo. Se puede repetir. Sin `--out`, el texto sale por la consola.
 - `a11y-gate` cuenta los problemas de impacto `serious` o mayor, salvo que indiques `--min-impact`.

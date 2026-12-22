@@ -1,11 +1,12 @@
 // A gate must not say that everything is fine when it did not look at something.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import { DEFAULTS } from "../lib/rules.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const cli = (tool, ...args) => spawnSync("node", [join(ROOT, "bin", tool + ".js"), ...args], { encoding: "utf8" });
@@ -38,4 +39,17 @@ test("seo-gate: pages skipped because of noindex are counted apart", () => {
   const cfg = join(site({ "gate.json": '{"skipNoindex": false}' }), "gate.json");
   r = cli("seo-gate", all, "--config", cfg);
   assert.equal(r.status, 1); assert.match(r.stdout, /1 problem\(s\) in 1 page\(s\)$/m);
+});
+
+test("seo-gate: a name it does not know in the configuration gives a warning", () => {
+  const d = site({ "index.html": page() });
+  const run = (value) => cli("seo-gate", d, "--config", join(site({ "gate.json": JSON.stringify(value) }), "gate.json"));
+  for (const [value, name] of [[{ titel: { max: 40 } }, "titel"], [{ title: { maxx: 40 } }, "title.maxx"], [{ description: { Min: 1 } }, "description.Min"], [{ requireh1: false }, "requireh1"], [{ toString: 1 }, "toString"]]) {
+    const r = run(value);
+    assert.equal(r.status, 0, name + r.stdout + r.stderr);
+    assert.equal(r.stderr.trim().split("\n").length, 1, r.stderr); assert.ok(r.stderr.includes(`"${name}"`), r.stderr);
+  }
+  assert.equal(run({ titel: {}, title: { maxx: 1, max: 3 } }).status, 1); // the problems still decide the exit code
+  const example = JSON.parse(readFileSync(join(ROOT, "examples", "gate.example.json"), "utf8"));
+  for (const value of [DEFAULTS, example, {}, { title: null }]) assert.equal(run(value).stderr, "");
 });
