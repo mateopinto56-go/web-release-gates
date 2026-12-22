@@ -2,7 +2,7 @@
 
 # web-release-gates
 
-Cinco compuertas pequeñas de línea de comandos para ejecutar sobre un **sitio estático ya construido** (una carpeta `dist/`) antes de publicarlo. Node puro, dos dependencias (`axe-core` y `jsdom`, solo para `a11y-gate`).
+Cinco compuertas pequeñas de línea de comandos para ejecutar sobre un **sitio estático ya construido** (una carpeta `dist/`) antes de publicarlo. Node puro, tres dependencias: `parse5`, para las cuatro herramientas que leen tus páginas, y `axe-core` y `jsdom`, solo para `a11y-gate`.
 
 | Herramienta | Qué comprueba |
 | --- | --- |

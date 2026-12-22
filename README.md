@@ -2,7 +2,7 @@ English | [Español](README.es.md)
 
 # web-release-gates
 
-Five small command-line gates to run on a **built static site** (a `dist/` folder) before you publish it. Plain Node, two dependencies (`axe-core`, `jsdom`, only for `a11y-gate`).
+Five small command-line gates to run on a **built static site** (a `dist/` folder) before you publish it. Plain Node, three dependencies: `parse5`, for the four tools that read your pages, and `axe-core` and `jsdom`, only for `a11y-gate`.
 
 | Tool | What it checks |
 | --- | --- |
