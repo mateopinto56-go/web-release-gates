@@ -81,3 +81,31 @@ test("a path that cannot be read or written exits with 2, without a stack trace"
   mkdirSync(join(odd, "robots.txt"));
   usageError(/directory/, "ai-readiness", odd);
 });
+
+for (const key of ["title", "description"]) {
+  for (const limit of ["min", "max"]) {
+    test(`seo-gate: ${key}.${limit} that is not a number is a usage error`, () => {
+      const d = site();
+      for (const value of ["abc", "65 letters", "", " ", {}, [65], true, null]) {
+        usageError(new RegExp(`invalid config .*${key}\\.${limit} must be a number`), "seo-gate", d, "--config", config({ [key]: { [limit]: value } }));
+      }
+      usageError(/must be a number/, "seo-gate", d, "--config", config(`{"${key}":{"${limit}":1e999}}`));
+    });
+  }
+}
+
+test("seo-gate: title and description must be objects in the configuration", () => {
+  const d = site();
+  for (const value of [65, "abc", [15, 65]]) {
+    usageError(/title must be an object/, "seo-gate", d, "--config", config({ title: value }));
+    usageError(/description must be an object/, "seo-gate", d, "--config", config({ description: value }));
+  }
+});
+
+test("seo-gate: limits that already worked keep working", () => {
+  const long = site("x".repeat(80));
+  assert.equal(cli("seo-gate", long).status, 1);
+  for (const max of [80, "80", " 80 ", 80.5]) assert.equal(cli("seo-gate", long, "--config", config({ title: { max } })).status, 0, String(max));
+  assert.equal(cli("seo-gate", long, "--config", config({ title: { max: "79" } })).status, 1);
+  assert.equal(cli("seo-gate", site(), "--config", config({ title: { min: 0 }, description: null })).status, 0);
+});

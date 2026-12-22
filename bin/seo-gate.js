@@ -11,6 +11,19 @@ import { readPages } from "../lib/html.js";
 
 const USAGE = "usage: seo-gate DIR [--config gate.json] [--json]";
 
+// Numbers written as text ("65") always worked; anything else that is not a number would switch the limit off.
+function readLimits(user, key) {
+  const own = user[key] ?? {};
+  if (typeof own !== "object" || Array.isArray(own)) throw new Error(`${key} must be an object with min and max`);
+  const limits = { ...DEFAULTS[key], ...own };
+  for (const k of ["min", "max"]) {
+    const n = typeof limits[k] === "string" && limits[k].trim() ? Number(limits[k]) : limits[k];
+    if (!Number.isFinite(n)) throw new Error(`${key}.${k} must be a number`);
+    limits[k] = n;
+  }
+  return limits;
+}
+
 export function run(argv) {
   const args = readArgs(argv, { config: { type: "string" }, json: { type: "boolean" } }, 1, USAGE);
   if (!args) return 2;
@@ -31,7 +44,12 @@ export function run(argv) {
       console.error(`invalid config ${cfgPath}: expected a JSON object`);
       return 2;
     }
-    cfg = { ...DEFAULTS, ...user, title: { ...DEFAULTS.title, ...(user.title || {}) }, description: { ...DEFAULTS.description, ...(user.description || {}) } };
+    try {
+      cfg = { ...DEFAULTS, ...user, title: readLimits(user, "title"), description: readLimits(user, "description") };
+    } catch (e) {
+      console.error(`invalid config ${cfgPath}: ${e.message}`);
+      return 2;
+    }
   }
   const pages = readPages(dir);
   if (pages.length === 0) { console.error("no HTML pages found in " + dir); return 2; }
