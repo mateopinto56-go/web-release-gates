@@ -1,7 +1,7 @@
 // A gate must not say that everything is fine when it did not look at something.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -68,4 +68,29 @@ test("JSON-LD is read when the type has no quotes", () => {
   for (const tool of ["ai-readiness", "seo-gate"]) assert.equal(cli(tool, slash).status, 1, tool);
   const other = site({ "index.html": page({ head: "<script type=application/ld+jsonx>{broken</script><script data-type=application/ld+json>{broken</script>" }) });
   assert.equal(cli("seo-gate", other).status, 0); // not JSON-LD
+});
+
+test("ai-readiness: a sitemap that is not a sitemap is a failure", () => {
+  const run = (files) => cli("ai-readiness", site({ "index.html": page(), ...files }));
+  const url = "<url><loc>https://example.com/</loc></url>";
+  for (const bad of ["not xml", "", "<!doctype html><html><body>Not found</body></html>", `<urlset>${url}`, `<!-- <urlset>${url}</urlset> -->`, "<urlset><sitemapindex/>"]) {
+    const r = run({ "sitemap.xml": bad });
+    assert.equal(r.status, 1, bad); assert.match(r.stdout, /FAIL \[sitemap\] sitemap\.xml/);
+  }
+  assert.match(run({ "sitemap-index.xml": "x" }).stdout, /FAIL \[sitemap\] sitemap-index\.xml/);
+  assert.equal(run({ "sitemap.xml": "<urlset/>", "sitemap-index.xml": "x" }).status, 1); // both are read
+  for (const good of [`\ufeff<?xml version="1.0" encoding="UTF-8"?>\n<?xml-stylesheet href="a.xsl"?>\n<!-- made by x -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${url}</urlset>\n<!-- end -->\n`,
+    "<urlset/>", "<s:urlset xmlns:s='http://www.sitemaps.org/schemas/sitemap/0.9'></s:urlset >", "<sitemapindex><sitemap><loc>https://example.com/a.xml</loc></sitemap></sitemapindex>",
+    // sitemaps.org also allows RSS and Atom feeds
+    '<rss version="2.0"><channel></channel></rss>', '<!DOCTYPE rss [<!ENTITY nbsp "&#160;"> <!ENTITY b "]">]>\n<rss version="2.0"><channel></channel></rss>', "<urlset data-x='a/>b'></urlset>", '<feed xmlns="http://www.w3.org/2005/Atom"></feed>']) {
+    const r = run({ "sitemap.xml": good });
+    assert.equal(r.status, 0, good + r.stdout); assert.doesNotMatch(r.stdout, /\[sitemap\]/);
+  }
+});
+
+test("ai-readiness: a folder called sitemap.xml counts as a missing sitemap", () => {
+  const d = site({ "index.html": page() });
+  mkdirSync(join(d, "sitemap.xml"));
+  const r = cli("ai-readiness", d);
+  assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /WARN \[sitemap\] no sitemap\.xml/);
 });

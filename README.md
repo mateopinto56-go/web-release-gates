@@ -77,7 +77,7 @@ contrast FG BG [--level AA|AAA] [--large]
 
 Exit codes: `0` passed, `1` problems found, `2` usage error, or a file or folder that cannot be read or written. An option that does not exist or an extra argument is a usage error, so a typing mistake does not pass for a clean result. Use them as CI steps.
 
-`ai-readiness` fails (`1`) when `robots.txt` blocks all crawlers, `llms.txt` is not valid or a JSON-LD block is wrong. It only warns, and still exits with `0`, when `robots.txt`, its `Sitemap` line, the sitemap or `llms.txt` is missing; with `--require-llms`, a missing `llms.txt` is a failure. The access of each named crawler is only reported. A folder with no HTML pages exits with `2`.
+`ai-readiness` fails (`1`) when `robots.txt` blocks all crawlers, `sitemap.xml` or `sitemap-index.xml` does not begin and end like a sitemap (or an RSS or Atom feed), `llms.txt` is not valid or a JSON-LD block is wrong. It only warns, and still exits with `0`, when `robots.txt`, its `Sitemap` line, the sitemap or `llms.txt` is missing; with `--require-llms`, a missing `llms.txt` is a failure. The access of each named crawler is only reported. A folder with no HTML pages exits with `2`.
 
 ## Rules and sources
 
