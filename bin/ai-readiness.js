@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { main, readArgs } from "../lib/args.js";
-import { AI_CRAWLERS, checkJsonLd, crawlerAccess, isSitemap, parseRobots } from "../lib/ai.js";
+import { AI_CRAWLERS, checkJsonLd, crawlerAccess, isSitemap, parseRobots, warnJsonLd } from "../lib/ai.js";
 import { readPages, walkHtml } from "../lib/html.js";
 import { validate } from "../lib/llms.js";
 
@@ -38,6 +38,7 @@ export function audit(dir, { requireLlms = false, crawlers = AI_CRAWLERS } = {})
   for (const page of readPages(dir)) {
     page.jsonld.forEach((raw, i) => {
       for (const p of checkJsonLd(raw)) add("fail", "jsonld", `${page.route} block ${i + 1}: ${p}`);
+      for (const p of warnJsonLd(raw)) add("warn", "jsonld", `${page.route} block ${i + 1}: ${p}`);
     });
   }
   return findings;

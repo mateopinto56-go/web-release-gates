@@ -94,3 +94,20 @@ test("ai-readiness: a folder called sitemap.xml counts as a missing sitemap", ()
   const r = cli("ai-readiness", d);
   assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /WARN \[sitemap\] no sitemap\.xml/);
 });
+
+test("ai-readiness: a Product without review, aggregateRating or offers fails, and one with an @id only gives a warning", () => {
+  const p = { "@type": "Product", name: "P" }, offers = { "@type": "Offer", price: 1, priceCurrency: "USD" };
+  const run = (o) => cli("ai-readiness", site({ "index.html": page({ head: `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...o })}</script>` }) }));
+  const says = (o) => { const r = run(o); return [r.status, (/^\w+(?= +\[jsonld\] .*Product)/m.exec(r.stdout) ?? [""])[0]].join(" ").trim(); };
+  for (const o of [p, { ...p, offers: [], review: "" }, { "@graph": [{ "@type": "WebSite", name: "W" }, p] }]) assert.equal(says(o), "1 FAIL", JSON.stringify(o));
+  for (const prop of ["review", "aggregateRating", "offers"]) assert.equal(says({ ...p, [prop]: { "@type": "Thing" } }), "0", prop);
+  // the same @id is the same item: the rest of it can be in another node, or in another block of the page
+  const byId = { ...p, "@id": "#p" };
+  assert.equal(says({ "@graph": [byId, { "@id": "#p", offers }] }), "0");
+  assert.equal(says(byId), "0 WARN");
+  assert.equal(says({ "@graph": [byId, { "@type": "Review", itemReviewed: { "@id": "#p" }, reviewRating: { "@type": "Rating", ratingValue: 4 }, author: "A" }] }), "0 WARN");
+  assert.equal(says({ "@graph": [byId, { "@type": "ProductGroup", name: "G", hasVariant: [{ "@id": "#p" }] }] }), "0 WARN");
+  assert.equal(says({ ...p, isVariantOf: { "@id": "#g" } }), "0 WARN");
+  // a Product inside another item is not checked for this
+  assert.equal(says({ "@type": "ProductGroup", name: "G", hasVariant: [p] }), "0");
+});
