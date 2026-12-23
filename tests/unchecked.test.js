@@ -74,7 +74,9 @@ test("JSON-LD is read when the type has no quotes", () => {
 test("ai-readiness: a sitemap that is not a sitemap is a failure", () => {
   const run = (files) => cli("ai-readiness", site({ "index.html": page(), ...files }));
   const url = "<url><loc>https://example.com/</loc></url>";
-  for (const bad of ["not xml", "", "<!doctype html><html><body>Not found</body></html>", `<urlset>${url}`, `<!-- <urlset>${url}</urlset> -->`, "<urlset><sitemapindex/>"]) {
+  for (const bad of ["not xml", "", "<!doctype html><html><body>Not found</body></html>", `<urlset>${url}`, `<!-- <urlset>${url}</urlset> -->`, "<urlset><sitemapindex/>",
+    // cut in half inside a comment, a CDATA section or an instruction: the closing tag in there does not count
+    `<urlset>${url}<!-- </urlset>`, `<urlset>${url}<![CDATA[ </urlset>`, `<urlset>${url}<?x </urlset>`, "<a.b:urlset></aXb:urlset>"]) {
     const r = run({ "sitemap.xml": bad });
     assert.equal(r.status, 1, bad); assert.match(r.stdout, /FAIL \[sitemap\] sitemap\.xml/);
   }
@@ -83,7 +85,11 @@ test("ai-readiness: a sitemap that is not a sitemap is a failure", () => {
   for (const good of [`\ufeff<?xml version="1.0" encoding="UTF-8"?>\n<?xml-stylesheet href="a.xsl"?>\n<!-- made by x -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${url}</urlset>\n<!-- end -->\n`,
     "<urlset/>", "<s:urlset xmlns:s='http://www.sitemaps.org/schemas/sitemap/0.9'></s:urlset >", "<sitemapindex><sitemap><loc>https://example.com/a.xml</loc></sitemap></sitemapindex>",
     // sitemaps.org also allows RSS and Atom feeds
-    '<rss version="2.0"><channel></channel></rss>', '<!DOCTYPE rss [<!ENTITY nbsp "&#160;"> <!ENTITY b "]">]>\n<rss version="2.0"><channel></channel></rss>', "<urlset data-x='a/>b'></urlset>", '<feed xmlns="http://www.w3.org/2005/Atom"></feed>']) {
+    '<rss version="2.0"><channel></channel></rss>', '<!DOCTYPE rss [<!ENTITY nbsp "&#160;"> <!ENTITY b "]">]>\n<rss version="2.0"><channel></channel></rss>', "<urlset data-x='a/>b'></urlset>",
+    // inside a CDATA section, "<!--" is text; a name before ":" can have a dot; "]>" can be inside a quoted value of the DOCTYPE
+    `<urlset>${url}<![CDATA[Use <!-- to open a comment]]></urlset>\n<!-- made by x -->`, "<a.b:urlset xmlns:a.b='x'></a.b:urlset>",
+    `<!DOCTYPE urlset [<!-- don't ]> --><?x don't ]> ?><!ENTITY b "]>">]>\n<urlset>${url}</urlset>`, `<!DOCTYPE urlset SYSTEM "a>[b"><urlset></urlset>`,
+    '<feed xmlns="http://www.w3.org/2005/Atom"></feed>']) {
     const r = run({ "sitemap.xml": good });
     assert.equal(r.status, 0, good + r.stdout); assert.doesNotMatch(r.stdout, /\[sitemap\]/);
   }
@@ -109,6 +115,7 @@ test("ai-readiness: a Product without review, aggregateRating or offers fails, a
   assert.equal(says({ "@graph": [byId, { "@type": "Review", itemReviewed: { "@id": "#p" }, reviewRating: { "@type": "Rating", ratingValue: 4 }, author: "A" }] }), "0 WARN");
   assert.equal(says({ "@graph": [byId, { "@type": "ProductGroup", name: "G", hasVariant: [{ "@id": "#p" }] }] }), "0 WARN");
   assert.equal(says({ ...p, isVariantOf: { "@id": "#g" } }), "0 WARN");
+  assert.equal(says({ ...p, inProductGroupWithID: "g1" }), "0 WARN"); // Google's other way to name the group of a variant
   // a Product inside another item is not checked for this
   assert.equal(says({ "@type": "ProductGroup", name: "G", hasVariant: [p] }), "0");
 });

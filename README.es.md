@@ -71,13 +71,13 @@ contrast FG BG [--level AA|AAA] [--large]
 - `--json` imprime el resultado en JSON. Una opción también se puede escribir como `--opción=VALOR`.
 - `seo-gate --config` cambia solo los valores que nombra tu archivo; los demás siguen con los de fábrica. `min` y `max` deben ser números. Un nombre que no conoce se ignora con un aviso y el código de salida no cambia: revisa cómo está escrito.
 - `seo-gate` se salta las páginas con `noindex` y dice cuántas son; pon `"skipNoindex": false` en la configuración para comprobarlas.
-- `llms-txt --optional` pone en la sección `Optional` las páginas cuya ruta empieza por ese prefijo. Se puede repetir. Sin `--out`, el texto sale por la consola. `--out` reemplaza el archivo si ya existe, salvo que sea una página del sitio o un enlace a una: entonces no escribe nada y sale con `2`.
+- `llms-txt --optional` pone en la sección `Optional` las páginas cuya ruta empieza por ese prefijo. Se puede repetir. Sin `--out`, el texto sale por la consola. `--out` reemplaza el archivo si ya existe, salvo que sea una página que lee en `DIR` o un enlace a una: entonces no escribe nada y sale con `2`.
 - `a11y-gate` cuenta los problemas de impacto `serious` o mayor, salvo que indiques `--min-impact`.
 - `contrast` usa el nivel `AA` y texto normal, salvo que indiques `--level` o `--large`.
 
 Códigos de salida: `0` pasa, `1` hay problemas, `2` error de uso, o un archivo o carpeta que no se puede leer o escribir. Una opción que no existe o un argumento de más es un error de uso, así que un error al teclear no pasa por un resultado limpio. Úsalos como pasos de CI.
 
-`ai-readiness` falla (`1`) cuando `robots.txt` bloquea a todos los rastreadores, `sitemap.xml` o `sitemap-index.xml` no empieza y acaba como un sitemap (o como un canal RSS o Atom), `llms.txt` no es válido o un bloque JSON-LD está mal. Un `Product` sin `review`, `aggregateRating` ni `offers` es un bloque mal; si tiene `@id` o `isVariantOf`, pueden estar en otro sitio y solo es un aviso. También solo avisa, y sale con `0`, cuando falta `robots.txt`, su línea `Sitemap`, el sitemap o `llms.txt`; con `--require-llms`, que falte `llms.txt` es un fallo. El acceso de cada rastreador con nombre solo se informa. Una carpeta sin páginas HTML sale con `2`.
+`ai-readiness` falla (`1`) cuando `robots.txt` bloquea a todos los rastreadores, `sitemap.xml` o `sitemap-index.xml` no empieza y acaba como un sitemap (o como un canal RSS o Atom), `llms.txt` no es válido o un bloque JSON-LD está mal. Un `Product` sin `review`, `aggregateRating` ni `offers` es un bloque mal; si tiene `@id`, `isVariantOf` o `inProductGroupWithID`, pueden estar en otro sitio y solo es un aviso. Un `Product` dentro de otro elemento (que no esté directamente en `@graph`) no se comprueba para esto. `ai-readiness` también solo avisa, y sale con `0`, cuando falta `robots.txt`, su línea `Sitemap`, el sitemap o `llms.txt`; con `--require-llms`, que falte `llms.txt` es un fallo. El acceso de cada rastreador con nombre solo se informa. Una carpeta sin páginas HTML sale con `2`.
 
 ## Reglas y fuentes
 

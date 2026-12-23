@@ -71,13 +71,13 @@ contrast FG BG [--level AA|AAA] [--large]
 - `--json` prints the result as JSON. An option can also be written as `--option=VALUE`.
 - `seo-gate --config` changes only the values that your file names; the rest keep their defaults. `min` and `max` must be numbers. A name it does not know is ignored with a warning, and the exit code does not change: check the spelling.
 - `seo-gate` skips pages marked `noindex` and says how many; set `"skipNoindex": false` in the configuration to check them.
-- `llms-txt --optional` puts the pages whose path starts with that prefix in the `Optional` section. It can be repeated. Without `--out`, the text goes to the console. `--out` replaces the file if it exists, unless it is a page of the site or a link to one: then it writes nothing and exits with `2`.
+- `llms-txt --optional` puts the pages whose path starts with that prefix in the `Optional` section. It can be repeated. Without `--out`, the text goes to the console. `--out` replaces the file if it exists, unless it is a page that it reads in `DIR` or a link to one: then it writes nothing and exits with `2`.
 - `a11y-gate` counts problems of impact `serious` or higher unless you set `--min-impact`.
 - `contrast` uses level `AA` and normal text unless you set `--level` or `--large`.
 
 Exit codes: `0` passed, `1` problems found, `2` usage error, or a file or folder that cannot be read or written. An option that does not exist or an extra argument is a usage error, so a typing mistake does not pass for a clean result. Use them as CI steps.
 
-`ai-readiness` fails (`1`) when `robots.txt` blocks all crawlers, `sitemap.xml` or `sitemap-index.xml` does not begin and end like a sitemap (or an RSS or Atom feed), `llms.txt` is not valid or a JSON-LD block is wrong. A `Product` with none of `review`, `aggregateRating` and `offers` is a wrong block; if it has an `@id` or `isVariantOf`, those may be elsewhere, so it is only a warning. It also only warns, and still exits with `0`, when `robots.txt`, its `Sitemap` line, the sitemap or `llms.txt` is missing; with `--require-llms`, a missing `llms.txt` is a failure. The access of each named crawler is only reported. A folder with no HTML pages exits with `2`.
+`ai-readiness` fails (`1`) when `robots.txt` blocks all crawlers, `sitemap.xml` or `sitemap-index.xml` does not begin and end like a sitemap (or an RSS or Atom feed), `llms.txt` is not valid or a JSON-LD block is wrong. A `Product` with none of `review`, `aggregateRating` and `offers` is a wrong block; if it has an `@id`, `isVariantOf` or `inProductGroupWithID`, those may be elsewhere, so it is only a warning. A `Product` inside another item (not directly in `@graph`) is not checked for this. `ai-readiness` also only warns, and still exits with `0`, when `robots.txt`, its `Sitemap` line, the sitemap or `llms.txt` is missing; with `--require-llms`, a missing `llms.txt` is a failure. The access of each named crawler is only reported. A folder with no HTML pages exits with `2`.
 
 ## Rules and sources
 
