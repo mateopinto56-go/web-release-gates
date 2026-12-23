@@ -1,7 +1,8 @@
 // A gate must not say that everything is fine when it did not look at something.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync } from "./tmp.js";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -68,4 +69,53 @@ test("JSON-LD is read when the type has no quotes", () => {
   for (const tool of ["ai-readiness", "seo-gate"]) assert.equal(cli(tool, slash).status, 1, tool);
   const other = site({ "index.html": page({ head: "<script type=application/ld+jsonx>{broken</script><script data-type=application/ld+json>{broken</script>" }) });
   assert.equal(cli("seo-gate", other).status, 0); // not JSON-LD
+});
+
+test("ai-readiness: a sitemap that is not a sitemap is a failure", () => {
+  const run = (files) => cli("ai-readiness", site({ "index.html": page(), ...files }));
+  const url = "<url><loc>https://example.com/</loc></url>";
+  for (const bad of ["not xml", "", "<!doctype html><html><body>Not found</body></html>", `<urlset>${url}`, `<!-- <urlset>${url}</urlset> -->`, "<urlset><sitemapindex/>",
+    // cut in half inside a comment, a CDATA section or an instruction: the closing tag in there does not count
+    `<urlset>${url}<!-- </urlset>`, `<urlset>${url}<![CDATA[ </urlset>`, `<urlset>${url}<?x </urlset>`, "<a.b:urlset></aXb:urlset>"]) {
+    const r = run({ "sitemap.xml": bad });
+    assert.equal(r.status, 1, bad); assert.match(r.stdout, /FAIL \[sitemap\] sitemap\.xml/);
+  }
+  assert.match(run({ "sitemap-index.xml": "x" }).stdout, /FAIL \[sitemap\] sitemap-index\.xml/);
+  assert.equal(run({ "sitemap.xml": "<urlset/>", "sitemap-index.xml": "x" }).status, 1); // both are read
+  for (const good of [`\ufeff<?xml version="1.0" encoding="UTF-8"?>\n<?xml-stylesheet href="a.xsl"?>\n<!-- made by x -->\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${url}</urlset>\n<!-- end -->\n`,
+    "<urlset/>", "<s:urlset xmlns:s='http://www.sitemaps.org/schemas/sitemap/0.9'></s:urlset >", "<sitemapindex><sitemap><loc>https://example.com/a.xml</loc></sitemap></sitemapindex>",
+    // sitemaps.org also allows RSS and Atom feeds
+    '<rss version="2.0"><channel></channel></rss>', '<!DOCTYPE rss [<!ENTITY nbsp "&#160;"> <!ENTITY b "]">]>\n<rss version="2.0"><channel></channel></rss>', "<urlset data-x='a/>b'></urlset>",
+    // inside a CDATA section, "<!--" is text; a name before ":" can have a dot; "]>" can be inside a quoted value of the DOCTYPE
+    `<urlset>${url}<![CDATA[Use <!-- to open a comment]]></urlset>\n<!-- made by x -->`, "<a.b:urlset xmlns:a.b='x'></a.b:urlset>",
+    `<!DOCTYPE urlset [<!-- don't ]> --><?x don't ]> ?><!ENTITY b "]>">]>\n<urlset>${url}</urlset>`, `<!DOCTYPE urlset SYSTEM "a>[b"><urlset></urlset>`,
+    '<feed xmlns="http://www.w3.org/2005/Atom"></feed>']) {
+    const r = run({ "sitemap.xml": good });
+    assert.equal(r.status, 0, good + r.stdout); assert.doesNotMatch(r.stdout, /\[sitemap\]/);
+  }
+});
+
+test("ai-readiness: a folder called sitemap.xml counts as a missing sitemap", () => {
+  const d = site({ "index.html": page() });
+  mkdirSync(join(d, "sitemap.xml"));
+  const r = cli("ai-readiness", d);
+  assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /WARN \[sitemap\] no sitemap\.xml/);
+});
+
+test("ai-readiness: a Product without review, aggregateRating or offers fails, and one with an @id only gives a warning", () => {
+  const p = { "@type": "Product", name: "P" }, offers = { "@type": "Offer", price: 1, priceCurrency: "USD" };
+  const run = (o) => cli("ai-readiness", site({ "index.html": page({ head: `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...o })}</script>` }) }));
+  const says = (o) => { const r = run(o); return [r.status, (/^\w+(?= +\[jsonld\] .*Product)/m.exec(r.stdout) ?? [""])[0]].join(" ").trim(); };
+  for (const o of [p, { ...p, offers: [], review: "" }, { "@graph": [{ "@type": "WebSite", name: "W" }, p] }]) assert.equal(says(o), "1 FAIL", JSON.stringify(o));
+  for (const prop of ["review", "aggregateRating", "offers"]) assert.equal(says({ ...p, [prop]: { "@type": "Thing" } }), "0", prop);
+  // the same @id is the same item: the rest of it can be in another node, or in another block of the page
+  const byId = { ...p, "@id": "#p" };
+  assert.equal(says({ "@graph": [byId, { "@id": "#p", offers }] }), "0");
+  assert.equal(says(byId), "0 WARN");
+  assert.equal(says({ "@graph": [byId, { "@type": "Review", itemReviewed: { "@id": "#p" }, reviewRating: { "@type": "Rating", ratingValue: 4 }, author: "A" }] }), "0 WARN");
+  assert.equal(says({ "@graph": [byId, { "@type": "ProductGroup", name: "G", hasVariant: [{ "@id": "#p" }] }] }), "0 WARN");
+  assert.equal(says({ ...p, isVariantOf: { "@id": "#g" } }), "0 WARN");
+  assert.equal(says({ ...p, inProductGroupWithID: "g1" }), "0 WARN"); // Google's other way to name the group of a variant
+  // a Product inside another item is not checked for this
+  assert.equal(says({ "@type": "ProductGroup", name: "G", hasVariant: [p] }), "0");
 });

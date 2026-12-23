@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { main, readArgs } from "../lib/args.js";
-import { AI_CRAWLERS, checkJsonLd, crawlerAccess, parseRobots } from "../lib/ai.js";
+import { AI_CRAWLERS, checkJsonLd, crawlerAccess, isSitemap, parseRobots, warnJsonLd } from "../lib/ai.js";
 import { readPages, walkHtml } from "../lib/html.js";
 import { validate } from "../lib/llms.js";
 
@@ -29,13 +29,16 @@ export function audit(dir, { requireLlms = false, crawlers = AI_CRAWLERS } = {})
     const all = crawlerAccess(robots, "*");
     if (all === "blocked") add("fail", "robots-blocks-all", "robots.txt disallows / for all crawlers");
   }
-  if (!existsSync(join(dir, "sitemap.xml")) && !existsSync(join(dir, "sitemap-index.xml"))) add("warn", "sitemap", "no sitemap.xml or sitemap-index.xml");
+  const sitemaps = ["sitemap.xml", "sitemap-index.xml"].filter((name) => statSync(join(dir, name), { throwIfNoEntry: false })?.isFile());
+  if (!sitemaps.length) add("warn", "sitemap", "no sitemap.xml or sitemap-index.xml");
+  for (const name of sitemaps) if (!isSitemap(readFileSync(join(dir, name), "utf8"))) add("fail", "sitemap", `${name} is not a sitemap`);
   const llms = join(dir, "llms.txt");
   if (!existsSync(llms)) add(requireLlms ? "fail" : "warn", "llms-txt", "no llms.txt");
   else for (const p of validate(readFileSync(llms, "utf8"))) add("fail", "llms-txt", p);
   for (const page of readPages(dir)) {
     page.jsonld.forEach((raw, i) => {
       for (const p of checkJsonLd(raw)) add("fail", "jsonld", `${page.route} block ${i + 1}: ${p}`);
+      for (const p of warnJsonLd(raw)) add("warn", "jsonld", `${page.route} block ${i + 1}: ${p}`);
     });
   }
   return findings;
