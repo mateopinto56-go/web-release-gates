@@ -6,12 +6,18 @@
 // or validates an existing file against that format. Exit 0 ok, 1 invalid, 2 usage, read or write error.
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { main } from "../lib/args.js";
 import { generate, validate } from "../lib/llms.js";
 import { readPages } from "../lib/html.js";
 
 const USAGE = "usage: llms-txt generate DIR --site-url URL --name NAME [--summary TEXT] [--optional /prefix]... [--out FILE] | llms-txt check FILE";
+
+// The files are compared, not their names: --out can be a link, a relative path or the same name in capitals.
+function isPage(out, pages) {
+  const file = statSync(out, { bigint: true, throwIfNoEntry: false });
+  return Boolean(file) && pages.some((p) => { const s = statSync(p.file, { bigint: true }); return s.dev === file.dev && s.ino === file.ino; });
+}
 
 export function run(argv) {
   const [cmd, target, ...rest] = argv.slice(2);
@@ -85,6 +91,10 @@ export function run(argv) {
       }
       console.error(`${problems.length} problem(s); output was not written`);
       return 1;
+    }
+    if (opt("--out") && isPage(opt("--out"), pages)) {
+      console.error(`${opt("--out")} is a page of the site: nothing was written. Choose another name for --out`);
+      return 2;
     }
     if (opt("--out")) { writeFileSync(opt("--out"), text); console.log("wrote " + opt("--out")); } else process.stdout.write(text);
     return 0;
