@@ -9,8 +9,9 @@ import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { existsSync, readFileSync } from "node:fs";
 import { main, readArgs } from "../lib/args.js";
-import { audit, BROKEN_PAGE, IMPACT } from "../lib/axe.js";
+// html.js goes before axe.js: on Node 20.19.0, jsdom cannot require() parse5 while its import is still pending
 import { readPages } from "../lib/html.js";
+import { audit, BROKEN_PAGE, IMPACT } from "../lib/axe.js";
 
 const USAGE = "usage: a11y-gate DIR [--min-impact serious|critical|moderate|minor] [--json] | a11y-gate --self-test";
 
