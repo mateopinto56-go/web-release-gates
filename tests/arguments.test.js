@@ -1,0 +1,122 @@
+// A misspelled option or an unusable value must be a usage error (2), never a gate that passes without checking it.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, writeFileSync, readFileSync, mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { spawnSync } from "node:child_process";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const cli = (tool, ...args) => spawnSync("node", [join(ROOT, "bin", tool + ".js"), ...args], { encoding: "utf8" });
+const tmp = () => mkdtempSync(join(tmpdir(), "gates-args-"));
+
+const html = (title) => `<!doctype html><html lang="en"><head><title>${title}</title><meta name="description" content="A description that is long enough to pass the default minimum length rule."><link rel="canonical" href="https://example.com/"></head><body><h1>Hi</h1></body></html>`;
+function site(title = "A good page title here") {
+  const d = tmp();
+  writeFileSync(join(d, "index.html"), html(title));
+  return d;
+}
+function config(value) {
+  const f = join(tmp(), "gate.json");
+  writeFileSync(f, typeof value === "string" ? value : JSON.stringify(value));
+  return f;
+}
+function usageError(message, tool, ...args) {
+  const r = cli(tool, ...args);
+  const label = `${tool} ${args.join(" ")}: ${r.stdout}${r.stderr}`;
+  assert.equal(r.status, 2, label);
+  assert.equal(r.stdout, "", label);
+  assert.match(r.stderr, message, label);
+  assert.doesNotMatch(r.stderr, /\n\s+at /, label);
+}
+
+const GENERATE = ["--site-url", "https://example.com", "--name", "Example"];
+
+test("an option that does not exist is a usage error that names it", () => {
+  const d = site();
+  const llms = config("# Ex\n\n## Pages\n\n- [Home](https://example.com/)\n");
+  usageError(/--require-llm\b[^s][\s\S]*usage: ai-readiness/, "ai-readiness", d, "--require-llm");
+  usageError(/--min-impac\b[^t][\s\S]*usage: a11y-gate/, "a11y-gate", d, "--min-impac", "minor");
+  usageError(/--confg\b[\s\S]*usage: seo-gate/, "seo-gate", d, "--confg", "x.json");
+  usageError(/--larg\b[^e][\s\S]*usage: contrast/, "contrast", "#000", "#fff", "--larg");
+  usageError(/--sumary\b[\s\S]*usage: llms-txt/, "llms-txt", "generate", d, ...GENERATE, "--sumary=Text");
+  usageError(/--strict\b[\s\S]*usage: llms-txt/, "llms-txt", "check", llms, "--strict");
+  for (const tool of ["seo-gate", "ai-readiness", "a11y-gate"]) usageError(/--help\b[\s\S]*usage: /, tool, d, "--help");
+});
+
+test("an argument that would not be checked is a usage error", () => {
+  const d = site();
+  const llms = config("# Ex\n\n## Pages\n\n- [Home](https://example.com/)\n");
+  usageError(/"require-llms"/, "ai-readiness", d, "require-llms");
+  usageError(/"other"/, "seo-gate", d, "other");
+  usageError(/"other"/, "a11y-gate", d, "other");
+  usageError(/usage: a11y-gate/, "a11y-gate", d, "--self-test");
+  usageError(/"Site"/, "llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "My", "Site");
+  usageError(/"other\.txt"/, "llms-txt", "check", llms, "other.txt");
+});
+
+test("--option=VALUE is read, not ignored", () => {
+  const d = site();
+  assert.equal(cli("a11y-gate", d, "--min-impact=moderate").status, 1);
+  assert.equal(cli("seo-gate", d, "--config=" + config({ title: { max: 16 } })).status, 1);
+  assert.match(cli("ai-readiness", d, "--json").stdout, /"findings"/);
+  assert.match(cli("contrast", "#767676", "#fff", "--level=AAA").stdout, /^FAIL .* for AAA/);
+});
+
+test("a repeated option keeps its first value", () => {
+  const d = site();
+  assert.equal(cli("a11y-gate", d, "--min-impact", "moderate", "--min-impact", "critical").status, 1);
+  assert.equal(cli("a11y-gate", d, "--min-impact", "critical", "--min-impact", "moderate").status, 0);
+});
+
+test("a path that cannot be read or written exits with 2, without a stack trace", () => {
+  const d = site();
+  const file = join(d, "index.html");
+  usageError(/index\.html/, "a11y-gate", file);
+  usageError(/index\.html/, "llms-txt", "generate", file, ...GENERATE);
+  usageError(/directory/, "llms-txt", "check", d);
+  usageError(/no-such-folder/, "llms-txt", "generate", d, ...GENERATE, "--out", join(d, "no-such-folder", "llms.txt"));
+  const odd = site();
+  mkdirSync(join(odd, "robots.txt"));
+  usageError(/directory/, "ai-readiness", odd);
+});
+
+for (const key of ["title", "description"]) {
+  for (const limit of ["min", "max"]) {
+    test(`seo-gate: ${key}.${limit} that is not a number is a usage error`, () => {
+      const d = site();
+      for (const value of ["abc", "65 letters", "", " ", {}, [65], true, null]) {
+        usageError(new RegExp(`invalid config .*${key}\\.${limit} must be a number`), "seo-gate", d, "--config", config({ [key]: { [limit]: value } }));
+      }
+      usageError(/must be a number/, "seo-gate", d, "--config", config(`{"${key}":{"${limit}":1e999}}`));
+    });
+  }
+}
+
+test("seo-gate: title and description must be objects in the configuration", () => {
+  const d = site();
+  for (const value of [65, "abc", [15, 65]]) {
+    usageError(/title must be an object/, "seo-gate", d, "--config", config({ title: value }));
+    usageError(/description must be an object/, "seo-gate", d, "--config", config({ description: value }));
+  }
+});
+
+test("seo-gate: limits that already worked keep working", () => {
+  const long = site("x".repeat(80));
+  assert.equal(cli("seo-gate", long).status, 1);
+  for (const max of [80, "80", " 80 ", 80.5]) assert.equal(cli("seo-gate", long, "--config", config({ title: { max } })).status, 0, String(max));
+  assert.equal(cli("seo-gate", long, "--config", config({ title: { max: "79" } })).status, 1);
+  assert.equal(cli("seo-gate", site(), "--config", config({ title: { min: 0 }, description: null })).status, 0);
+});
+
+test("both READMEs show the usage of every tool as the tool prints it", () => {
+  for (const file of ["README.md", "README.es.md"]) {
+    const readme = readFileSync(join(ROOT, file), "utf8");
+    for (const tool of ["seo-gate", "llms-txt", "ai-readiness", "a11y-gate", "contrast"]) {
+      const usage = cli(tool).stderr.trim().split("\n").at(-1);
+      assert.match(usage, /^usage: /);
+      for (const form of usage.slice("usage: ".length).split(" | ")) assert.ok(readme.includes("\n" + form + "\n"), `${file} lacks: ${form}`);
+    }
+  }
+});

@@ -2,15 +2,15 @@
 
 # web-release-gates
 
-Cinco compuertas pequeñas de línea de comandos para ejecutar sobre un **sitio estático ya construido** (una carpeta `dist/`) antes de publicarlo. Node puro, dos dependencias (`axe-core` y `jsdom`, solo para `a11y-gate`).
+Cinco compuertas pequeñas de línea de comandos para ejecutar sobre un **sitio estático ya construido** (una carpeta `dist/`) antes de publicarlo. Node puro, tres dependencias: `parse5`, para las cuatro herramientas que leen tus páginas, y `axe-core` y `jsdom`, solo para `a11y-gate`.
 
 | Herramienta | Qué comprueba |
 | --- | --- |
 | `seo-gate` | Por página: título y meta descripción (presencia, rango de longitud, sin cortar con puntos suspensivos), un solo `rel=canonical` (https absoluto), exactamente un `<h1>`, `lang`, imágenes con `alt`, JSON-LD con JSON válido; en todo el sitio: títulos y descripciones duplicados. |
 | `llms-txt` | `generate` crea un `llms.txt` con el título y la descripción de cada página construida, o `check` valida un archivo existente contra el formato. |
 | `ai-readiness` | `robots.txt` (acceso de rastreadores con nombre, línea `Sitemap`), `sitemap.xml`, formato de `llms.txt` y JSON-LD bien formado (propiedades requeridas por tipo). |
-| `a11y-gate` | [axe-core](https://github.com/dequelabs/axe-core) en cada página, con un `--self-test` que demuestra que la compuerta falla ante una página con defectos sembrados. |
-| `contrast` | Razón de contraste WCAG de dos colores, AA o AAA, texto normal o grande. |
+| `a11y-gate` | [axe-core](https://github.com/dequelabs/axe-core) en cada página, salvo el contraste de color, que necesita un navegador real. Su `--self-test` demuestra que la compuerta falla ante una página con defectos sembrados. |
+| `contrast` | Razón de contraste WCAG de dos colores que escribes tú, AA o AAA, texto normal o grande. No lee tus páginas. |
 
 ## Lo instalamos por ti
 
@@ -25,8 +25,8 @@ Cuéntanos qué usas hoy y te respondemos con alcance y plazo antes de empezar: 
 ## Instalación
 
 ```sh
-git clone <este repositorio> && cd web-release-gates && npm ci
-npx seo-gate dist            # o: node bin/seo-gate.js dist
+git clone https://github.com/mateopinto56-go/web-release-gates.git && cd web-release-gates && npm ci
+node bin/seo-gate.js /ruta/a/tu-sitio/dist
 ```
 
 Node 20.19+, 22.12+ o 24+.
@@ -35,9 +35,13 @@ Cada versión se publica también en GitHub Packages. El registro pide iniciar s
 
 ```sh
 npm login --scope=@mateopinto56-go --auth-type=legacy --registry=https://npm.pkg.github.com
-npm install --save-dev @mateopinto56-go/web-release-gates
-npx seo-gate dist            # también: llms-txt, ai-readiness, a11y-gate, contrast
+npm install --save-dev --@mateopinto56-go:registry=https://npm.pkg.github.com @mateopinto56-go/web-release-gates
+./node_modules/.bin/seo-gate dist
 ```
+
+Las otras herramientas están en la misma carpeta: `llms-txt`, `ai-readiness`, `a11y-gate` y `contrast`.
+
+No uses `npx seo-gate`: si este paquete no está instalado en la carpeta actual, `npx` puede descargar de npmjs.com el paquete `seo-gate`, que es de otro autor y no tiene relación con este. Lo mismo pasa con `ai-readiness`, `a11y-gate` y `contrast`, que allí también son de otros autores.
 
 ## Ejemplos
 
@@ -52,14 +56,35 @@ node bin/a11y-gate.js --self-test && node bin/a11y-gate.js dist --min-impact ser
 node bin/contrast.js "#767676" "#ffffff" --level AA
 ```
 
-Códigos de salida: `0` pasa, `1` hay problemas, `2` error de uso. Úsalos como pasos de CI (ver `.github/workflows/ci.yml`).
+## Opciones
+
+```text
+seo-gate DIR [--config gate.json] [--json]
+llms-txt generate DIR --site-url URL --name NAME [--summary TEXT] [--optional /prefix]... [--out FILE]
+llms-txt check FILE
+ai-readiness DIR [--require-llms] [--crawlers A,B] [--json]
+a11y-gate DIR [--min-impact serious|critical|moderate|minor] [--json]
+a11y-gate --self-test
+contrast FG BG [--level AA|AAA] [--large]
+```
+
+- `--json` imprime el resultado en JSON. Una opción también se puede escribir como `--opción=VALOR`.
+- `seo-gate --config` cambia solo los valores que nombra tu archivo; los demás siguen con los de fábrica. `min` y `max` deben ser números. Un nombre que no conoce se ignora con un aviso y el código de salida no cambia: revisa cómo está escrito.
+- `seo-gate` se salta las páginas con `noindex` y dice cuántas son; pon `"skipNoindex": false` en la configuración para comprobarlas.
+- `llms-txt --optional` pone en la sección `Optional` las páginas cuya ruta empieza por ese prefijo. Se puede repetir. Sin `--out`, el texto sale por la consola.
+- `a11y-gate` cuenta los problemas de impacto `serious` o mayor, salvo que indiques `--min-impact`.
+- `contrast` usa el nivel `AA` y texto normal, salvo que indiques `--level` o `--large`.
+
+Códigos de salida: `0` pasa, `1` hay problemas, `2` error de uso, o un archivo o carpeta que no se puede leer o escribir. Una opción que no existe o un argumento de más es un error de uso, así que un error al teclear no pasa por un resultado limpio. Úsalos como pasos de CI.
+
+`ai-readiness` falla (`1`) cuando `robots.txt` bloquea a todos los rastreadores, `llms.txt` no es válido o un bloque JSON-LD está mal. Solo avisa, y sale con `0`, cuando falta `robots.txt`, su línea `Sitemap`, el sitemap o `llms.txt`; con `--require-llms`, que falte `llms.txt` es un fallo. El acceso de cada rastreador con nombre solo se informa. Una carpeta sin páginas HTML sale con `2`.
 
 ## Reglas y fuentes
 
 Todo lo siguiente sale de documentación pública. Donde un umbral es solo una convención, se dice y se puede configurar.
 
-- **Formato llms.txt:** <https://llmstxt.org> (H1 con el nombre, resumen en cita, secciones H2 con `- [nombre](url): notas` y una sección `Optional` para enlaces secundarios).
-- **Datos estructurados:** <https://schema.org> (vocabulario) y Google Search Central, [Introducción a los datos estructurados](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data) y las páginas por función (por ejemplo [FAQ](https://developers.google.com/search/docs/appearance/structured-data/faqpage), [Breadcrumb](https://developers.google.com/search/docs/appearance/structured-data/breadcrumb)) para las propiedades requeridas de `lib/ai.js`.
+- **Formato llms.txt:** <https://llmstxt.org> (H1 con el nombre, lo único obligatorio; resumen opcional en cita; secciones H2 opcionales con `- [nombre](url): notas`, una de ellas llamada `Optional` para enlaces secundarios).
+- **Datos estructurados:** <https://schema.org> (vocabulario) y Google Search Central, [Introducción a los datos estructurados](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data) y las páginas por función (por ejemplo [Breadcrumb](https://developers.google.com/search/docs/appearance/structured-data/breadcrumb)) para las propiedades requeridas de `lib/ai.js`.
 - **Títulos y descripciones:** Google Search Central, [Title links](https://developers.google.com/search/docs/appearance/title-link) y [Snippets](https://developers.google.com/search/docs/appearance/snippet). Google documenta que **no hay un límite fijo de longitud**; los rangos por defecto (título 15-65, descripción 50-170) son convenciones propias, no reglas de Google. Lo que recomienda la documentación es texto único y descriptivo por página.
 - **Variantes aceptadas:** una Review anidada con `review` no necesita `itemReviewed` ([fragmentos de reseñas](https://developers.google.com/search/docs/appearance/structured-data/review-snippet)); una Question de página de preguntas y respuestas puede tener solo `suggestedAnswer` ([Q&A](https://developers.google.com/search/docs/appearance/structured-data/qapage)); un `ListItem` de carrusel de resumen solo necesita `position` y `url` ([carrusel](https://developers.google.com/search/docs/appearance/structured-data/carousel)); un `JobPosting` totalmente remoto con `applicantLocationRequirements` no necesita `jobLocation` ([ofertas de empleo](https://developers.google.com/search/docs/appearance/structured-data/job-posting)).
 - **URL canónicas:** Google Search Central, [Consolidate duplicate URLs](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls).
@@ -68,7 +93,7 @@ Todo lo siguiente sale de documentación pública. Donde un umbral es solo una c
 
 ## Límites
 
-Estas compuertas comprueban que archivos y marcado estén **bien formados**. No predicen posicionamiento, citas ni experiencia de usuario. El lector de HTML se basa en expresiones regulares (suficiente para sitios estáticos construidos, no es un analizador completo). `a11y-gate` corre en jsdom, que no tiene motor de maquetación: el contraste de color y otras reglas de renderizado están desactivadas allí (usa `contrast` para pares de colores conocidos y un navegador real para el resto), y no sustituye la revisión manual con teclado y lector de pantalla.
+Estas compuertas comprueban que archivos y marcado estén **bien formados**. No predicen posicionamiento, citas ni experiencia de usuario. El HTML se lee con `parse5`, que sigue el estándar de HTML, y los scripts no se ejecutan: el texto dentro de un `<script>` o de un comentario no es parte de la página, y tampoco lo que añadiría un script. Las imágenes y los títulos dentro de un `<select>` se comprueban, porque Chrome actual los muestra. `a11y-gate` corre en jsdom, que no tiene motor de maquetación: allí el contraste de color está desactivado y otras reglas que necesitan renderizado pueden no avisar de nada (usa `contrast` para pares de colores conocidos y un navegador real para el resto), y no sustituye la revisión manual con teclado y lector de pantalla.
 
 ## Pruebas
 

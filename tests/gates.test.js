@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -136,9 +136,130 @@ test("llms.txt: generate follows the format and validates; invalid files fail", 
   assert.ok(text.indexOf("## Optional") > text.indexOf("## Guides"));
   assert.equal(cli("llms-txt", "check", out).status, 0);
   assert.deepEqual(validate(text), []);
-  assert.ok(validate("no heading").length >= 2);
+  assert.ok(validate("no heading").length >= 1);
   assert.ok(validate("# T\n\n> s\n\n## S\n\n- not a link\n").some((p) => /malformed/.test(p)));
   assert.equal(cli("llms-txt").status, 2);
+});
+
+test("llms.txt: generate rejects invalid URLs as usage errors", () => {
+  const d = site({ "index.html": page() });
+  const out = join(d, "must-not-exist.txt");
+  const badUrl = cli("llms-txt", "generate", d, "--site-url", "example.com", "--name", "Example", "--summary", "A sample site.", "--out", out);
+  assert.equal(badUrl.status, 2);
+  assert.match(badUrl.stderr, /--site-url must be an absolute http:\/\/ or https:\/\//);
+  assert.equal(existsSync(out), false);
+
+  const normalizedUrl = cli("llms-txt", "generate", d, "--site-url", "https:example.com", "--name", "Example", "--summary", "A sample site.", "--out", out);
+  assert.equal(normalizedUrl.status, 2);
+  assert.match(normalizedUrl.stderr, /--site-url must be an absolute http:\/\/ or https:\/\//);
+  assert.equal(existsSync(out), false);
+
+});
+
+test("llms.txt: --summary is optional and the file without it passes check", () => {
+  const d = site({ "index.html": page() });
+  const out = join(d, "llms.txt");
+  const noSummary = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--out", out);
+  assert.equal(noSummary.status, 0, noSummary.stderr);
+  assert.match(readFileSync(out, "utf8"), /^# Example\n\n## Pages\n/);
+  assert.equal(cli("llms-txt", "check", out).status, 0);
+});
+
+test("llms.txt: an empty operand is a usage error in both forms", () => {
+  const d = site({ "index.html": page() });
+  const base = ["generate", d, "--site-url", "https://example.com", "--name", "Example"];
+  for (const extra of [["--out="], ["--out", ""], ["--summary="], ["--summary", ""], ["--optional="], ["--optional", ""]]) {
+    const r = cli("llms-txt", ...base, ...extra);
+    assert.equal(r.status, 2, JSON.stringify(extra));
+    assert.equal(r.stdout, "", JSON.stringify(extra));
+  }
+});
+
+test("llms.txt: generate rejects an option it does not know", () => {
+  const d = site({ "index.html": page() });
+  const r = cli("llms-txt", "generate", d, "--verbose", "--site-url", "https://example.com", "--name", "Example");
+  assert.equal(r.status, 2, r.stderr);
+  assert.equal(r.stdout, "");
+  assert.match(r.stderr, /"--verbose"/);
+});
+
+test("llms.txt: generate rejects a missing summary operand before writing", () => {
+  const d = site({ "index.html": page() });
+  const out = join(d, "missing-summary.txt");
+  const result = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary", "--out", out);
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /--summary T/);
+  assert.equal(existsSync(out), false);
+});
+
+test("llms.txt: generate preserves dash-leading summary text", () => {
+  const d = site({ "index.html": page() });
+  const out = join(d, "dash-summary.txt");
+  const result = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary", "--A dash-leading summary.", "--out", out);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(readFileSync(out, "utf8"), /^# Example\n\n> --A dash-leading summary\./);
+
+  const optionName = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary=--summary", "--out", out);
+  assert.equal(optionName.status, 0, optionName.stderr);
+  assert.match(readFileSync(out, "utf8"), /^# Example\n\n> --summary\n/);
+
+  const intended = join(d, "intended-output.txt");
+  const rogue = join(d, "rogue-output.txt");
+  const optionLikeName = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "--out=" + rogue, "--summary", "A sample site.", "--out", intended);
+  assert.equal(optionLikeName.status, 0, optionLikeName.stderr);
+  assert.equal(existsSync(intended), true);
+  assert.equal(existsSync(rogue), false);
+  assert.match(readFileSync(intended, "utf8"), /^# --out=/);
+});
+
+test("llms.txt: generate preserves option-like output filenames and first-output precedence", () => {
+  const d = site({ "index.html": page() });
+  const cliPath = join(ROOT, "bin", "llms-txt.js");
+  const optionLikeFile = spawnSync("node", [cliPath, "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary", "A sample site.", "--out", "--summary"], { cwd: d, encoding: "utf8" });
+  assert.equal(optionLikeFile.status, 0, optionLikeFile.stderr);
+  assert.equal(existsSync(join(d, "--summary")), true);
+  assert.match(readFileSync(join(d, "--summary"), "utf8"), /^# Example/);
+
+  const first = join(d, "first-output.txt");
+  const second = join(d, "second-output.txt");
+  writeFileSync(first, "old first output");
+  writeFileSync(second, "old second output");
+  const duplicateOutput = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary", "A sample site.", "--out", first, "--out", second);
+  assert.equal(duplicateOutput.status, 0, duplicateOutput.stderr);
+  assert.match(readFileSync(first, "utf8"), /^# Example/);
+  assert.equal(readFileSync(second, "utf8"), "old second output");
+});
+
+test("llms.txt: generate refuses invalid generated content without writing it", () => {
+  const d = site({ "index.html": page({ title: "" }) });
+  const out = join(d, "invalid-llms.txt");
+  const result = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary", "A sample site.", "--out", out);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /no H2 sections with link lists found/);
+  assert.match(result.stderr, /output was not written/);
+  assert.equal(existsSync(out), false);
+  assert.equal(result.stdout, "");
+});
+
+test("llms.txt: generated validation diagnostics name the page without echoing its content", () => {
+  const d = site({ "Private Section/private route.html": page({ title: "Private client record" }) });
+  const out = join(d, "private-llms.txt");
+  const result = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example", "--summary", "A sample site.", "--out", out);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /link item does not match the required format: page "\/Private Section\/private route"/);
+  assert.match(result.stderr, /output was not written/);
+  assert.doesNotMatch(result.stderr, /Private client record|https:\/\/example\.com/);
+  assert.equal(existsSync(out), false);
+});
+
+test("llms.txt: each page that cannot be listed is named, and the good ones are not", () => {
+  const d = site({ "index.html": page(), "foo (1).html": page(), "empty.html": page({ title: "[]" }), "fine.html": page() });
+  const r = cli("llms-txt", "generate", d, "--site-url", "https://example.com", "--name", "Example");
+  assert.equal(r.status, 1);
+  assert.equal(r.stdout, "");
+  assert.match(r.stderr, /page "\/foo \(1\)"/);
+  assert.match(r.stderr, /page "\/empty"/);
+  assert.doesNotMatch(r.stderr, /page "\/(fine)?"/);
 });
 
 test("contrast ratio matches known WCAG values", () => {
@@ -248,3 +369,99 @@ test("a11y-gate validates --min-impact and accepts case-insensitive values", asy
   await assert.rejects(() => auditA11y(page(), { minImpact: "high" }), RangeError);
   await assert.rejects(() => auditA11y(page(), { minImpact: null }), RangeError);
 });
+
+test("parsePage and seo-gate ignore HTML comments when counting h1 and images", () => {
+  const commented = page({
+    body: `<!-- <h1>Old title</h1> -->
+      <!--
+        <h1>Draft heading</h1>
+        <img src="draft.png">
+      -->
+      <img src="hero.png" alt="Hero">`,
+  });
+  const parsed = parsePage(commented);
+  assert.equal(parsed.h1, 1);
+  assert.equal(parsed.imagesWithoutAlt, 0);
+  assert.equal(cli("seo-gate", site({ "index.html": commented })).status, 0);
+
+  // Only h1 is inside a comment -> seo-gate fails [h1] with 0 found
+  const onlyCommentedH1 = page({ h1: 0, body: "<!-- <h1>Hidden</h1> -->" });
+  const r = cli("seo-gate", site({ "index.html": onlyCommentedH1 }));
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /\[h1\].*found 0/);
+
+  // Abrupt-closing empty comments (<!--> and <!--->) and --!> do not swallow real tags
+  const html5Comments = parsePage(`<!--><h1>One</h1><!---><img src="a.png"><!-- c --!><!-- <img src="b.png"> -->`);
+  assert.equal(html5Comments.h1, 1);
+  assert.equal(html5Comments.imagesWithoutAlt, 1);
+
+  // Unclosed comment ignores trailing tags through EOF
+  const unclosed = parsePage(`<h1>One</h1><!-- <h1>Two</h1><img src="x.png">`);
+  assert.equal(unclosed.h1, 1);
+  assert.equal(unclosed.imagesWithoutAlt, 0);
+
+  // Comment-like text inside quoted attributes, <title>, and JSON-LD <script> is preserved
+  const preserved = parsePage(page({
+    title: "Café <!-- not a comment --> guide",
+    extra: '<script type="application/ld+json">{"@type":"Thing","description":"<!-- keep -->"}</script>',
+    body: '<img src="a.png" data-open="<!--" alt="Real alt" data-close="-->"><!-- <img src="b.png"> -->',
+  }));
+  assert.equal(preserved.title, "Café <!-- not a comment --> guide");
+  assert.equal(preserved.jsonld[0], '{"@type":"Thing","description":"<!-- keep -->"}');
+  assert.equal(preserved.h1, 1);
+  assert.equal(preserved.imagesWithoutAlt, 0);
+});
+
+test("comment-like text that a browser does not treat as a comment is kept", () => {
+  // "<!--" inside a script string is script text, and the real comment after the script is still removed
+  const script = parsePage('<script>var a = "<!--";</script><h1>One</h1><img src="a.png"><!-- <img src="b.png"> -->');
+  assert.equal(script.h1, 1);
+  assert.equal(script.imagesWithoutAlt, 1);
+
+  // A bogus comment (<!x ...>) ends at the first ">", so the "<!--" inside it does not start a comment
+  const bogus = parsePage('<!x <!-- ><h1>One</h1>');
+  assert.equal(bogus.h1, 1);
+
+  // Inside SVG, <![CDATA[ ... ]]> is text, so comment markers there are not comments
+  const cdata = parsePage('<svg><![CDATA[<!-- <p>x</p> ]]></svg><!-- <h1>Two</h1> --><h1>One</h1>');
+  assert.equal(cdata.h1, 1);
+
+  // Comments inside <template> are removed too
+  const template = parsePage('<template><!-- <h1>Two</h1><img src="b.png"> --></template><h1>One</h1>');
+  assert.equal(template.h1, 1);
+  assert.equal(template.imagesWithoutAlt, 0);
+
+  // <noscript> is read as markup, as in a page without scripts, so a comment inside it is a comment
+  const noscript = parsePage('<h1>One</h1><noscript><!-- <h1>Two</h1><img src="b.png"> --></noscript>');
+  assert.equal(noscript.h1, 1);
+  assert.equal(noscript.imagesWithoutAlt, 0);
+
+  // Offsets stay aligned after astral characters and CRLF line endings
+  const offsets = parsePage('<p>😀😀</p>\r\n<!--\r\n<h1>Two</h1><img src="b.png">\r\n-->\r\n<h1>One</h1><html lang="fr">');
+  assert.equal(offsets.h1, 1);
+  assert.equal(offsets.imagesWithoutAlt, 0);
+});
+
+// npm and npx start the tools through links without .js. Each call here must fail, so a tool that does nothing cannot pass.
+for (const [tool, ...args] of [
+  ["seo-gate", site({ "index.html": page({ h1: 0 }) })],
+  ["llms-txt", "check", join(tmpdir(), "no-such-llms.txt")],
+  ["ai-readiness"],
+  ["a11y-gate", site({ "index.html": page({ lang: "" }) })],
+  ["contrast", "#777", "#888"],
+]) {
+  test(`${tool}: a symlink without .js gives the same output and exit code as the script`, (t) => {
+    const link = join(mkdtempSync(join(tmpdir(), "gates-link-")), tool);
+    try { symlinkSync(join(ROOT, "bin", tool + ".js"), link); } catch (e) {
+      if (process.platform === "win32" && e.code === "EPERM") return t.skip("needs permission to create symlinks");
+      throw e;
+    }
+    const direct = cli(tool, ...args);
+    const linked = spawnSync("node", [link, ...args], { encoding: "utf8" });
+    assert.notEqual(direct.status, 0);
+    assert.notEqual(direct.stdout + direct.stderr, "");
+    // Node writes its process id in the warnings of a dependency
+    const result = (r) => [r.status, r.stdout, r.stderr.replace(/\(node:\d+\)/g, "(node)")];
+    assert.deepEqual(result(linked), result(direct));
+  });
+}

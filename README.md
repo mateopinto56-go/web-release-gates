@@ -2,15 +2,15 @@ English | [Español](README.es.md)
 
 # web-release-gates
 
-Five small command-line gates to run on a **built static site** (a `dist/` folder) before you publish it. Plain Node, two dependencies (`axe-core`, `jsdom`, only for `a11y-gate`).
+Five small command-line gates to run on a **built static site** (a `dist/` folder) before you publish it. Plain Node, three dependencies: `parse5`, for the four tools that read your pages, and `axe-core` and `jsdom`, only for `a11y-gate`.
 
 | Tool | What it checks |
 | --- | --- |
 | `seo-gate` | Per page: title and meta description (presence, length range, not cut off with an ellipsis), one `rel=canonical` (absolute https), exactly one `<h1>`, `lang`, images with `alt`, JSON-LD is valid JSON; across the site: duplicate titles and descriptions. |
 | `llms-txt` | `generate` an `llms.txt` from the title and description of every built page, or `check` an existing file against the format. |
 | `ai-readiness` | `robots.txt` (access of named crawlers, `Sitemap` line), `sitemap.xml`, `llms.txt` format, and JSON-LD well-formedness (required properties per type). |
-| `a11y-gate` | [axe-core](https://github.com/dequelabs/axe-core) on every page, with a `--self-test` that proves the gate fails on a page with seeded defects. |
-| `contrast` | WCAG contrast ratio of two colors, AA or AAA, normal or large text. |
+| `a11y-gate` | [axe-core](https://github.com/dequelabs/axe-core) on every page, except color contrast, which needs a real browser. Its `--self-test` proves that the gate fails on a page with seeded defects. |
+| `contrast` | WCAG contrast ratio of two colors that you type, AA or AAA, normal or large text. It does not read your pages. |
 
 ## We install it for you
 
@@ -25,8 +25,8 @@ Tell us what you run today and you get scope and timeline before any work starts
 ## Install
 
 ```sh
-git clone <this repo> && cd web-release-gates && npm ci
-npx seo-gate dist            # or: node bin/seo-gate.js dist
+git clone https://github.com/mateopinto56-go/web-release-gates.git && cd web-release-gates && npm ci
+node bin/seo-gate.js /path/to/your-site/dist
 ```
 
 Node 20.19+, 22.12+ or 24+.
@@ -35,9 +35,13 @@ Releases are also published to GitHub Packages. The registry asks you to log in 
 
 ```sh
 npm login --scope=@mateopinto56-go --auth-type=legacy --registry=https://npm.pkg.github.com
-npm install --save-dev @mateopinto56-go/web-release-gates
-npx seo-gate dist            # also: llms-txt, ai-readiness, a11y-gate, contrast
+npm install --save-dev --@mateopinto56-go:registry=https://npm.pkg.github.com @mateopinto56-go/web-release-gates
+./node_modules/.bin/seo-gate dist
 ```
+
+The other tools are in the same folder: `llms-txt`, `ai-readiness`, `a11y-gate` and `contrast`.
+
+Do not use `npx seo-gate`: if this package is not installed in the current folder, `npx` can download the unrelated `seo-gate` package from npmjs.com. The same goes for `ai-readiness`, `a11y-gate` and `contrast`, which are also other authors' packages there.
 
 ## Examples
 
@@ -52,14 +56,35 @@ node bin/a11y-gate.js --self-test && node bin/a11y-gate.js dist --min-impact ser
 node bin/contrast.js "#767676" "#ffffff" --level AA
 ```
 
-Exit codes: `0` passed, `1` problems found, `2` usage error. Use them as CI steps (see `.github/workflows/ci.yml`).
+## Options
+
+```text
+seo-gate DIR [--config gate.json] [--json]
+llms-txt generate DIR --site-url URL --name NAME [--summary TEXT] [--optional /prefix]... [--out FILE]
+llms-txt check FILE
+ai-readiness DIR [--require-llms] [--crawlers A,B] [--json]
+a11y-gate DIR [--min-impact serious|critical|moderate|minor] [--json]
+a11y-gate --self-test
+contrast FG BG [--level AA|AAA] [--large]
+```
+
+- `--json` prints the result as JSON. An option can also be written as `--option=VALUE`.
+- `seo-gate --config` changes only the values that your file names; the rest keep their defaults. `min` and `max` must be numbers. A name it does not know is ignored with a warning, and the exit code does not change: check the spelling.
+- `seo-gate` skips pages marked `noindex` and says how many; set `"skipNoindex": false` in the configuration to check them.
+- `llms-txt --optional` puts the pages whose path starts with that prefix in the `Optional` section. It can be repeated. Without `--out`, the text goes to the console.
+- `a11y-gate` counts problems of impact `serious` or higher unless you set `--min-impact`.
+- `contrast` uses level `AA` and normal text unless you set `--level` or `--large`.
+
+Exit codes: `0` passed, `1` problems found, `2` usage error, or a file or folder that cannot be read or written. An option that does not exist or an extra argument is a usage error, so a typing mistake does not pass for a clean result. Use them as CI steps.
+
+`ai-readiness` fails (`1`) when `robots.txt` blocks all crawlers, `llms.txt` is not valid or a JSON-LD block is wrong. It only warns, and still exits with `0`, when `robots.txt`, its `Sitemap` line, the sitemap or `llms.txt` is missing; with `--require-llms`, a missing `llms.txt` is a failure. The access of each named crawler is only reported. A folder with no HTML pages exits with `2`.
 
 ## Rules and sources
 
 Everything below comes from public documentation. Where a threshold is only a convention, it says so and it is configurable.
 
-- **llms.txt format:** <https://llmstxt.org> (H1 name, blockquote summary, H2 sections of `- [name](url): notes`, an `Optional` section for secondary links).
-- **Structured data:** <https://schema.org> (vocabulary) and Google Search Central, [Introduction to structured data](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data) and the per-feature pages (for example [FAQ](https://developers.google.com/search/docs/appearance/structured-data/faqpage), [Breadcrumb](https://developers.google.com/search/docs/appearance/structured-data/breadcrumb)) for the required properties in `lib/ai.js`.
+- **llms.txt format:** <https://llmstxt.org> (H1 name, the only required part; optional blockquote summary; optional H2 sections of `- [name](url): notes`, one of them called `Optional` for secondary links).
+- **Structured data:** <https://schema.org> (vocabulary) and Google Search Central, [Introduction to structured data](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data) and the per-feature pages (for example [Breadcrumb](https://developers.google.com/search/docs/appearance/structured-data/breadcrumb)) for the required properties in `lib/ai.js`.
 - **Titles and descriptions:** Google Search Central, [Title links](https://developers.google.com/search/docs/appearance/title-link) and [Snippets](https://developers.google.com/search/docs/appearance/snippet). Google documents **no fixed length limit**; the default ranges (title 15-65, description 50-170) are house conventions, not Google rules. Unique, descriptive text per page is what the documentation recommends.
 - **Accepted variants:** a Review nested with `review` needs no `itemReviewed` ([review snippet](https://developers.google.com/search/docs/appearance/structured-data/review-snippet)); a Q&A page Question may have only `suggestedAnswer` ([Q&A](https://developers.google.com/search/docs/appearance/structured-data/qapage)); a carousel summary `ListItem` needs only `position` and `url` ([carousel](https://developers.google.com/search/docs/appearance/structured-data/carousel)); a fully remote `JobPosting` with `applicantLocationRequirements` needs no `jobLocation` ([job posting](https://developers.google.com/search/docs/appearance/structured-data/job-posting)).
 - **Canonical URLs:** Google Search Central, [Consolidate duplicate URLs](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls).
@@ -68,7 +93,7 @@ Everything below comes from public documentation. Where a threshold is only a co
 
 ## Limits
 
-These gates check that files and markup are **well formed**. They do not predict rankings, citations or user experience. The HTML reader is regular-expression based (fine for static-site builds, not a full parser). `a11y-gate` runs in jsdom, which has no layout: color-contrast and other rendering rules are disabled there (use `contrast` for known color pairs and a real browser for the rest), and it does not replace manual review with a keyboard and a screen reader.
+These gates check that files and markup are **well formed**. They do not predict rankings, citations or user experience. The HTML is read with `parse5`, which follows the HTML standard, and scripts do not run: text inside a `<script>` or a comment is not part of the page, and neither is what a script would add. Images and headings inside a `<select>` are checked, because current Chrome shows them. `a11y-gate` runs in jsdom, which has no layout: color-contrast is disabled there, and other rules that need rendering may not report anything (use `contrast` for known color pairs and a real browser for the rest), and it does not replace manual review with a keyboard and a screen reader.
 
 ## Tests
 
