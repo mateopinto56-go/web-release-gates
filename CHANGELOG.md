@@ -1,0 +1,108 @@
+# Changelog
+
+What changed in each release, newest first. Versions follow [Semantic Versioning](https://semver.org).
+
+## [v0.5.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.5.0) - 2026-12-23
+
+Two checks of `ai-readiness` that passed without looking, and a command that could destroy a page. **`ai-readiness` can fail now on a site that passed with v0.4.0**, and `llms-txt generate --out` no longer replaces a page that it reads.
+
+### What was wrong
+
+- If the `FILE` in `llms-txt generate DIR --out FILE` was a page in `DIR`, or a link to one, the page was lost and the command still exited with 0.
+- `ai-readiness` only looked for a file called `sitemap.xml` or `sitemap-index.xml`. An empty file, plain text, an error page or a file cut in half passed.
+- `ai-readiness` accepted a `Product` with only a name. Google asks for a name and at least one of `review`, `aggregateRating` and `offers`.
+
+### What changes
+
+- `llms-txt generate --out` leaves alone a page that it reads in `DIR`, also through a link: it writes nothing and exits with 2. **Any other file is still replaced without asking**, as before, also a page outside `DIR`, so check the name that you give it.
+- A `sitemap.xml` or `sitemap-index.xml` that does not begin and end like a sitemap, or like an RSS or Atom feed, now fails `ai-readiness` (exit code 1); before, it passed. Only the first and last tags are checked, not each address. If the file cannot be read, the command exits with 2; before, it passed.
+- A `Product` with a name but none of `review`, `aggregateRating` and `offers` now fails `ai-readiness` (exit code 1); before, it passed. If it has an `@id`, `isVariantOf` or `inProductGroupWithID`, the rest can be elsewhere, so it is only a warning. A `Product` inside another item (not directly in `@graph`), such as the one in a `Review`, is not checked for this.
+- A folder called `sitemap.xml` counts as a missing sitemap.
+- The README says that `a11y-gate` does not see images inside a `<select>`, and that Google stopped showing the FAQ rich result in May 2026. `FAQPage` is still checked.
+
+### What you need to do
+
+- Run `ai-readiness` again. If it fails on a `Product`, add its price, rating or reviews if you have them. Do not make them up: if you have none, that `Product` cannot get the rich result, and you can leave the block out.
+- If `llms-txt generate` says that your `llms.txt` is a page of the site, it is probably a link to one. Remove the link, or write to another name.
+
+## [v0.4.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.4.0) - 2026-12-23
+
+Fixes checks that could give the wrong result in v0.3.0. If you use these gates in CI, update. **A misspelled option is now an error (exit code 2) instead of being ignored, so a command that passed before can stop until you correct it.**
+
+### What was wrong
+
+- A misspelled option was ignored. `ai-readiness dist --require-llm` passed without asking for `llms.txt`.
+- `seo-gate` with a length limit that is not a number, such as `"65 letters"`, stopped checking that limit and passed.
+- `seo-gate` read tags inside HTML comments. A page whose only `<title>` was commented out passed that check, and a commented-out `<h1>` counted as a second one.
+- `llms-txt generate` could write a file that `llms-txt check` rejects, and exit with 0.
+- `a11y-gate --min-impact` with a misspelled or capitalized value, such as `Critical`, reported every problem, minor ones too.
+- `ai-readiness` on a folder with no HTML pages, such as `public/` given instead of `dist/`, passed without checking anything.
+- `seo-gate` counted the pages it skips because of `noindex` as checked, so a site published by mistake with `noindex` on every page got "OK: 1 page(s) checked".
+- `ai-readiness` and `seo-gate` did not see a JSON-LD block whose `type` has no quotes, so broken JSON inside it passed. The same happened with a `>` in an attribute before `type`.
+- A `>` inside a quoted attribute ended the tag: a description with `>` was read only in part. `llms-txt generate` wrote it cut, too.
+- `seo-gate` counted `<img alt>`, a valid empty `alt`, as an image without `alt`.
+- `seo-gate` read tags written inside a `<script>` or a `<textarea>` as part of the page.
+- `llms-txt check` and `ai-readiness` rejected an `llms.txt` with only the H1, or one that starts with a byte-order mark. The format allows both.
+- Wrong arguments, a bad configuration file or a path that cannot be read or written could end in a stack trace and exit code 1, which means "problems found".
+
+### What changes
+
+- In the five tools, an option that does not exist or an extra argument is a usage error: the message names it, and the exit code is 2. A missing value or a path that cannot be read or written also exits with 2.
+- The five tools now read `--option=VALUE`. Before, they ignored it: `contrast --level=AAA` checked AA.
+- In the `seo-gate` configuration, `min` and `max` must be numbers. A number written as text, such as `"65"`, still works. A misspelled name inside the configuration file is still ignored, but now a warning names it. The exit code does not change.
+- `a11y-gate DIR --self-test` is an error: it ran the self-test and never checked the folder. Run them as two commands.
+- Pages are now read with an HTML parser, `parse5`, instead of regular expressions. `a11y-gate` already used it. Comments are left out, also those inside `<noscript>`; the rest of a `<noscript>` is still checked.
+- What the standard does not read as a tag no longer counts: anything inside a comment, a `<script>`, `<style>`, `<title>`, `<textarea>`, `<iframe>`, `<noembed>`, `<noframes>` or `<xmp>`, after a `<plaintext>`, or inside an attribute, also when its closing quote is missing.
+- Tags out of place are read where the standard puts them. A `<meta name="robots">` loose inside a table goes before the table, a second `<html lang>` counts if the first one has no `lang`, and the tags that follow a `<col>` at the start of a `<template>` are left out.
+- `&eacute;` and other named characters now count as the character they stand for, not letter by letter. A title or a description near a length limit can now pass or fail.
+- The `<title>` of an SVG no longer counts as the title of the page.
+- `llms-txt generate` checks its own output. If it is not valid, it writes nothing and exits with 1, and names any page whose address it cannot list. `--site-url` must start with `http://` or `https://`.
+- `llms-txt check` and `ai-readiness` no longer ask for a summary or for H2 sections in `llms.txt`: the format requires only the H1. A heading written as `##Docs`, without the space, is read as free text. `llms-txt generate` now refuses to write a file with no pages.
+- `ai-readiness` on a folder with no HTML pages now exits with 2; before, it passed.
+- `seo-gate` says how many pages it skipped because of `noindex`. In `--json`, `pages` now counts only the pages it checked, and `skipped` is new. The exit code does not change. To check those pages, set `"skipNoindex": false` in the configuration.
+- JSON-LD blocks are read with or without quotes around their `type`.
+- A script with `data-type="application/ld+json"` is no longer read as JSON-LD: it is another attribute, not `type`.
+- Inside `<svg>` or `<math>`, a `<!--` starts a comment even in a `<style>`, a `<script>` or a `<title>`, as the HTML standard says. The same happens after a `<col>` at the start of a `<template>`. Tags after it, up to the next `-->` or the end of the page, are not checked. The HTML inside a `<foreignObject>` is read as usual.
+- Known limit: `a11y-gate` does not see an image inside a `<select>`, although current Chrome shows it. `seo-gate` does check it. That has not changed.
+- Known limit, also in v0.3.0: `llms-txt generate --out FILE` replaces that file even if it is one of the site's pages, or a link to one. Write to a name that is neither, such as a new `dist/llms.txt`.
+- `--min-impact` accepts capitals, and an unknown value is a usage error.
+- The README lists every option and says what `ai-readiness` only warns about: a missing `robots.txt`, `Sitemap` line, sitemap or `llms.txt` still exits with 0. That has not changed. Use `--require-llms` to require `llms.txt`.
+
+### What you need to do
+
+- Run your commands again. If one exits with 2, read the message: it names the option that does not exist or the extra argument, or shows the correct usage.
+- If you wrote options as `--option=VALUE`, check the result again: they count now.
+- If your `seo-gate` configuration uses `null` to switch off a minimum length, write `0`.
+- Run `seo-gate` and `ai-readiness` again. A page can fail now if its title, description, canonical link or `<h1>` was only inside a comment or a script, or if it has a broken JSON-LD block that was not seen before. A page whose `noindex` was only inside a comment or a script is no longer skipped.
+- If you use `llms-txt generate`, generate the file again: descriptions with `>` were cut, and `&eacute;` was written as it is.
+- If a script reads `pages` from `seo-gate --json`, add `skipped` to get the old number.
+- If your script passes a site address without `https://` to `llms-txt generate`, add it.
+- If your script treats exit code 1 as the only failure, include 2.
+
+Thanks to @brevitywithorion and @Sjehd, who wrote a large part of this release: @brevitywithorion the comments, `--min-impact` and the argument errors of `seo-gate` and `ai-readiness`, and @Sjehd the checks in `llms-txt generate` and the first version that rejected unknown options there.
+
+## [v0.3.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.3.0) - 2026-12-22
+
+### Security update for `a11y-gate`: it no longer installs a version of parse5 with a known vulnerability
+
+**What changed.** jsdom goes from 26 to 27.4, and with it parse5 from 7.3.0 to 8.1.1. parse5 7.3.0 has a known problem ([GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84), rated high). We found no page file that triggers it through `a11y-gate`, but `npm audit` reported it. The new version also fixes crashes and very slow parsing on some pages.
+
+**You need Node 20.19 or later in the 20 line, 22.12 or later in the 22 line, or 24+.** `a11y-gate` no longer runs on Node 18, 20.0 to 20.18, or 22.0 to 22.11.
+
+**You may also notice.** `a11y-gate` may no longer report problems in elements that browsers hide by default, such as `<rp>` or a closed popover (for example `<div popover>`). Those problems are still there when the popover opens, so check open popovers in a real browser. It can also report a few problems it missed before: an `<img hidden="until-found">` without `alt`, or a `<marquee style="overflow:hidden">`.
+
+The other gates do not use jsdom.
+
+## [v0.2.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.2.0) - 2026-12-20
+
+First release published to GitHub Packages.
+
+## [v0.1.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.1.0) - 2026-12-11
+
+### What's Changed
+- Enable Dependabot and fix test command on Node 22 ([#1](https://github.com/mateopinto56-go/web-release-gates/pull/1))
+- Add CONTRIBUTING guide ([#4](https://github.com/mateopinto56-go/web-release-gates/pull/4))
+- fix(ai-readiness): treat Disallow: /* and split same-agent groups as blocking ([#19](https://github.com/mateopinto56-go/web-release-gates/pull/19))
+- chore(deps): bump actions/setup-node from 4 to 7 by dependabot[bot] ([#3](https://github.com/mateopinto56-go/web-release-gates/pull/3))
+- chore(deps): bump actions/checkout from 4 to 7 by dependabot[bot] ([#2](https://github.com/mateopinto56-go/web-release-gates/pull/2))
+- docs: add FUNDING.yml and an install-for-you link ([#22](https://github.com/mateopinto56-go/web-release-gates/pull/22))
