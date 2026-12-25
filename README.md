@@ -14,6 +14,8 @@ Replace `dist` with the folder of your built site. It only reads, and exits with
 
 ![Terminal: seo-gate finds four problems in a one-page site, exit 1](docs/demo.gif)
 
+Or [try it in your browser](https://mateopinto56-go.github.io/web-release-gates/try/), with nothing to install.
+
 | Tool | What it checks |
 | --- | --- |
 | `seo-gate` | Per page: title and meta description (presence, length range, not cut off with an ellipsis), one `rel=canonical` (absolute https), exactly one `<h1>`, `lang`, images with `alt`, JSON-LD is valid JSON; across the site: duplicate titles and descriptions. |

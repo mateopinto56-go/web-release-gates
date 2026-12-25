@@ -19,3 +19,4 @@ test "$(find _site -mindepth 1 | wc -l | tr -d ' ')" = 1
 test -f _site/index.html -a ! -L _site/index.html
 if grep -Eiq '<(script|iframe|object|embed)|<[a-z][^>]* on[a-z]+=' _site/index.html; then echo 'Active HTML in the output'; exit 1; fi
 grep -q '<main>' _site/index.html
+bash scripts/build-try.sh

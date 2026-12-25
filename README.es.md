@@ -14,6 +14,8 @@ Cambia `dist` por la carpeta de tu sitio ya construido. Solo lee, y sale con 1 s
 
 ![Terminal: seo-gate encuentra cuatro problemas en un sitio de una página, salida 1](docs/demo.gif)
 
+O [pruébalo en el navegador](https://mateopinto56-go.github.io/web-release-gates/try/), sin instalar nada (la página está en inglés).
+
 | Herramienta | Qué comprueba |
 | --- | --- |
 | `seo-gate` | Por página: título y meta descripción (presencia, rango de longitud, sin cortar con puntos suspensivos), un solo `rel=canonical` (https absoluto), exactamente un `<h1>`, `lang`, imágenes con `alt`, JSON-LD con JSON válido; en todo el sitio: títulos y descripciones duplicados. |

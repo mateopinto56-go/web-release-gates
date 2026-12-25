@@ -18,6 +18,8 @@ jobs:
           persist-credentials: false
       - name: Install Pandoc
         run: sudo apt-get update && sudo apt-get install -y pandoc
+      - name: Install the HTML parser that the try page uses
+        run: npm ci --ignore-scripts
       - name: Build README documentation
         run: bash scripts/build-pages.sh
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
