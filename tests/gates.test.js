@@ -51,7 +51,9 @@ test("seo-gate passes a good site and fails each broken rule", () => {
     ["title-truncated", page({ title: "A title that was cut off with an ellipsis\u2026" })],
     ["description", page({ desc: "" }).replace(/<meta name="description"[^>]*>/, "")],
     ["description-length", page({ desc: "short" })],
+    ["description-truncated", page({ desc: "A description that is long enough for the minimum length but was cut off\u2026" })],
     ["canonical", page({ canonical: "" })],
+    ["canonical-multiple", page({ extra: '<link rel="canonical" href="https://example.com/b/">' })],
     ["canonical-https", page({ canonical: "http://example.com/" })],
     ["h1", page({ h1: 2 })],
     ["lang", page({ lang: "" })],
@@ -67,7 +69,9 @@ test("seo-gate passes a good site and fails each broken rule", () => {
 
 test("seo-gate: duplicates, noindex skip and config overrides", () => {
   const dup = site({ "a/index.html": page({ canonical: "https://example.com/a/" }), "b/index.html": page({ canonical: "https://example.com/b/" }) });
-  assert.match(cli("seo-gate", dup).stdout, /title-duplicate/);
+  const { stdout } = cli("seo-gate", dup);
+  assert.match(stdout, /title-duplicate/);
+  assert.match(stdout, /description-duplicate/);
   const noindex = site({ "index.html": page({ title: "x", extra: '<meta name="robots" content="noindex">' }) });
   assert.equal(cli("seo-gate", noindex).status, 0);
   const cfg = join(mkdtempSync(join(tmpdir(), "cfg-")), "gate.json");

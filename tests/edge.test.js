@@ -11,6 +11,10 @@ test("a required property given as an empty list is reported", () => {
   assert.ok(ld({ "@type": "FAQPage", mainEntity: [] }).some((p) => /mainEntity/.test(p)));
 });
 
+test("a node with @context but no @type is reported", () => {
+  assert.deepEqual(ld({ name: "N" }), ["node has @context but no @type"]);
+});
+
 test("JSON-LD that Google documents as valid is not reported", () => {
   const review = { "@type": "Review", reviewRating: { "@type": "Rating", ratingValue: 4 }, author: { "@type": "Person", name: "A" } };
   assert.deepEqual(ld({ "@type": "Product", name: "P", review }), []);
