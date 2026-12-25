@@ -5,6 +5,8 @@ import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
 import { ROOT, cli, mkdtempSync } from "./tmp.js";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { spawnSync } from "node:child_process";
 
 const tmp = () => mkdtempSync(join(tmpdir(), "gates-args-"));
 
@@ -115,5 +117,13 @@ test("both READMEs show the usage of every tool as the tool prints it", () => {
       assert.match(usage, /^usage: /);
       for (const form of usage.slice("usage: ".length).split(" | ")) assert.ok(readme.includes("\n" + form + "\n"), `${file} lacks: ${form}`);
     }
+  }
+});
+
+test("importing a tool does not run it", () => {
+  for (const tool of ["seo-gate", "llms-txt", "ai-readiness", "a11y-gate", "contrast"]) {
+    const code = `const { run } = await import(${JSON.stringify(pathToFileURL(join(ROOT, "bin", tool + ".js")))}); console.log(typeof run);`;
+    const r = spawnSync("node", ["--input-type=module", "-e", code], { encoding: "utf8" });
+    assert.deepEqual([r.status, r.stdout, r.stderr], [0, "function\n", ""], tool);
   }
 });

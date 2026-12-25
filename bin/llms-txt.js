@@ -4,6 +4,8 @@
 // Options also accept --option=VALUE, which is how to pass a value that is itself the name of an option.
 // Builds llms.txt (https://llmstxt.org format) from the title and meta description of every built page,
 // or validates an existing file against that format. Exit 0 ok, 1 invalid, 2 usage, read or write error.
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { main } from "../lib/args.js";
 import { generate, validate } from "../lib/llms.js";
@@ -17,7 +19,7 @@ function isPage(out, pages) {
   return Boolean(file) && pages.some((p) => { const s = statSync(p.file, { bigint: true }); return s.dev === file.dev && s.ino === file.ino; });
 }
 
-function run(argv) {
+export function run(argv) {
   const [cmd, target, ...rest] = argv.slice(2);
   const recognizedOptions = new Set(["--site-url", "--name", "--summary", "--optional", "--out"]);
   const options = new Map();
@@ -98,4 +100,4 @@ function run(argv) {
   return 2;
 }
 
-main(run);
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main(run);

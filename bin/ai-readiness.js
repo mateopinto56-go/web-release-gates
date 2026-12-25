@@ -3,6 +3,8 @@
 // Static audit of a built site for automated crawlers: robots.txt (per-crawler access, sitemap line), sitemap.xml,
 // llms.txt format, and JSON-LD well-formedness (required properties per type). Rules and sources: see README.
 // Exit 0 no failures (warnings allowed), 1 failures, 2 usage or read error.
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { main, readArgs } from "../lib/args.js";
@@ -12,7 +14,7 @@ import { validate } from "../lib/llms.js";
 
 const USAGE = "usage: ai-readiness DIR [--require-llms] [--crawlers A,B] [--json]";
 
-function audit(dir, { requireLlms = false, crawlers = AI_CRAWLERS } = {}) {
+export function audit(dir, { requireLlms = false, crawlers = AI_CRAWLERS } = {}) {
   const findings = [];
   const add = (level, rule, message) => findings.push({ level, rule, message });
   const robotsPath = join(dir, "robots.txt");
@@ -42,7 +44,7 @@ function audit(dir, { requireLlms = false, crawlers = AI_CRAWLERS } = {}) {
   return findings;
 }
 
-function run(argv) {
+export function run(argv) {
   const args = readArgs(argv, { "require-llms": { type: "boolean" }, crawlers: { type: "string" }, json: { type: "boolean" } }, 1, USAGE);
   if (!args) return 2;
   const [dir] = args.operands;
@@ -63,4 +65,4 @@ function run(argv) {
   return fails.length ? 1 : 0;
 }
 
-main(run);
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main(run);

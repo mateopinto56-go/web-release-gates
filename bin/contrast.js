@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // contrast FOREGROUND BACKGROUND [--level AA|AAA] [--large]
 // WCAG contrast ratio of two colors (#rgb, #rrggbb or rgb(r,g,b)). Exit 0 passes, 1 fails, 2 usage error.
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { main, readArgs } from "../lib/args.js";
 import { passes } from "../lib/contrast.js";
 
 const USAGE = "usage: contrast FG BG [--level AA|AAA] [--large]";
 
-function run(argv) {
+export function run(argv) {
   const args = readArgs(argv, { level: { type: "string" }, large: { type: "boolean" } }, 2, USAGE);
   if (!args) return 2;
   const { level = "AA", large = false } = args.values;
@@ -19,4 +21,4 @@ function run(argv) {
   } catch (e) { console.error(e.message); return 2; }
 }
 
-main(run);
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main(run);

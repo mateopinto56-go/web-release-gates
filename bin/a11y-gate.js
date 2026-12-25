@@ -5,6 +5,8 @@
 // (serious unless you say otherwise).
 // --self-test checks that the gate itself works: a page with seeded defects MUST fail (exit 0 if it does).
 // Exit 0 passed, 1 violations found, 2 usage or setup error. Mechanical help only: it does not replace manual review.
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { existsSync, readFileSync } from "node:fs";
 import { main, readArgs } from "../lib/args.js";
 // html.js goes before axe.js: on Node 20.19.0, jsdom cannot require() parse5 while its import is still pending
@@ -13,7 +15,7 @@ import { audit, BROKEN_PAGE, IMPACT } from "../lib/axe.js";
 
 const USAGE = "usage: a11y-gate DIR [--min-impact serious|critical|moderate|minor] [--json] | a11y-gate --self-test";
 
-async function run(argv) {
+export async function run(argv) {
   const args = readArgs(argv, { "min-impact": { type: "string" }, json: { type: "boolean" }, "self-test": { type: "boolean" } }, 1, USAGE);
   if (!args) return 2;
   const [dir] = args.operands;
@@ -38,4 +40,4 @@ async function run(argv) {
   return bad.length ? 1 : 0;
 }
 
-main(run);
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main(run);
