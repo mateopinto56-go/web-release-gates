@@ -4,6 +4,16 @@ English | [Español](README.es.md)
 
 Five small command-line gates to run on a **built static site** (a `dist/` folder) before you publish it. Plain Node, three dependencies: `parse5`, for the four tools that read your pages, and `axe-core` and `jsdom`, only for `a11y-gate`.
 
+## Try it with one command
+
+```sh
+npx -y -p 'github:mateopinto56-go/web-release-gates#v0.5.0' seo-gate dist
+```
+
+Replace `dist` with the folder of your built site. It only reads, and exits with 1 if a page has a problem. The `-p 'github:…'` part matters: it runs this package and not another one with the same name.
+
+![Terminal: seo-gate finds four problems in a one-page site, exit 1](docs/demo.gif)
+
 | Tool | What it checks |
 | --- | --- |
 | `seo-gate` | Per page: title and meta description (presence, length range, not cut off with an ellipsis), one `rel=canonical` (absolute https), exactly one `<h1>`, `lang`, images with `alt`, JSON-LD is valid JSON; across the site: duplicate titles and descriptions. |
