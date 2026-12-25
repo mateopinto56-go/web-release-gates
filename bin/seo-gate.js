@@ -2,8 +2,6 @@
 // seo-gate DIR [--config gate.json] [--json]
 // Checks every HTML page of a built site (head metadata, canonical, one h1, lang, image alt, JSON-LD syntax,
 // duplicate titles and descriptions). Exit 0 clean, 1 problems found, 2 usage or read error.
-import { realpathSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { main, readArgs } from "../lib/args.js";
 import { DEFAULTS, checkSite, isNoindex } from "../lib/rules.js";
@@ -29,7 +27,7 @@ const unknownNames = (user) => [
   ...["title", "description"].flatMap((key) => Object.keys(user[key] ?? {}).filter((k) => !Object.hasOwn(DEFAULTS[key], k)).map((k) => `${key}.${k}`)),
 ];
 
-export function run(argv) {
+function run(argv) {
   const args = readArgs(argv, { config: { type: "string" }, json: { type: "boolean" } }, 1, USAGE);
   if (!args) return 2;
   const [dir] = args.operands;
@@ -41,15 +39,7 @@ export function run(argv) {
     let user;
     try {
       user = JSON.parse(readFileSync(cfgPath, "utf8"));
-    } catch (e) {
-      console.error(`invalid config ${cfgPath}: ${e.message}`);
-      return 2;
-    }
-    if (!user || typeof user !== "object" || Array.isArray(user)) {
-      console.error(`invalid config ${cfgPath}: expected a JSON object`);
-      return 2;
-    }
-    try {
+      if (!user || typeof user !== "object" || Array.isArray(user)) throw new Error("expected a JSON object");
       cfg = { ...DEFAULTS, ...user, title: readLimits(user, "title"), description: readLimits(user, "description") };
     } catch (e) {
       console.error(`invalid config ${cfgPath}: ${e.message}`);
@@ -71,4 +61,4 @@ export function run(argv) {
   return problems.length ? 1 : 0;
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main(run);
+main(run);
