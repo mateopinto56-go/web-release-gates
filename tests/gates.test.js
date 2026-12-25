@@ -1,10 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, writeFileSync, readFileSync, existsSync, symlinkSync } from "node:fs";
-import { mkdtempSync } from "./tmp.js";
+import { writeFileSync, readFileSync, existsSync, symlinkSync } from "node:fs";
+import { ROOT, cli, mkdtempSync, site } from "./tmp.js";
 import { tmpdir } from "node:os";
-import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { parsePage, routeOf } from "../lib/html.js";
 import { generate, validate } from "../lib/llms.js";
@@ -12,20 +11,8 @@ import { ratio, passes } from "../lib/contrast.js";
 import { checkJsonLd, parseRobots, crawlerAccess } from "../lib/ai.js";
 import { audit as auditA11y } from "../lib/axe.js";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const cli = (tool, ...args) => spawnSync("node", [join(ROOT, "bin", tool + ".js"), ...args], { encoding: "utf8" });
-
 const page = ({ title = "A good page title here", desc = "A description that is long enough to pass the default minimum length rule.", canonical = "https://example.com/", h1 = 1, lang = 'lang="en"', extra = "", body = "" } = {}) =>
   `<!doctype html><html ${lang}><head><title>${title}</title><meta name="description" content="${desc}">${canonical ? `<link rel="canonical" href="${canonical}">` : ""}${extra}</head><body>${"<h1>Hi</h1>".repeat(h1)}${body}</body></html>`;
-
-function site(files) {
-  const d = mkdtempSync(join(tmpdir(), "gates-"));
-  for (const [name, content] of Object.entries(files)) {
-    mkdirSync(dirname(join(d, name)), { recursive: true });
-    writeFileSync(join(d, name), content);
-  }
-  return d;
-}
 
 test("routeOf maps file paths to routes", () => {
   assert.equal(routeOf("dist", "dist/index.html"), "/");

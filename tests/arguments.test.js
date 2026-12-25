@@ -2,14 +2,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
-import { mkdtempSync } from "./tmp.js";
+import { ROOT, cli, mkdtempSync } from "./tmp.js";
 import { tmpdir } from "node:os";
-import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
-import { spawnSync } from "node:child_process";
+import { join } from "node:path";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const cli = (tool, ...args) => spawnSync("node", [join(ROOT, "bin", tool + ".js"), ...args], { encoding: "utf8" });
 const tmp = () => mkdtempSync(join(tmpdir(), "gates-args-"));
 
 const html = (title) => `<!doctype html><html lang="en"><head><title>${title}</title><meta name="description" content="A description that is long enough to pass the default minimum length rule."><link rel="canonical" href="https://example.com/"></head><body><h1>Hi</h1></body></html>`;
