@@ -7,10 +7,10 @@ Cinco compuertas pequeñas de línea de comandos para ejecutar sobre un **sitio 
 ## Pruébalo con una sola orden
 
 ```sh
-npx -y -p 'github:mateopinto56-go/web-release-gates#v0.5.0' seo-gate dist
+npx -y --allow-git=root -p 'github:mateopinto56-go/web-release-gates#v0.5.0' seo-gate dist
 ```
 
-Cambia `dist` por la carpeta de tu sitio ya construido. Solo lee, y sale con 1 si alguna página tiene un problema. La parte `-p 'github:…'` importa: ejecuta este paquete y no otro con el mismo nombre.
+Cambia `dist` por la carpeta de tu sitio ya construido. Solo lee, y sale con 1 si alguna página tiene un problema. La parte `-p 'github:…'` importa: ejecuta este paquete y no otro con el mismo nombre. npm 12 no instala desde GitHub sin `--allow-git=root`.
 
 ![Terminal: seo-gate encuentra cuatro problemas en un sitio de una página, salida 1](docs/demo.gif)
 

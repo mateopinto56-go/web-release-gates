@@ -7,10 +7,10 @@ Five small command-line gates to run on a **built static site** (a `dist/` folde
 ## Try it with one command
 
 ```sh
-npx -y -p 'github:mateopinto56-go/web-release-gates#v0.5.0' seo-gate dist
+npx -y --allow-git=root -p 'github:mateopinto56-go/web-release-gates#v0.5.0' seo-gate dist
 ```
 
-Replace `dist` with the folder of your built site. It only reads, and exits with 1 if a page has a problem. The `-p 'github:…'` part matters: it runs this package and not another one with the same name.
+Replace `dist` with the folder of your built site. It only reads, and exits with 1 if a page has a problem. The `-p 'github:…'` part matters: it runs this package and not another one with the same name. npm 12 refuses to install from GitHub without `--allow-git=root`.
 
 ![Terminal: seo-gate finds four problems in a one-page site, exit 1](docs/demo.gif)
 
