@@ -15,3 +15,4 @@ pandoc README.md --from=gfm-raw_html --to=html5 --standalone \
 # No active tags in the output.
 if grep -Eiq '<(script|iframe|object|embed)|<[a-z][^>]* on[a-z]+=' _site/index.html; then echo 'Active HTML in the output'; exit 1; fi
 grep -q '<main>' _site/index.html
+bash scripts/build-try.sh
