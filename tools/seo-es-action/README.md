@@ -64,7 +64,7 @@ Try it locally with the files in [`ejemplos/`](ejemplos/): `bueno.html` passes, 
 
 ## Limits
 
-The parser is a small regex tokenizer, not a real HTML parser.
+The parser is a small one-pass tokenizer, not a real HTML parser.
 
 - It does **not run JavaScript**: content rendered on the client is invisible to it. It audits the HTML as emitted by the build.
 - It does not validate HTML, does not resolve `<base>`, does not follow links and does not check color contrast or heading order.

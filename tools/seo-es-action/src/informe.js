@@ -39,7 +39,7 @@ export function debeFallar(resultados, failOn) {
   throw new Error(`Valor de fail-on no válido: "${failOn}" (usa error, warning o never)`);
 }
 
-const esc = (s) => String(s).replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+const esc = (s) => String(s).replace(/[\\|]/g, "\\$&").replace(/\r?\n/g, " ");
 
 /** Comentario de PR en Markdown, en español. Empieza con el marcador oculto. */
 export function formatoComentario(resultados) {

@@ -1,87 +1,170 @@
-// Reglas de SEO y accesibilidad básicas. Sin dependencias: tokenizador mínimo con regex.
+// Reglas de SEO y accesibilidad básicas. Sin dependencias: tokenizador mínimo que lee la página una sola vez.
 // LÍMITES: no ejecuta JavaScript (no ve lo que se pinta en el cliente), no valida HTML,
 // no resuelve <base>, no sigue enlaces y no comprueba contraste. Ver README.
 
 export const MAX_TITLE = 60;
 
-const ATTR_RE = /([^\s=\/"'<>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>=`]+)))?/g;
+// Su contenido es texto hasta su propia etiqueta de cierre, aunque parezca HTML.
+const SOLO_TEXTO = new Set(["script", "style", "title", "textarea"]);
 
-/** Quita comentarios, <script>, <style> y <template> para no confundir etiquetas de dentro. */
-export function limpiar(html) {
-  return String(html)
-    .replace(/<!--[\s\S]*?-->|<(script|style|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "");
+/** Dónde acaba lo que casa con `re` (con marca «y») desde `i`. */
+function salta(re, html, i) {
+  re.lastIndex = i;
+  re.exec(html);
+  return re.lastIndex;
 }
 
-export function atributos(texto) {
+/** Lee los atributos desde `i`: { attrs, fin, sola }, o null si la etiqueta no se cierra nunca. `sola`: acaba en «/>». */
+function leerAtributos(html, i) {
   const attrs = {};
-  let m;
-  ATTR_RE.lastIndex = 0;
-  while ((m = ATTR_RE.exec(texto))) {
-    const nombre = m[1].toLowerCase();
-    if (!(nombre in attrs)) attrs[nombre] = m[2] ?? m[3] ?? m[4] ?? "";
+  for (;;) {
+    const desde = i;
+    i = salta(/[\s/]*/y, html, i);
+    if (i >= html.length) return null;
+    if (html[i] === ">") return { attrs, fin: i + 1, sola: i > desde && html[i - 1] === "/" };
+    let fin = salta(/[^\s/>=]*/y, html, i + 1);
+    const nombre = html.slice(i, fin).toLowerCase();
+    let valor = "";
+    i = salta(/\s*/y, html, fin);
+    if (html[i] === "=") {
+      i = salta(/\s*/y, html, i + 1);
+      const comilla = html[i];
+      if (comilla === '"' || comilla === "'") {
+        fin = html.indexOf(comilla, i + 1);
+        if (fin === -1) return null;
+        valor = html.slice(i + 1, fin);
+        i = fin + 1;
+      } else {
+        fin = salta(/[^\s>]*/y, html, i);
+        valor = html.slice(i, fin);
+        i = fin;
+      }
+    }
+    if (!Object.hasOwn(attrs, nombre)) attrs[nombre] = valor;
   }
-  return attrs;
 }
 
-/** Devuelve las etiquetas de apertura con nombre dado: [{attrs, index, end}] */
-export function etiquetas(html, nombre) {
-  const re = new RegExp(`<${nombre}(?=[\\s/>])((?:"[^"]*"|'[^']*'|[^>"'])*)>`, "gi");
-  const out = [];
-  let m;
-  // La barra de autocierre solo cuenta tras espacio o comillas: en `href=/` la barra es el valor.
-  while ((m = re.exec(html))) out.push({ attrs: atributos(m[1].replace(/(^|[\s"'])\/$/, "$1")), index: m.index, end: re.lastIndex });
-  return out;
+/** Posición de `</nombre` desde `i`, o el final si no está. */
+function cierreDe(html, nombre, i) {
+  while ((i = html.indexOf("</", i)) !== -1) {
+    const fin = i + 2 + nombre.length;
+    if (html.slice(i + 2, fin).toLowerCase() === nombre && /[\s/>]/.test(html[fin] ?? "")) return i;
+    i += 2;
+  }
+  return html.length;
 }
 
-export function textoPlano(fragmento) {
-  return fragmento
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&amp;/gi, "&")
-    .replace(/\s+/g, " ")
-    .trim();
+/** Recorre la página: { texto } o { abre | cierra, attrs }. Los comentarios no salen. */
+function* trozos(html) {
+  let i = 0;
+  let svg = 0; // solo dentro de un <svg> vale «/>» para cerrar
+  while (i < html.length) {
+    if (html[i] !== "<") {
+      let fin = html.indexOf("<", i);
+      if (fin === -1) fin = html.length;
+      yield { texto: html.slice(i, fin) };
+      i = fin;
+    } else if (html.startsWith("<!--", i)) {
+      const fin = /^-?>/.test(html.slice(i + 4, i + 6)) ? html.indexOf(">", i) + 1 : salta(/--!?>/g, html, i + 4);
+      if (!fin) return; // un comentario sin cerrar llega hasta el final
+      i = fin;
+    } else if (/^<\/?[a-z]/i.test(html.slice(i, i + 3))) {
+      const cierra = html[i + 1] === "/";
+      const inicio = i + (cierra ? 2 : 1);
+      const fin = salta(/[^\s/>]*/y, html, inicio);
+      const nombre = html.slice(inicio, fin).toLowerCase();
+      const leido = leerAtributos(html, fin);
+      if (!leido) return;
+      i = leido.fin;
+      yield cierra ? { cierra: nombre } : { abre: nombre, attrs: leido.attrs };
+      if (nombre === "svg") svg = Math.max(0, svg + (cierra ? -1 : 1));
+      if (!cierra && svg && leido.sola) {
+        if (nombre === "svg") svg -= 1;
+        yield { cierra: nombre };
+      } else if (!cierra && SOLO_TEXTO.has(nombre)) {
+        const hasta = cierreDe(html, nombre, i);
+        if (nombre === "title" || nombre === "textarea") yield { texto: html.slice(i, hasta) };
+        i = hasta;
+      }
+    } else if (/^<[!?/]/.test(html.slice(i, i + 2))) {
+      const fin = html.indexOf(">", i);
+      if (fin === -1) return;
+      i = fin + 1;
+    } else {
+      yield { texto: "<" };
+      i += 1;
+    }
+  }
+}
+
+function textoPlano(texto) {
+  return texto.replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/\s+/g, " ").trim();
 }
 
 /** Extrae lo que necesitan las reglas. */
-export function analizar(htmlCrudo) {
-  const html = limpiar(htmlCrudo);
-  // <title> dentro de <svg> es el nombre accesible del gráfico, no el título de la página.
-  const t = /<title\b[^>]*>([\s\S]*?)<\/title\s*>/i.exec(html.replace(/<svg\b[\s\S]*?<\/svg\s*>/gi, ""));
-  const title = t ? textoPlano(t[1]) : null;
-  const metas = etiquetas(html, "meta");
-  const meta = (n) => metas.find((x) => (x.attrs.name || "").toLowerCase() === n);
-  const descripcion = meta("description");
-  const robots = metas.filter((x) => /^robots$/i.test(x.attrs.name || "")).map((x) => (x.attrs.content || "").trim());
-  const htmlTag = etiquetas(html, "html")[0];
-  const canonicales = etiquetas(html, "link").filter((x) => /(^|\s)canonical(\s|$)/i.test(x.attrs.rel || ""));
-  const h1 = (html.match(/<h1(?=[\s/>])/gi) || []).length;
-  const imagenes = etiquetas(html, "img");
-  const enlaces = [];
-  const reA = /<a(?=[\s/>])((?:"[^"]*"|'[^']*'|[^>"'])*)>([\s\S]*?)<\/a\s*>/gi;
-  let m;
-  while ((m = reA.exec(html))) {
-    const attrs = atributos(m[1]);
-    if (!("href" in attrs)) continue; // un <a> sin href no es un enlace
-    const interior = m[2];
-    const imgAlt = etiquetas(interior, "img").some((i) => (i.attrs.alt || "").trim() !== "");
-    const nombre =
-      textoPlano(interior) !== "" ||
-      (attrs["aria-label"] || "").trim() !== "" ||
-      (attrs["aria-labelledby"] || "").trim() !== "" ||
-      (attrs.title || "").trim() !== "" ||
-      imgAlt;
-    enlaces.push({ href: attrs.href, conNombre: nombre });
+function analizar(html) {
+  const metas = [];
+  const canonicales = [];
+  let title = null;
+  let lang = null;
+  let tieneHtml = false;
+  let h1 = 0;
+  let imagenesSinAlt = 0;
+  let enlacesSinTexto = 0;
+  let enTitle = false;
+  let svg = 0; // <title> dentro de <svg> es el nombre accesible del gráfico, no el título de la página.
+  let template = 0; // lo de dentro de <template> no se pinta
+  let enlace = null; // el <a href> abierto: { conNombre }
+  const cierraEnlace = () => {
+    if (enlace && !enlace.conNombre) enlacesSinTexto += 1;
+    enlace = null;
+  };
+  const con = (v) => (v ?? "").trim() !== "";
+  for (const { texto, abre, cierra, attrs } of trozos(String(html))) {
+    if (abre === "template") template += 1;
+    else if (cierra === "template") template = Math.max(0, template - 1);
+    if (template) continue;
+    if (texto !== undefined) {
+      if (enTitle) title = textoPlano(texto);
+      else if (enlace && !enlace.conNombre) enlace.conNombre = textoPlano(texto) !== "";
+    } else if (cierra) {
+      if (cierra === "title") enTitle = false;
+      else if (cierra === "svg") svg = Math.max(0, svg - 1);
+      else if (cierra === "a") cierraEnlace();
+    } else if (abre === "title") {
+      if (!svg && title === null) {
+        title = "";
+        enTitle = true;
+      }
+    } else if (abre === "svg") svg += 1;
+    else if (abre === "html" && !tieneHtml) {
+      tieneHtml = true;
+      lang = (attrs.lang ?? "").trim();
+    } else if (abre === "meta") metas.push(attrs);
+    else if (abre === "link") {
+      if ((attrs.rel ?? "").toLowerCase().split(/\s/).includes("canonical") && con(attrs.href)) canonicales.push(attrs.href.trim());
+    } else if (abre === "h1") h1 += 1;
+    else if (abre === "img") {
+      if (!("alt" in attrs)) imagenesSinAlt += 1;
+      else if (enlace && con(attrs.alt)) enlace.conNombre = true;
+    } else if (abre === "a") {
+      cierraEnlace(); // un <a> no puede ir dentro de otro
+      // un <a> sin href no es un enlace
+      if ("href" in attrs) enlace = { conNombre: con(attrs["aria-label"]) || con(attrs["aria-labelledby"]) || con(attrs.title) };
+    }
   }
+  cierraEnlace();
+  const de = (n) => metas.filter((a) => (a.name ?? "").toLowerCase() === n).map((a) => (a.content ?? "").trim());
+  const robots = de("robots");
   return {
     title,
-    descripcion: descripcion ? (descripcion.attrs.content || "").trim() : null,
+    descripcion: de("description")[0] ?? null,
     robots: robots.length ? robots.join(",") : null,
-    lang: htmlTag ? (htmlTag.attrs.lang || "").trim() : null,
-    tieneHtml: Boolean(htmlTag),
-    canonicales: canonicales.map((c) => (c.attrs.href || "").trim()).filter(Boolean),
+    lang,
+    canonicales,
     h1,
-    imagenesSinAlt: imagenes.filter((i) => !("alt" in i.attrs)).length,
-    enlacesSinTexto: enlaces.filter((e) => !e.conNombre).length,
+    imagenesSinAlt,
+    enlacesSinTexto,
   };
 }
 

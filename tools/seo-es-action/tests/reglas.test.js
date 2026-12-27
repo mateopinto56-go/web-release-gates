@@ -95,3 +95,26 @@ test("noindex en el segundo meta robots, y «<!--» dentro de un script", () => 
   assert.ok(ids(BASE.replace("</head>", '<meta name="robots" content="max-snippet:20"><meta name="robots" content="noindex"></head>')).includes("noindex"));
   assert.ok(ids(BASE.replace("<h1>", '<script>var a = "<!--";</script><img src="a.png"><!-- fin --><h1>')).includes("img-sin-alt"));
 });
+
+test("un script termina en «</script foo=\"bar\">» y un comentario en «--!>», como en el navegador", () => {
+  assert.ok(ids(BASE.replace("<h1>", '<script>var a = 1;</script foo="bar"><img src="a.png"><script></script><h1>')).includes("img-sin-alt"));
+  assert.ok(ids(BASE.replace("<h1>", '<!-- a --!><img src="a.png"><!-- b --><h1>')).includes("img-sin-alt"));
+});
+
+test("un enlace sin cerrar también se mira", () => {
+  assert.ok(ids(BASE.replace("</body>", '<a href="/x"></body>')).includes("enlace-sin-texto"));
+});
+
+test("una página rara de 400 KB se lee en una sola pasada", () => {
+  const antes = performance.now();
+  for (const trozo of ["<!--", "<a ", "<a >", "<svg ", "<script>", '<meta "', "<", "</script "]) auditarHtml(trozo.repeat(400_000 / trozo.length));
+  assert.ok(performance.now() - antes < 5000);
+});
+
+test("una etiqueta que se cierra sola dentro de un <svg> no se come el resto de la página", () => {
+  for (const svg of ["<svg><title/><path d='M0 0'/></svg>", "<svg><style/></svg>", '<svg><script href="a.js"/></svg>', "<svg/>", "<svg><g><svg/><title>x</title></g></svg>"]) {
+    assert.deepEqual(ids(BASE.replace("<h1>", `${svg}<h1>`)), []);
+    assert.deepEqual(ids(BASE.replace("<title>", `${svg}<title>`)), []);
+  }
+  assert.ok(ids(BASE.replace("<h1>", '<svg width=1/><title/></svg><img src="a.png"><h1>')).includes("img-sin-alt"));
+});

@@ -64,7 +64,7 @@ Pruébalo con los archivos de [`ejemplos/`](ejemplos/): `bueno.html` pasa y `con
 
 ## Límites
 
-El analizador es un tokenizador pequeño con regex, no un parser HTML real.
+El analizador es un tokenizador pequeño de una sola pasada, no un parser HTML real.
 
 - **No ejecuta JavaScript**: el contenido que se pinta en el cliente no lo ve. Audita el HTML tal como lo deja el build.
 - No valida HTML, no resuelve `<base>`, no sigue enlaces y no revisa contraste ni orden de encabezados.

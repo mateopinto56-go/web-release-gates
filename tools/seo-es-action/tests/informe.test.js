@@ -49,3 +49,8 @@ test("comentario: escapa barras verticales", () => {
   const md = formatoComentario([{ archivo: "a.html", hallazgos: [{ regla: "r", severidad: "error", mensaje: "a|b" }] }]);
   assert.ok(md.includes("a\\|b"));
 });
+
+test("comentario: una barra invertida antes de la vertical no rompe la tabla", () => {
+  const md = formatoComentario([{ archivo: "a.html", hallazgos: [{ regla: "r", severidad: "error", mensaje: "a\\|b" }] }]);
+  assert.ok(md.includes("a\\\\\\|b"));
+});
