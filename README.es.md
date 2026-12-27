@@ -2,19 +2,19 @@
 
 # web-release-gates
 
-Cinco compuertas pequeñas de línea de comandos para ejecutar sobre un **sitio estático ya construido** (una carpeta `dist/`) antes de publicarlo. Node puro, tres dependencias: `parse5`, para las cuatro herramientas que leen tus páginas, y `axe-core` y `jsdom`, solo para `a11y-gate`.
+**Encuentra títulos que faltan y JSON-LD roto antes de publicar.** Comprobaciones de línea de comandos para un sitio estático ya construido (una carpeta `dist/`).
 
-## Pruébalo con una sola orden
+![Terminal, en inglés: seo-gate encuentra cuatro problemas en una página: un título de 4 caracteres, falta la meta descripción, una imagen sin alt y un JSON-LD que no es JSON válido. En la página corregida dice OK](docs/demo.gif)
+
+Pruébalo en tu sitio. Cambia `dist` por la carpeta de tu HTML ya construido:
 
 ```sh
 npx -y --allow-git=root -p 'github:mateopinto56-go/web-release-gates#v0.5.0' seo-gate dist
 ```
 
-Cambia `dist` por la carpeta de tu sitio ya construido. Solo lee, y sale con 1 si alguna página tiene un problema. La parte `-p 'github:…'` importa: ejecuta este paquete y no otro con el mismo nombre. npm 12 no instala desde GitHub sin `--allow-git=root`.
+Solo lee, y sale con 1 si alguna página tiene un problema. No ejecuta scripts y se salta las páginas marcadas `noindex`. Si se las salta todas, sale igualmente con 0. Necesita Node 20.19+, 22.12+ o 24+, y git. No quites la parte `-p 'github:…'`: sin ella, `npx` puede ejecutar el `seo-gate` de npm, que es de otra persona. npm 12 necesita `--allow-git=root` para esto.
 
-![Terminal: seo-gate encuentra cuatro problemas en un sitio de una página, salida 1](docs/demo.gif)
-
-O [pruébalo en el navegador](https://mateopinto56-go.github.io/web-release-gates/try/), sin instalar nada (la página está en inglés).
+O [pega una página en el navegador](https://mateopinto56-go.github.io/web-release-gates/try/) para probar `seo-gate` (en inglés). Para repetir la grabación, [instálalo](#instalación) y ejecuta `node bin/seo-gate.js examples/before`; la página corregida está en `examples/after`.
 
 | Herramienta | Qué comprueba |
 | --- | --- |
@@ -41,7 +41,7 @@ git clone https://github.com/mateopinto56-go/web-release-gates.git && cd web-rel
 node bin/seo-gate.js /ruta/a/tu-sitio/dist
 ```
 
-Node 20.19+, 22.12+ o 24+.
+Tres dependencias: `parse5`, para las cuatro herramientas que leen tus páginas, y `axe-core` y `jsdom`, solo para `a11y-gate`.
 
 Cada versión se publica también en GitHub Packages. El registro pide iniciar sesión incluso para paquetes públicos: usa tu usuario de GitHub y, como contraseña, un token personal (classic) con `read:packages` ([documentación de GitHub](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry)).
 
@@ -87,13 +87,13 @@ contrast FG BG [--level AA|AAA] [--large]
 - `a11y-gate` cuenta los problemas de impacto `serious` o mayor, salvo que indiques `--min-impact`.
 - `contrast` usa el nivel `AA` y texto normal, salvo que indiques `--level` o `--large`.
 
-Códigos de salida: `0` pasa, `1` hay problemas, `2` error de uso, o un archivo o carpeta que no se puede leer o escribir. Una opción que no existe o un argumento de más es un error de uso, así que un error al teclear no pasa por un resultado limpio. Úsalos como pasos de CI.
+Códigos de salida: `0` pasa, `1` hay problemas, `2` error de uso, o un archivo o carpeta que no se puede leer o escribir. Una opción que no existe o un argumento de más sale con `2`; un nombre desconocido dentro de `--config` solo avisa. Úsalos como pasos de CI.
 
 `ai-readiness` falla (`1`) cuando `robots.txt` bloquea a todos los rastreadores, `sitemap.xml` o `sitemap-index.xml` no empieza y acaba como un sitemap (o como un canal RSS o Atom), `llms.txt` no es válido o un bloque JSON-LD está mal. Un `Product` sin `review`, `aggregateRating` ni `offers` es un bloque mal; si tiene `@id`, `isVariantOf` o `inProductGroupWithID`, pueden estar en otro sitio y solo es un aviso. Un `Product` dentro de otro elemento (que no esté directamente en `@graph`) no se comprueba para esto. `ai-readiness` también solo avisa, y sale con `0`, cuando falta `robots.txt`, su línea `Sitemap`, el sitemap o `llms.txt`; con `--require-llms`, que falte `llms.txt` es un fallo. El acceso de cada rastreador con nombre solo se informa. Una carpeta sin páginas HTML sale con `2`.
 
 ## Reglas y fuentes
 
-Todo lo siguiente sale de documentación pública. Donde un umbral es solo una convención, se dice y se puede configurar.
+Estas son las fuentes. Los límites de longitud, el `<h1>` único y el aviso de puntos suspensivos son reglas nuestras; se pueden cambiar todas menos la última.
 
 - **Formato llms.txt:** <https://llmstxt.org> (H1 con el nombre, lo único obligatorio; resumen opcional en cita; secciones H2 opcionales con `- [nombre](url): notas`, una de ellas llamada `Optional` para enlaces secundarios).
 - **Datos estructurados:** <https://schema.org> (vocabulario) y Google Search Central, [Introducción a los datos estructurados](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data) y las páginas por función (por ejemplo [Breadcrumb](https://developers.google.com/search/docs/appearance/structured-data/breadcrumb) y [Product](https://developers.google.com/search/docs/appearance/structured-data/product-snippet)) para las propiedades requeridas de `lib/ai.js`. Google dejó de mostrar el resultado de preguntas frecuentes en [mayo de 2026](https://developers.google.com/search/updates); `FAQPage` se sigue comprobando, porque sin preguntas no dice nada.
@@ -105,7 +105,7 @@ Todo lo siguiente sale de documentación pública. Donde un umbral es solo una c
 
 ## Límites
 
-Estas compuertas comprueban que archivos y marcado estén **bien formados**. No predicen posicionamiento, citas ni experiencia de usuario. El HTML se lee con `parse5`, que sigue el estándar de HTML, y los scripts no se ejecutan: el texto dentro de un `<script>` o de un comentario no es parte de la página, y tampoco lo que añadiría un script. `seo-gate` comprueba las imágenes y los títulos dentro de un `<select>`, porque Chrome actual los muestra; `a11y-gate` no los ve. `a11y-gate` corre en jsdom, que no tiene motor de maquetación: allí el contraste de color está desactivado y otras reglas que necesitan renderizado pueden no avisar de nada (usa `contrast` para pares de colores conocidos y un navegador real para el resto), y no sustituye la revisión manual con teclado y lector de pantalla.
+Estas compuertas comprueban el formato y unas reglas fijas. No predicen posicionamiento, citas ni experiencia de usuario. El HTML se lee con `parse5`, que sigue el estándar de HTML, y los scripts no se ejecutan: el texto dentro de un `<script>` o de un comentario no es parte de la página, y tampoco lo que añadiría un script. `seo-gate` comprueba las imágenes y los títulos dentro de un `<select>`, porque Chrome actual los muestra; `a11y-gate` no los ve. `a11y-gate` corre en jsdom, que no tiene motor de maquetación: allí el contraste de color está desactivado y otras reglas que necesitan renderizado pueden no avisar de nada (usa `contrast` para pares de colores conocidos y un navegador real para el resto), y no sustituye la revisión manual con teclado y lector de pantalla.
 
 ## También en este repositorio
 

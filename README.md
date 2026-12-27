@@ -2,19 +2,19 @@ English | [Español](README.es.md)
 
 # web-release-gates
 
-Five small command-line gates to run on a **built static site** (a `dist/` folder) before you publish it. Plain Node, three dependencies: `parse5`, for the four tools that read your pages, and `axe-core` and `jsdom`, only for `a11y-gate`.
+**Catch missing titles and broken JSON-LD before you publish.** Command-line checks for a static site that is already built (a `dist/` folder).
 
-## Try it with one command
+![Terminal: seo-gate finds four problems in a page: a title of 4 characters, no meta description, an image without alt and JSON-LD that is not valid JSON. On the corrected page it says OK](docs/demo.gif)
+
+Try it on your site. Replace `dist` with the folder of your built HTML:
 
 ```sh
 npx -y --allow-git=root -p 'github:mateopinto56-go/web-release-gates#v0.5.0' seo-gate dist
 ```
 
-Replace `dist` with the folder of your built site. It only reads, and exits with 1 if a page has a problem. The `-p 'github:…'` part matters: it runs this package and not another one with the same name. npm 12 refuses to install from GitHub without `--allow-git=root`.
+It only reads, and exits with 1 if a page has a problem. It does not run scripts, and it skips pages marked `noindex`. If it skips every page, it still exits with 0. Needs Node 20.19+, 22.12+ or 24+, and git. Keep the whole `-p 'github:…'` part: without it, `npx` can run the `seo-gate` on npm, which is someone else's. npm 12 needs `--allow-git=root` for this.
 
-![Terminal: seo-gate finds four problems in a one-page site, exit 1](docs/demo.gif)
-
-Or [try it in your browser](https://mateopinto56-go.github.io/web-release-gates/try/), with nothing to install.
+Or [paste one page in your browser](https://mateopinto56-go.github.io/web-release-gates/try/) to try `seo-gate`. To repeat the recording, [install it](#install) and run `node bin/seo-gate.js examples/before`; the corrected page is in `examples/after`.
 
 | Tool | What it checks |
 | --- | --- |
@@ -41,7 +41,7 @@ git clone https://github.com/mateopinto56-go/web-release-gates.git && cd web-rel
 node bin/seo-gate.js /path/to/your-site/dist
 ```
 
-Node 20.19+, 22.12+ or 24+.
+Three dependencies: `parse5`, for the four tools that read your pages, and `axe-core` and `jsdom`, only for `a11y-gate`.
 
 Releases are also published to GitHub Packages. The registry asks you to log in even for public packages: use your GitHub username and a personal access token (classic) with `read:packages` as the password ([GitHub docs](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry)).
 
@@ -87,13 +87,13 @@ contrast FG BG [--level AA|AAA] [--large]
 - `a11y-gate` counts problems of impact `serious` or higher unless you set `--min-impact`.
 - `contrast` uses level `AA` and normal text unless you set `--level` or `--large`.
 
-Exit codes: `0` passed, `1` problems found, `2` usage error, or a file or folder that cannot be read or written. An option that does not exist or an extra argument is a usage error, so a typing mistake does not pass for a clean result. Use them as CI steps.
+Exit codes: `0` passed, `1` problems found, `2` usage error, or a file or folder that cannot be read or written. Unknown options and extra arguments exit with `2`; unknown names inside `--config` only warn. Use them as CI steps.
 
 `ai-readiness` fails (`1`) when `robots.txt` blocks all crawlers, `sitemap.xml` or `sitemap-index.xml` does not begin and end like a sitemap (or an RSS or Atom feed), `llms.txt` is not valid or a JSON-LD block is wrong. A `Product` with none of `review`, `aggregateRating` and `offers` is a wrong block; if it has an `@id`, `isVariantOf` or `inProductGroupWithID`, those may be elsewhere, so it is only a warning. A `Product` inside another item (not directly in `@graph`) is not checked for this. `ai-readiness` also only warns, and still exits with `0`, when `robots.txt`, its `Sitemap` line, the sitemap or `llms.txt` is missing; with `--require-llms`, a missing `llms.txt` is a failure. The access of each named crawler is only reported. A folder with no HTML pages exits with `2`.
 
 ## Rules and sources
 
-Everything below comes from public documentation. Where a threshold is only a convention, it says so and it is configurable.
+The sources follow. The length limits, the single `<h1>` and the ellipsis check are our own rules; you can change all but the last.
 
 - **llms.txt format:** <https://llmstxt.org> (H1 name, the only required part; optional blockquote summary; optional H2 sections of `- [name](url): notes`, one of them called `Optional` for secondary links).
 - **Structured data:** <https://schema.org> (vocabulary) and Google Search Central, [Introduction to structured data](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data) and the per-feature pages (for example [Breadcrumb](https://developers.google.com/search/docs/appearance/structured-data/breadcrumb) and [Product](https://developers.google.com/search/docs/appearance/structured-data/product-snippet)) for the required properties in `lib/ai.js`. Google stopped showing the FAQ rich result in [May 2026](https://developers.google.com/search/updates); `FAQPage` is still checked, because one without questions says nothing.
@@ -105,7 +105,7 @@ Everything below comes from public documentation. Where a threshold is only a co
 
 ## Limits
 
-These gates check that files and markup are **well formed**. They do not predict rankings, citations or user experience. The HTML is read with `parse5`, which follows the HTML standard, and scripts do not run: text inside a `<script>` or a comment is not part of the page, and neither is what a script would add. `seo-gate` checks images and headings inside a `<select>`, because current Chrome shows them; `a11y-gate` does not see them. `a11y-gate` runs in jsdom, which has no layout: color-contrast is disabled there, and other rules that need rendering may not report anything (use `contrast` for known color pairs and a real browser for the rest), and it does not replace manual review with a keyboard and a screen reader.
+These gates check format and a fixed set of rules. They do not predict rankings, citations or user experience. The HTML is read with `parse5`, which follows the HTML standard, and scripts do not run: text inside a `<script>` or a comment is not part of the page, and neither is what a script would add. `seo-gate` checks images and headings inside a `<select>`, because current Chrome shows them; `a11y-gate` does not see them. `a11y-gate` runs in jsdom, which has no layout: color-contrast is disabled there, and other rules that need rendering may not report anything (use `contrast` for known color pairs and a real browser for the rest), and it does not replace manual review with a keyboard and a screen reader.
 
 ## Also in this repository
 
