@@ -12,9 +12,9 @@ Try it on your site. Replace `dist` with the folder of your built HTML:
 npx -y --allow-git=root -p 'github:mateopinto56-go/web-release-gates#v0.5.0' seo-gate dist
 ```
 
-It only reads, and exits with 1 if a page has a problem. It does not run scripts, and it skips pages marked `noindex`. Needs Node 20.19+, 22.12+ or 24+, and git. Keep `-p`: the name `seo-gate` on npm is someone else's. npm 12 needs `--allow-git=root` for this.
+It only reads, and exits with 1 if a page has a problem. It does not run scripts, and it skips pages marked `noindex`. If it skips every page, it still exits with 0. Needs Node 20.19+, 22.12+ or 24+, and git. Keep the whole `-p 'github:…'` part: without it, `npx` can run the `seo-gate` on npm, which is someone else's. npm 12 needs `--allow-git=root` for this.
 
-Or [paste one page in your browser](https://mateopinto56-go.github.io/web-release-gates/try/) to try `seo-gate`. The page in the recording is in `examples/before`, and the corrected one in `examples/after`.
+Or [paste one page in your browser](https://mateopinto56-go.github.io/web-release-gates/try/) to try `seo-gate`. To repeat the recording, [install it](#install) and run `node bin/seo-gate.js examples/before`; the corrected page is in `examples/after`.
 
 | Tool | What it checks |
 | --- | --- |
@@ -93,7 +93,7 @@ Exit codes: `0` passed, `1` problems found, `2` usage error, or a file or folder
 
 ## Rules and sources
 
-The sources follow. The length limits are our own defaults, and you can change them.
+The sources follow. The length limits, the single `<h1>` and the ellipsis check are our own rules; you can change all but the last.
 
 - **llms.txt format:** <https://llmstxt.org> (H1 name, the only required part; optional blockquote summary; optional H2 sections of `- [name](url): notes`, one of them called `Optional` for secondary links).
 - **Structured data:** <https://schema.org> (vocabulary) and Google Search Central, [Introduction to structured data](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data) and the per-feature pages (for example [Breadcrumb](https://developers.google.com/search/docs/appearance/structured-data/breadcrumb) and [Product](https://developers.google.com/search/docs/appearance/structured-data/product-snippet)) for the required properties in `lib/ai.js`. Google stopped showing the FAQ rich result in [May 2026](https://developers.google.com/search/updates); `FAQPage` is still checked, because one without questions says nothing.
@@ -105,7 +105,7 @@ The sources follow. The length limits are our own defaults, and you can change t
 
 ## Limits
 
-These gates check format and set rules. They do not predict rankings, citations or user experience. The HTML is read with `parse5`, which follows the HTML standard, and scripts do not run: text inside a `<script>` or a comment is not part of the page, and neither is what a script would add. `seo-gate` checks images and headings inside a `<select>`, because current Chrome shows them; `a11y-gate` does not see them. `a11y-gate` runs in jsdom, which has no layout: color-contrast is disabled there, and other rules that need rendering may not report anything (use `contrast` for known color pairs and a real browser for the rest), and it does not replace manual review with a keyboard and a screen reader.
+These gates check format and a fixed set of rules. They do not predict rankings, citations or user experience. The HTML is read with `parse5`, which follows the HTML standard, and scripts do not run: text inside a `<script>` or a comment is not part of the page, and neither is what a script would add. `seo-gate` checks images and headings inside a `<select>`, because current Chrome shows them; `a11y-gate` does not see them. `a11y-gate` runs in jsdom, which has no layout: color-contrast is disabled there, and other rules that need rendering may not report anything (use `contrast` for known color pairs and a real browser for the rest), and it does not replace manual review with a keyboard and a screen reader.
 
 ## Also in this repository
 

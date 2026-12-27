@@ -12,9 +12,9 @@ Pruébalo en tu sitio. Cambia `dist` por la carpeta de tu HTML ya construido:
 npx -y --allow-git=root -p 'github:mateopinto56-go/web-release-gates#v0.5.0' seo-gate dist
 ```
 
-Solo lee, y sale con 1 si alguna página tiene un problema. No ejecuta scripts y se salta las páginas marcadas `noindex`. Necesita Node 20.19+, 22.12+ o 24+, y git. No quites `-p`: en npm, el nombre `seo-gate` es de otra persona. npm 12 necesita `--allow-git=root` para esto.
+Solo lee, y sale con 1 si alguna página tiene un problema. No ejecuta scripts y se salta las páginas marcadas `noindex`. Si se las salta todas, sale igualmente con 0. Necesita Node 20.19+, 22.12+ o 24+, y git. No quites la parte `-p 'github:…'`: sin ella, `npx` puede ejecutar el `seo-gate` de npm, que es de otra persona. npm 12 necesita `--allow-git=root` para esto.
 
-O [pega una página en el navegador](https://mateopinto56-go.github.io/web-release-gates/try/) para probar `seo-gate` (en inglés). La página de la grabación está en `examples/before`, y la corregida, en `examples/after`.
+O [pega una página en el navegador](https://mateopinto56-go.github.io/web-release-gates/try/) para probar `seo-gate` (en inglés). Para repetir la grabación, [instálalo](#instalación) y ejecuta `node bin/seo-gate.js examples/before`; la página corregida está en `examples/after`.
 
 | Herramienta | Qué comprueba |
 | --- | --- |
@@ -93,7 +93,7 @@ Códigos de salida: `0` pasa, `1` hay problemas, `2` error de uso, o un archivo 
 
 ## Reglas y fuentes
 
-Estas son las fuentes. Los límites de longitud son valores nuestros, y se pueden cambiar.
+Estas son las fuentes. Los límites de longitud, el `<h1>` único y el aviso de puntos suspensivos son reglas nuestras; se pueden cambiar todas menos la última.
 
 - **Formato llms.txt:** <https://llmstxt.org> (H1 con el nombre, lo único obligatorio; resumen opcional en cita; secciones H2 opcionales con `- [nombre](url): notas`, una de ellas llamada `Optional` para enlaces secundarios).
 - **Datos estructurados:** <https://schema.org> (vocabulario) y Google Search Central, [Introducción a los datos estructurados](https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data) y las páginas por función (por ejemplo [Breadcrumb](https://developers.google.com/search/docs/appearance/structured-data/breadcrumb) y [Product](https://developers.google.com/search/docs/appearance/structured-data/product-snippet)) para las propiedades requeridas de `lib/ai.js`. Google dejó de mostrar el resultado de preguntas frecuentes en [mayo de 2026](https://developers.google.com/search/updates); `FAQPage` se sigue comprobando, porque sin preguntas no dice nada.
