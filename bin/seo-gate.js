@@ -41,15 +41,7 @@ export function run(argv) {
     let user;
     try {
       user = JSON.parse(readFileSync(cfgPath, "utf8"));
-    } catch (e) {
-      console.error(`invalid config ${cfgPath}: ${e.message}`);
-      return 2;
-    }
-    if (!user || typeof user !== "object" || Array.isArray(user)) {
-      console.error(`invalid config ${cfgPath}: expected a JSON object`);
-      return 2;
-    }
-    try {
+      if (!user || typeof user !== "object" || Array.isArray(user)) throw new Error("expected a JSON object");
       cfg = { ...DEFAULTS, ...user, title: readLimits(user, "title"), description: readLimits(user, "description") };
     } catch (e) {
       console.error(`invalid config ${cfgPath}: ${e.message}`);
