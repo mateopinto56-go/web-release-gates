@@ -64,23 +64,20 @@ export function run(argv) {
   }
   if (cmd === "generate" && target && existsSync(target) && !invalidOptions && opt("--site-url") && opt("--name")) {
     const rawSiteUrl = opt("--site-url");
-    let siteUrl;
-    if (/^https?:\/\//i.test(rawSiteUrl)) {
-      try { siteUrl = new URL(rawSiteUrl); } catch {}
-    }
-    if (!siteUrl || !["http:", "https:"].includes(siteUrl.protocol) || !siteUrl.hostname) {
+    if (!/^https?:\/\//i.test(rawSiteUrl) || !URL.canParse(rawSiteUrl)) {
       console.error("--site-url must be an absolute http:// or https:// URL");
       return 2;
     }
+    const siteUrl = new URL(rawSiteUrl).href;
     const pages = readPages(target);
-    const text = generate(pages, { name: opt("--name"), summary: opt("--summary"), siteUrl: siteUrl.href, optional });
+    const text = generate(pages, { name: opt("--name"), summary: opt("--summary"), siteUrl, optional });
     const problems = validate(text);
     // valid in the format, but here it means that no page could be listed
     if (!/^## \S/m.test(text)) problems.push("no H2 sections with link lists found");
     if (problems.length) {
       const malformed = (problem) => problem.startsWith('malformed link item in "');
       // each page checked on its own, to name the ones that cause a problem (the route only: no page content)
-      const badRoutes = pages.filter((p) => validate(generate([p], { name: "page", siteUrl: siteUrl.href, optional })).some(malformed)).map((p) => p.route);
+      const badRoutes = pages.filter((p) => validate(generate([p], { name: "page", siteUrl, optional })).some(malformed)).map((p) => p.route);
       for (const problem of problems) {
         const safeProblem = problem.startsWith('section "') && problem.endsWith('" has no links')
           ? "an H2 section has no links"

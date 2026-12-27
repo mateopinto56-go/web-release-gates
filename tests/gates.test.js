@@ -1,10 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, writeFileSync, readFileSync, existsSync, symlinkSync } from "node:fs";
-import { mkdtempSync } from "./tmp.js";
+import { writeFileSync, readFileSync, existsSync, symlinkSync } from "node:fs";
+import { ROOT, cli, mkdtempSync, site } from "./tmp.js";
 import { tmpdir } from "node:os";
-import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { parsePage, routeOf } from "../lib/html.js";
 import { generate, validate } from "../lib/llms.js";
@@ -12,20 +11,8 @@ import { ratio, passes } from "../lib/contrast.js";
 import { checkJsonLd, parseRobots, crawlerAccess } from "../lib/ai.js";
 import { audit as auditA11y } from "../lib/axe.js";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const cli = (tool, ...args) => spawnSync("node", [join(ROOT, "bin", tool + ".js"), ...args], { encoding: "utf8" });
-
 const page = ({ title = "A good page title here", desc = "A description that is long enough to pass the default minimum length rule.", canonical = "https://example.com/", h1 = 1, lang = 'lang="en"', extra = "", body = "" } = {}) =>
   `<!doctype html><html ${lang}><head><title>${title}</title><meta name="description" content="${desc}">${canonical ? `<link rel="canonical" href="${canonical}">` : ""}${extra}</head><body>${"<h1>Hi</h1>".repeat(h1)}${body}</body></html>`;
-
-function site(files) {
-  const d = mkdtempSync(join(tmpdir(), "gates-"));
-  for (const [name, content] of Object.entries(files)) {
-    mkdirSync(dirname(join(d, name)), { recursive: true });
-    writeFileSync(join(d, name), content);
-  }
-  return d;
-}
 
 test("routeOf maps file paths to routes", () => {
   assert.equal(routeOf("dist", "dist/index.html"), "/");
@@ -51,7 +38,9 @@ test("seo-gate passes a good site and fails each broken rule", () => {
     ["title-truncated", page({ title: "A title that was cut off with an ellipsis\u2026" })],
     ["description", page({ desc: "" }).replace(/<meta name="description"[^>]*>/, "")],
     ["description-length", page({ desc: "short" })],
+    ["description-truncated", page({ desc: "A description that is long enough for the minimum length but was cut off\u2026" })],
     ["canonical", page({ canonical: "" })],
+    ["canonical-multiple", page({ extra: '<link rel="canonical" href="https://example.com/b/">' })],
     ["canonical-https", page({ canonical: "http://example.com/" })],
     ["h1", page({ h1: 2 })],
     ["lang", page({ lang: "" })],
@@ -67,7 +56,9 @@ test("seo-gate passes a good site and fails each broken rule", () => {
 
 test("seo-gate: duplicates, noindex skip and config overrides", () => {
   const dup = site({ "a/index.html": page({ canonical: "https://example.com/a/" }), "b/index.html": page({ canonical: "https://example.com/b/" }) });
-  assert.match(cli("seo-gate", dup).stdout, /title-duplicate/);
+  const { stdout } = cli("seo-gate", dup);
+  assert.match(stdout, /title-duplicate/);
+  assert.match(stdout, /description-duplicate/);
   const noindex = site({ "index.html": page({ title: "x", extra: '<meta name="robots" content="noindex">' }) });
   assert.equal(cli("seo-gate", noindex).status, 0);
   const cfg = join(mkdtempSync(join(tmpdir(), "cfg-")), "gate.json");
