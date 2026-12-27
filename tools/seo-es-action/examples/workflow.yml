@@ -1,0 +1,22 @@
+name: SEO y accesibilidad
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write # necesario para crear y actualizar el comentario
+
+jobs:
+  seo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci && npm run build # tu build, que genera dist/
+      - uses: mateopinto56-go/web-release-gates/tools/seo-es-action@main
+        with:
+          path: dist
+          fail-on: error # error | warning | never
+          comment: "true"

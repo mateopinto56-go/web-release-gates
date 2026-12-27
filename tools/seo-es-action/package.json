@@ -1,0 +1,34 @@
+{
+  "name": "seo-es-action",
+  "version": "0.1.0",
+  "description": "GitHub Action que audita los HTML generados de una web y comenta en la PR, en español, problemas básicos de SEO y accesibilidad.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Mateo Pinto",
+  "keywords": [
+    "github-action",
+    "seo",
+    "accessibility",
+    "a11y",
+    "español"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "files": [
+    "src",
+    "action.yml",
+    "examples",
+    "ejemplos",
+    "README.md",
+    "README.es.md"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mateopinto56-go/web-release-gates.git",
+    "directory": "tools/seo-es-action"
+  }
+}

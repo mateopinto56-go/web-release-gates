@@ -107,6 +107,10 @@ Todo lo siguiente sale de documentación pública. Donde un umbral es solo una c
 
 Estas compuertas comprueban que archivos y marcado estén **bien formados**. No predicen posicionamiento, citas ni experiencia de usuario. El HTML se lee con `parse5`, que sigue el estándar de HTML, y los scripts no se ejecutan: el texto dentro de un `<script>` o de un comentario no es parte de la página, y tampoco lo que añadiría un script. `seo-gate` comprueba las imágenes y los títulos dentro de un `<select>`, porque Chrome actual los muestra; `a11y-gate` no los ve. `a11y-gate` corre en jsdom, que no tiene motor de maquetación: allí el contraste de color está desactivado y otras reglas que necesitan renderizado pueden no avisar de nada (usa `contrast` para pares de colores conocidos y un navegador real para el resto), y no sustituye la revisión manual con teclado y lector de pantalla.
 
+## También en este repositorio
+
+- [`seo-es-action`](tools/seo-es-action/README.es.md): acción de GitHub que comenta en la propuesta, en español, los problemas básicos de SEO y accesibilidad de las páginas generadas.
+
 ## Pruebas
 
 ```sh

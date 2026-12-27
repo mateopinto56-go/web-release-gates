@@ -1,0 +1,30 @@
+name: "SEO y accesibilidad en español"
+description: "Audita los HTML generados de tu web y comenta en la PR, en español, los problemas básicos de SEO y accesibilidad."
+author: "Mateo Pinto"
+branding:
+  icon: "search"
+  color: "blue"
+inputs:
+  path:
+    description: "Carpeta con los HTML generados."
+    required: false
+    default: "dist"
+  fail-on:
+    description: "Cuándo falla el job: error, warning o never."
+    required: false
+    default: "error"
+  comment:
+    description: "Publicar (o actualizar) el comentario en la PR: true o false."
+    required: false
+    default: "true"
+  production:
+    description: "Si es true, meta robots noindex se avisa. Ponlo en false para entornos de preview."
+    required: false
+    default: "true"
+  github-token:
+    description: "Token para la API REST de GitHub (necesita pull-requests: write)."
+    required: false
+    default: ${{ github.token }}
+runs:
+  using: "node24"
+  main: "src/index.js"

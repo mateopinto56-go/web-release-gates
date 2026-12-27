@@ -107,6 +107,10 @@ Everything below comes from public documentation. Where a threshold is only a co
 
 These gates check that files and markup are **well formed**. They do not predict rankings, citations or user experience. The HTML is read with `parse5`, which follows the HTML standard, and scripts do not run: text inside a `<script>` or a comment is not part of the page, and neither is what a script would add. `seo-gate` checks images and headings inside a `<select>`, because current Chrome shows them; `a11y-gate` does not see them. `a11y-gate` runs in jsdom, which has no layout: color-contrast is disabled there, and other rules that need rendering may not report anything (use `contrast` for known color pairs and a real browser for the rest), and it does not replace manual review with a keyboard and a screen reader.
 
+## Also in this repository
+
+- [`seo-es-action`](tools/seo-es-action/README.md): GitHub Action that comments on a pull request, in Spanish, the basic SEO and accessibility problems of the built pages.
+
 ## Tests
 
 ```sh
