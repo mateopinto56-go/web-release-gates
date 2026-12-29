@@ -8,7 +8,7 @@ What changed in each release, newest first. Versions follow [Semantic Versioning
 - `llms-txt generate` listed those pages, for example "Page not found" and "Redirecting...". It leaves them out now.
 - `llms-txt check` and `ai-readiness` follow version 2.1 of the [llms.txt format](https://llmstxt.org/changes.html), from November 2026. They rejected relative addresses such as `/guide.md`, so the example of the format itself failed.
 - They also rejected names with brackets (`operator[]`), addresses with parentheses and lists written with `*` or `+`, and took a `# comment` inside a code block for a second title. All of these pass now.
-- They report three things that passed before: a `Base URL:` line without a complete web address, a code block that is never closed, and a link whose brackets or parentheses do not match, because Markdown does not read it as a link.
+- They report these, which passed before: a `Base URL:` line without a complete web address; a code block that is never closed; a link whose brackets or parentheses do not match, because Markdown does not read it as a link; a link to an address that is not valid, such as `https://<app>.example.com/`; a `*` or `+` item under an H2 that is not a link; and a section whose only links are inside a code block. A file with one of them fails now, so check yours before you update.
 - A long output sent to another program (`seo-gate dist --json | jq`) could arrive cut short, with no error. It arrives whole now.
 - If the output cannot be written, for example because the disk is full, the tools could exit with 0 and say nothing. They print the reason and exit with 2 now.
 
