@@ -59,6 +59,7 @@ export function run(argv) {
   if (cmd === "check" && target && existsSync(target)) {
     const problems = validate(readFileSync(target, "utf8"));
     for (const p of problems) console.log("FAIL " + p);
+    if (problems.some((p) => p.startsWith("malformed"))) console.log('Under an H2, a list item is "- [name](address)" or "- [name](address): notes". Lists of notes go above the first H2.');
     console.log(problems.length ? `${problems.length} problem(s)` : "OK: valid llms.txt");
     return problems.length ? 1 : 0;
   }
