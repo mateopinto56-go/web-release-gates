@@ -44,6 +44,16 @@ test("an option that does not exist is a usage error that names it", () => {
   for (const tool of ["seo-gate", "ai-readiness", "a11y-gate"]) usageError(/--help\b[\s\S]*usage: /, tool, d, "--help");
 });
 
+test("--help alone prints the usage, and does not turn a check into a pass", () => {
+  for (const tool of ["seo-gate", "ai-readiness", "a11y-gate", "llms-txt", "contrast"]) for (const ask of ["--help", "-h"]) {
+    const r = cli(tool, ask);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, new RegExp(`^usage: ${tool} [\\s\\S]*Exit codes: 0 `));
+    assert.equal(r.stderr, "");
+    usageError(/usage: /, tool, "dist", ask);
+  }
+});
+
 test("an argument that would not be checked is a usage error", () => {
   const d = site();
   const llms = config("# Ex\n\n## Pages\n\n- [Home](https://example.com/)\n");

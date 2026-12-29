@@ -16,6 +16,7 @@ What changed in each release, newest first. Versions follow [Semantic Versioning
 - A list of articles (`ItemList`) passes when each article has its `headline`. It asked for a `name`.
 - A long output sent to another program (`seo-gate dist --json | jq`) could arrive cut short, with no error. It arrives whole now.
 - If the output cannot be written, for example because the disk is full, the tools could exit with 0 and say nothing. They print the reason and exit with 2 now.
+- `--help` and `-h` print how to use each tool. They were an error: `Unknown option '--help'`.
 
 ## [v0.5.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.5.0) - 2026-12-23
 
