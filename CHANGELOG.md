@@ -5,6 +5,7 @@ What changed in each release, newest first. Versions follow [Semantic Versioning
 ## Unreleased
 
 - `seo-gate` reported problems in `404.html` and in the pages that only redirect, which most static site generators build and search engines do not index. It skips them now and counts them with the `noindex` ones, so a site that failed only because of them passes. To check them too, set `"skipNoindex": false`.
+- `seo-gate` counted a Chinese, Japanese or Korean character as one, although it is as wide as two Latin ones. Good titles in those languages failed as too short and long ones passed. It counts them as two now.
 - `llms-txt generate` listed those pages, for example "Page not found" and "Redirecting...". It leaves them out now.
 - `llms-txt check` and `ai-readiness` follow version 2.1 of the [llms.txt format](https://llmstxt.org/changes.html), from November 2026. They rejected relative addresses such as `/guide.md`, so the example of the format itself failed.
 - They also rejected names with brackets (`operator[]`), addresses with parentheses and lists written with `*` or `+`, and took a `# comment` inside a code block for a second title. All of these pass now.
