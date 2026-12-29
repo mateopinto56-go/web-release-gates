@@ -37,14 +37,16 @@ test("the complete examples in Google's documentation pass, and close ones that 
   const quiz = (question) => ({ "@type": "Quiz", hasPart: [{ "@type": "Question", acceptedAnswer: { "@type": "Answer", text: "A" }, ...question }] });
   const review = (extra) => ({ "@type": "Product", name: "P", review: { "@type": "Review", author: { "@type": "Person", name: "N" }, ...extra } });
   const variant = (extra) => ({ "@type": "Product", isVariantOf: { "@id": "#coat" }, ...extra });
-  const url = "https://www.example.com/coat/blue";
-  for (const good of [variant({ url }), { "@type": "ProductGroup", name: "Coat", hasVariant: [{ "@type": "Product", url }] }, review({ positiveNotes: { "@type": "ItemList" } }),
-    quiz({ eduQuestionType: "Flashcard", text: "Q" }), list({ "@type": "Event", name: "Tour", url }), list({ "@type": "LocalBusiness", name: "Museum", url }), list({ "@type": "NewsArticle", headline: "H", url })]) {
+  const url = "https://www.example.com/coat/blue", image = "https://www.example.com/blue.jpg";
+  const notes = (...names) => ({ "@type": "ItemList", itemListElement: names.map((name, i) => ({ "@type": "ListItem", position: i + 1, name })) });
+  for (const good of [variant({ url }), { "@type": "ProductGroup", name: "Coat", hasVariant: [{ "@type": "Product", url }] }, review({ positiveNotes: notes("Light"), negativeNotes: notes("Thin") }),
+    quiz({ eduQuestionType: "Flashcard", text: "Q" }), list({ "@type": "Event", name: "Tour", url, image }), list({ "@type": "LocalBusiness", name: "Museum", url, image }), list({ "@type": "NewsArticle", headline: "H", url })]) {
     assert.deepEqual(ld(good), [], JSON.stringify(good));
     assert.deepEqual(warnJsonLd(JSON.stringify(good)), [], JSON.stringify(good));
   }
-  for (const [bad, missing] of [[variant({}), "name"], [variant({ url, offers: { "@type": "Offer", price: 1 } }), "name"], [{ "@type": "Product", url }, "name"], [review({}), "reviewRating"], [quiz({ eduQuestionType: "Flashcard" }), "name"],
-    [list({ "@type": "Event", url }), "name"], [{ "@type": "Event", name: "Tour", location: "Paris" }, "startDate"], [{ ...list({ "@type": "WebPage", headline: "H" }), "@type": "BreadcrumbList" }, "name"]])
+  for (const [bad, missing] of [[variant({}), "name"], [variant({ url, offers: { "@type": "Offer", price: 1 } }), "name"], [variant({ url, sku: "1" }), "name"], [{ "@type": "Product", url }, "name"], [review({}), "reviewRating"], [review({ positiveNotes: notes("Light") }), "reviewRating"], [{ ...review({ positiveNotes: notes("Light", "Warm") }), "@type": "Restaurant" }, "reviewRating"],
+    [quiz({ eduQuestionType: "Flashcard" }), "name"], [quiz({ text: "Q" }), "name"], [quiz({ eduQuestionType: "Multiple choice", text: "Q" }), "name"],
+    [list({ "@type": "Event", url, image }), "name"], [list({ "@type": "Event", name: "Tour", url }), "startDate"], [list({ "@type": "LocalBusiness", name: "Museum", image }), "address"], [list({ "@type": "Movie", headline: "H" }), "name"], [{ "@type": "Event", name: "Tour", location: "Paris" }, "startDate"], [{ ...list({ "@type": "WebPage", headline: "H" }), "@type": "BreadcrumbList" }, "name"]])
     assert.ok(ld(bad).some((p) => p.endsWith(`"${missing}"`)), JSON.stringify(bad));
 });
 
