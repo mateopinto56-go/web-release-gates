@@ -59,6 +59,8 @@ test("seo-gate measures the width of Chinese, Japanese and Korean text", () => {
   const good = "\u6771\u4eac\u306e\u5c0f\u3055\u306a\u30d1\u30f3\u5c4b\u3055\u3093"; // 11 characters, as wide as 22
   assert.equal(run(good, good.repeat(3)).status, 0);
   assert.equal(run("\uc11c\uc6b8\uc758 \uc791\uc740 \ube75\uc9d1 \uc774\uc57c\uae30", good.repeat(3)).status, 0);
+  assert.equal(run("\u30b3\u30fc\u30d2\u30fc\u30b7\u30e7\u30c3\u30d7", good.repeat(3)).status, 0); // with the long vowel mark, which is not in the Katakana script
+  assert.match(run("\uff7a\uff70\uff8b\uff70\uff7c\uff6e\uff6f\uff8c\uff9f", good.repeat(3)).stdout, /title is 9 characters \(expected/); // half-width
   const long = run(good.repeat(4), good.repeat(8));
   assert.equal(long.status, 1);
   assert.match(long.stdout, /title is 88 characters wide, counting each Chinese, Japanese or Korean one as two \(expected 15-65\)/);
