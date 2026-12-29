@@ -272,6 +272,18 @@ test("robots parsing and crawler access", () => {
   assert.deepEqual(r.sitemaps, ["https://example.com/sitemap.xml"]);
 });
 
+test("robots names stop at the version, and the longest rule for every page wins", () => {
+  const access = (text, agent = "GPTBot") => crawlerAccess(parseRobots(text), agent);
+  for (const name of ["GPTBot/1.0", "gptbot*", "GPTBot (docs)", "GPTBot"]) assert.equal(access(`User-agent: ${name}\nDisallow: /\n`), "blocked", name);
+  assert.equal(access("User-agent: GPTBot-Extra\nDisallow: /\n"), "allowed (no matching group)");
+  assert.equal(access("User-agent: GPTBot\nDisallow: /\n", "GPTBot/1.0"), "blocked");
+  assert.equal(access("User-agent: Google-Extended\nDisallow: *\n", "Google-Extended"), "blocked");
+  assert.equal(access("User-agent: *\nDisallow: /*\nAllow: /\n"), "blocked");
+  assert.equal(access("User-agent: *\nDisallow: /\nAllow: /*\n"), "allowed");
+  assert.equal(access("User-agent: *\nDisallow: *\nAllow: /\n"), "allowed");
+  assert.equal(access("User-agent: *\nDisallow: /*.pdf\nDisallow: /$\nDisallow:\n"), "allowed");
+});
+
 test("JSON-LD checks required properties and context", () => {
   assert.deepEqual(checkJsonLd('{"@context":"https://schema.org","@type":"Organization","name":"X"}'), []);
   assert.ok(checkJsonLd('{"@type":"Organization"}').some((p) => /@context/.test(p)));
