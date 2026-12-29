@@ -50,13 +50,13 @@ const items = (...list) => validate("# A\n\n## Docs\n\n" + list.join("\n") + "\n
 
 test("llms.txt: every markdown link to a web address is an item, relative or not", () => {
   for (const item of ["- [A](/guide.md)", "- [A](guide/a.md): Notes", "- [A](../a.md)", "- [A](//cdn.example.com/a.md)", "- [A](HTTPS://example.com/)",
-    "- [operator[]](https://example.com/a/)", "- [a \\] b](/a)", "- [Set (theory)](https://example.com/wiki/Set_(theory)): Notes",
+    "- [operator[]](https://example.com/a/)", "- [a \\] b](/a)", "- [`[` command](/a)", "- [it`s](/a)", "- [Set (theory)](https://example.com/wiki/Set_(theory)): Notes",
     "- [A](/a):notes", "- [A](/a) : notes", "* [A](/a)", "+ [A](/a)", "-  [A](/a)  "]) assert.deepEqual(items(item), [], item);
 });
 
 test("llms.txt: an item that is not a link to a web address still fails", () => {
   for (const item of ["- text", "- See [A](/a)", "- [A](/a) text without a colon", "- [A]", "- [A]()", "- [](/a)", "- [A](a b.md)", "- [A](/a_(b)",
-    "- [A](javascript:alert(1))", "- [A](mailto:a@example.com)", "- [A](https://)", "* text"]) {
+    "- [A](javascript:alert(1))", "- [A](mailto:a@example.com)", "- [A](https://)", "- [A](https:/example.com/a)", "- [a `b](/a) c`", "* text"]) {
     assert.deepEqual(items("- [Good](/good)", item), [`malformed link item in "Docs": ${item}`], item);
   }
   assert.deepEqual(items("- [Good](/good)", "", "* * *", "- - -"), []); // two lines across the page, not items
@@ -65,13 +65,15 @@ test("llms.txt: an item that is not a link to a web address still fails", () => 
 test("llms.txt: Base URL needs an absolute web address, above the first H2", () => {
   const withBase = (line) => validate(`# A\n\n${line}\n\n## Docs\n\n- [A](a.md)\n`);
   for (const line of ["Base URL: https://example.com/docs", "Base URL:https://example.com/docs/", "The Base URL: is docs"]) assert.deepEqual(withBase(line), [], line);
-  for (const line of ["Base URL: example.com/docs/", "Base URL: /docs/", "Base URL:", "Base URL: ftp://example.com/"]) assert.match(withBase(line).join(), /^"Base URL:" needs/, line);
+  for (const line of ["Base URL: example.com/docs/", "Base URL: /docs/", "Base URL:", "Base URL: https:/example.com/", "Base URL: ftp://example.com/"]) assert.match(withBase(line).join(), /^"Base URL:" needs/, line);
 });
 
 test("llms.txt: headings and lists inside a code block are code", () => {
-  for (const [open, close] of [["```sh", "```"], ["~~~", "~~~~"], ["````md\n```", "````"]]) {
+  for (const [open, close] of [["```sh", "```"], ["~~~", "~~~~"], ["````md\n```", "````"], ["1. ```sh", "   ```"], ["- - ~~~", "    ~~~"]]) {
     assert.deepEqual(validate(`# A\n\n${open}\n# install\n## Setup\n- text\n${close}\n\n## Docs\n\n- [A](/a)\n`), [], open);
   }
   assert.deepEqual(validate("# A\n\n```inline``` code\n\n## Docs\n").length, 1);
+  assert.match(validate("```\ncode\n```\n\n# A\n").join(), /must be an H1/);
+  assert.deepEqual(validate("# A\n\n## Docs\n\n- [A](/a)\n- ```sh\n  # x\n  ```\n"), ['malformed link item in "Docs": - ```sh']);
   assert.match(validate("# A\n\n```\n\n## Docs\n\n- text\n").join(), /never closed/);
 });
