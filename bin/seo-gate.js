@@ -6,7 +6,7 @@ import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { main, readArgs } from "../lib/args.js";
-import { DEFAULTS, checkSite, isNoindex } from "../lib/rules.js";
+import { DEFAULTS, checkSite, notIndexed } from "../lib/rules.js";
 import { readPages } from "../lib/html.js";
 
 const USAGE = "usage: seo-gate DIR [--config gate.json] [--json]";
@@ -52,9 +52,10 @@ export function run(argv) {
   const pages = readPages(dir);
   if (pages.length === 0) { console.error("no HTML pages found in " + dir); return 2; }
   const problems = checkSite(pages, cfg);
-  const skipped = cfg.skipNoindex ? pages.filter((p) => isNoindex(p.robots)).length : 0;
+  const reasons = cfg.skipNoindex ? pages.map(notIndexed).filter(Boolean) : [];
+  const skipped = reasons.length;
   const checked = pages.length - skipped;
-  const note = skipped ? `, ${skipped} skipped (noindex)` : "";
+  const note = skipped ? `, ${skipped} skipped (${[...new Set(reasons)].sort().reverse().join(", ")})` : "";
   if (args.values.json) console.log(JSON.stringify({ pages: checked, skipped, problems }, null, 2));
   else {
     for (const p of problems) console.log(`FAIL ${p.route} [${p.rule}] ${p.message}`);

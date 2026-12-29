@@ -2,6 +2,11 @@
 
 What changed in each release, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+- `seo-gate` reported problems in `404.html` and in the pages that only redirect, which most static site generators build and search engines do not index. It skips them now and counts them with the `noindex` ones, so a site that failed only because of them passes. To check them too, set `"skipNoindex": false`.
+- `llms-txt generate` listed those pages, for example "Page not found" and "Redirecting...". It leaves them out now.
+
 ## [v0.5.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.5.0) - 2026-12-23
 
 Two checks of `ai-readiness` that passed without looking, and a command that could destroy a page. **`ai-readiness` can fail now on a site that passed with v0.4.0**, and `llms-txt generate --out` no longer replaces a page that it reads.
