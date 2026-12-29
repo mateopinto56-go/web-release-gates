@@ -12,6 +12,8 @@ What changed in each release, newest first. Versions follow [Semantic Versioning
 - `ai-readiness` read `Disallow: *` as no rule, so a crawler blocked that way was listed as `allowed`. Google's own parser takes it as every page, and so does this check now.
 - It did not recognize a crawler written with its version or a wildcard (`User-agent: GPTBot/1.0`, `GPTBot*`). It does now. When `Allow` and `Disallow` both cover every page, the longest wins, as in [RFC 9309](https://www.rfc-editor.org/rfc/rfc9309#section-2.2.2). So a site that passed can fail now, if under `User-agent: *` it has `Disallow: *`, or `Disallow: /*` with `Allow: /`.
 - The list of crawlers has two more that Anthropic publishes: `Claude-User` and `Claude-SearchBot`. They are listed for information; blocking them does not fail the check.
+- `ai-readiness` rejected five examples that Google's own documentation gives as complete. They pass now: a `Product` variant with only the `url` of its page, a `Review` with `positiveNotes` or `negativeNotes` and no rating, the `Question` of a flashcard, which has `text` and no `name`, and an `Event` or a `LocalBusiness` in a carousel without date, place or address.
+- A list of articles (`ItemList`) passes when each article has its `headline`. It asked for a `name`.
 - A long output sent to another program (`seo-gate dist --json | jq`) could arrive cut short, with no error. It arrives whole now.
 - If the output cannot be written, for example because the disk is full, the tools could exit with 0 and say nothing. They print the reason and exit with 2 now.
 

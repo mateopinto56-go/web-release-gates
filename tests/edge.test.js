@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkJsonLd } from "../lib/ai.js";
+import { checkJsonLd, warnJsonLd } from "../lib/ai.js";
 import { generate } from "../lib/llms.js";
 import { checkPage, DEFAULTS } from "../lib/rules.js";
 import { passes } from "../lib/contrast.js";
@@ -29,6 +29,23 @@ test("the same properties are still required elsewhere", () => {
   assert.ok(ld({ "@type": "Review", reviewRating: {}, author: "A" }).some((p) => /itemReviewed/.test(p)));
   assert.ok(ld({ "@type": "FAQPage", mainEntity: [{ "@type": "Question", name: "Q", suggestedAnswer: { "@type": "Answer", text: "A" } }] }).some((p) => /acceptedAnswer/.test(p)));
   assert.ok(ld({ "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, item: "https://example.com/" }] }).some((p) => /"name"/.test(p)));
+});
+
+// Shortened from the complete examples in https://developers.google.com/search/docs/appearance/structured-data
+test("the complete examples in Google's documentation pass, and close ones that lack something do not", () => {
+  const list = (item) => ({ "@type": "ItemList", itemListElement: [{ "@type": "ListItem", position: 1, item }] });
+  const quiz = (question) => ({ "@type": "Quiz", hasPart: [{ "@type": "Question", acceptedAnswer: { "@type": "Answer", text: "A" }, ...question }] });
+  const review = (extra) => ({ "@type": "Product", name: "P", review: { "@type": "Review", author: { "@type": "Person", name: "N" }, ...extra } });
+  const variant = (extra) => ({ "@type": "Product", isVariantOf: { "@id": "#coat" }, ...extra });
+  const url = "https://www.example.com/coat/blue";
+  for (const good of [variant({ url }), { "@type": "ProductGroup", name: "Coat", hasVariant: [{ "@type": "Product", url }] }, review({ positiveNotes: { "@type": "ItemList" } }),
+    quiz({ eduQuestionType: "Flashcard", text: "Q" }), list({ "@type": "Event", name: "Tour", url }), list({ "@type": "LocalBusiness", name: "Museum", url }), list({ "@type": "NewsArticle", headline: "H", url })]) {
+    assert.deepEqual(ld(good), [], JSON.stringify(good));
+    assert.deepEqual(warnJsonLd(JSON.stringify(good)), [], JSON.stringify(good));
+  }
+  for (const [bad, missing] of [[variant({}), "name"], [variant({ url, offers: { "@type": "Offer", price: 1 } }), "name"], [{ "@type": "Product", url }, "name"], [review({}), "reviewRating"], [quiz({ eduQuestionType: "Flashcard" }), "name"],
+    [list({ "@type": "Event", url }), "name"], [{ "@type": "Event", name: "Tour", location: "Paris" }, "startDate"], [{ ...list({ "@type": "WebPage", headline: "H" }), "@type": "BreadcrumbList" }, "name"]])
+    assert.ok(ld(bad).some((p) => p.endsWith(`"${missing}"`)), JSON.stringify(bad));
 });
 
 test("an empty suggestedAnswer or a ListItem outside an ItemList is still reported", () => {
