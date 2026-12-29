@@ -9,6 +9,7 @@ What changed in each release, newest first. Versions follow [Semantic Versioning
 - `llms-txt check` and `ai-readiness` follow version 2.1 of the [llms.txt format](https://llmstxt.org/changes.html), from November 2026. They rejected relative addresses such as `/guide.md`, so the example of the format itself failed.
 - They also rejected names with brackets (`operator[]`), addresses with parentheses and lists written with `*` or `+`, and took a `# comment` inside a code block for a second title. All of these pass now.
 - They report three things that passed before: a `Base URL:` line without a complete web address, a code block that is never closed, and a link whose brackets or parentheses do not match, because Markdown does not read it as a link.
+- On macOS, an output of more than 64 KB sent to another program (`seo-gate dist --json | jq`) could arrive cut short, with no error. It arrives whole now.
 
 ## [v0.5.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.5.0) - 2026-12-23
 
