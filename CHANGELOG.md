@@ -2,7 +2,7 @@
 
 What changed in each release, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
-## Unreleased
+## [v0.6.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.6.0) - 2026-12-29
 
 - `seo-gate` reported problems in `404.html` and in the pages that only redirect, which most static site generators build and search engines do not index. It skips them now and counts them with the `noindex` ones, so a site that failed only because of them passes. To check them too, set `"skipNoindex": false`.
 - `seo-gate` counted a Chinese, Japanese or Korean character as one, although it is as wide as two Latin ones. Good titles in those languages failed as too short and long ones passed. It counts them as two now.

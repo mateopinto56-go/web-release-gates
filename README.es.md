@@ -9,7 +9,7 @@
 Pruébalo en tu sitio. Cambia `dist` por la carpeta de tu HTML ya construido:
 
 ```sh
-npx -y --allow-git=root -p 'github:mateopinto56-go/web-release-gates#v0.5.0' seo-gate dist
+npx -y --allow-git=root -p 'github:mateopinto56-go/web-release-gates#v0.6.0' seo-gate dist
 ```
 
 Solo lee, y sale con 1 si alguna página tiene un problema. No ejecuta scripts y se salta las páginas marcadas `noindex`. Si se las salta todas, sale igualmente con 0. Necesita Node 20.19+, 22.12+ o 24+, y git. No quites la parte `-p 'github:…'`: sin ella, `npx` puede ejecutar el `seo-gate` de npm, que es de otra persona. npm 12 necesita `--allow-git=root` para esto.
