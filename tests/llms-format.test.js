@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validate } from "../lib/llms.js";
+import { generate, validate } from "../lib/llms.js";
 
 // https://llmstxt.org: "An H1 with the name of the project or site. This is the only required section"
 test("llms.txt: a file with only the H1 is valid", () => {
@@ -50,7 +50,7 @@ const items = (...list) => validate("# A\n\n## Docs\n\n" + list.join("\n") + "\n
 
 test("llms.txt: every markdown link to a web address is an item, relative or not", () => {
   for (const item of ["- [A](/guide.md)", "- [A](guide/a.md): Notes", "- [A](../a.md)", "- [A](//cdn.example.com/a.md)", "- [A](HTTPS://example.com/)",
-    "- [operator[]](https://example.com/a/)", "- [a \\] b](/a)", "- [`[` command](/a)", "- [it`s](/a)", "- [Set (theory)](https://example.com/wiki/Set_(theory)): Notes",
+    "- [operator[]](https://example.com/a/)", "- [a \\] b](/a)", "- [`[` command](/a)", "- [it`s](/a)", "- [`` [` ``](/a)", "- [A](/a\\(b)", "- [Set (theory)](https://example.com/wiki/Set_(theory)): Notes",
     "- [A](/a):notes", "- [A](/a) : notes", "* [A](/a)", "+ [A](/a)", "-  [A](/a)  "]) assert.deepEqual(items(item), [], item);
 });
 
@@ -60,6 +60,12 @@ test("llms.txt: an item that is not a link to a web address still fails", () => 
     assert.deepEqual(items("- [Good](/good)", item), [`malformed link item in "Docs": ${item}`], item);
   }
   assert.deepEqual(items("- [Good](/good)", "", "* * *", "- - -"), []); // two lines across the page, not items
+});
+
+test("llms.txt: a page with ` or \\ in its title, or with ( in its address, can be listed", () => {
+  const list = (title, route, description) => generate([{ title, route, description }], { name: "A", siteUrl: "https://example.com/" });
+  for (const page of [["it`s", "/a/", "it`s"], ["C:\\", "/a/"], ["A", "/a(b/"], ["A", "/b)a/"], ["`a", "/a(/", "` b"], ["A", "/`a/", "`"]]) assert.deepEqual(validate(list(...page)), [], page[0]);
+  assert.match(list("Use `x`", "/a_(b)/"), /^- \[Use `x`\]\(https:\/\/example\.com\/a_\(b\)\/\)$/m); // left as it is when it can be read
 });
 
 test("llms.txt: Base URL needs an absolute web address, above the first H2", () => {
