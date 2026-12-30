@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { main, readArgs } from "../lib/args.js";
 import { DEFAULTS, checkSite, notIndexed } from "../lib/rules.js";
-import { parsePage, readPages } from "../lib/html.js";
+import { charsetIn, metaCharset, parsePage, readPages } from "../lib/html.js";
 
 const USAGE = "usage: seo-gate DIR|URL [--config gate.json] [--json]";
 
@@ -40,10 +40,7 @@ async function fetchPage(address) {
   }
   const bytes = Buffer.from(await res.arrayBuffer());
   // the character set: the mark at the start of a UTF-16 file, then the header, then the <meta> at the start of the page
-  // the comments are matched too, so a <meta> inside one is not taken
-  const CHARSET = /charset\s*=\s*["']?([\w-]+)/i;
-  const inMeta = () => [...bytes.toString("latin1", 0, 1024).matchAll(/<!--(?:-?>|[^]*?-->)|<meta\b[^>]*?charset\s*=\s*["']?([\w-]+)/gi)].find((m) => m[1])?.[1];
-  const charset = { fffe: "utf-16le", feff: "utf-16be" }[bytes.toString("hex", 0, 2)] ?? CHARSET.exec(type)?.[1] ?? inMeta();
+  const charset = { fffe: "utf-16le", feff: "utf-16be" }[bytes.toString("hex", 0, 2)] ?? charsetIn(type) ?? metaCharset(bytes.toString("latin1", 0, 1024));
   const page = { route: new URL(res.url).pathname, ...parsePage(new TextDecoder(charset).decode(bytes)) };
   if (page.redirects) throw new Error("it only sends the browser to another address. Give that one");
   return page;

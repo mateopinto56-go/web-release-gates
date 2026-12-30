@@ -2,6 +2,11 @@
 
 What changed in each release, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+- With a web address, `seo-gate` finds the character set with the same HTML parser as everything else. Text such as `charset=` or `<!--` inside another attribute could give it the wrong one.
+- The message about an unknown language shows the value that the page has, for example `und-Latn`.
+
 ## [v0.8.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.8.0) - 2026-12-30
 
 - `seo-gate` reports `lang="und"`. It means that the language is unknown, and it passed before. A site that has it fails now: write the language of the page, or set `"requireLang": false`.
