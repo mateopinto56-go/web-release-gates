@@ -2,9 +2,9 @@
 
 English | [Español](README.es.md)
 
-# web-release-gates
+# web-release-gates: an SEO linter for web pages
 
-**Checks a web page before you publish it.** It finds what you do not see by looking at it: a missing description, an image without alternative text, broken structured data (JSON-LD).
+**Check the SEO meta tags of a web page (title, description and canonical) before you publish it, also on localhost.** It finds what you do not see by looking at the page: a missing description, missing alt text on an image, broken structured data (JSON-LD).
 
 Paste this in a terminal, in any folder:
 
@@ -119,7 +119,7 @@ The sources follow. The length limits, the single `<h1>` and the ellipsis check 
 
 ## Limits
 
-These gates check format and a fixed set of rules. They do not predict rankings, citations or user experience. The HTML is read with `parse5`, which follows the HTML standard, and scripts do not run: text inside a `<script>` or a comment is not part of the page, and neither is what a script would add. `seo-gate` checks images and headings inside a `<select>`, because current Chrome shows them; `a11y-gate` does not see them. `a11y-gate` runs in jsdom, which has no layout: color-contrast is disabled there, and other rules that need rendering may not report anything (use `contrast` for known color pairs and a real browser for the rest), and it does not replace manual review with a keyboard and a screen reader.
+These gates check format and a fixed set of rules. They do not predict rankings, citations or user experience, and they do not check Open Graph or other social tags. The HTML is read with `parse5`, which follows the HTML standard, and scripts do not run: text inside a `<script>` or a comment is not part of the page, and neither is what a script would add. `seo-gate` checks images and headings inside a `<select>`, because current Chrome shows them; `a11y-gate` does not see them. `a11y-gate` runs in jsdom, which has no layout: color-contrast is disabled there, and other rules that need rendering may not report anything (use `contrast` for known color pairs and a real browser for the rest), and it does not replace manual review with a keyboard and a screen reader.
 
 ## Also in this repository
 

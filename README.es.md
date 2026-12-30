@@ -2,9 +2,9 @@
 
 [English](README.md) | Español
 
-# web-release-gates
+# web-release-gates: un linter de SEO para páginas web
 
-**Revisa una página web antes de publicarla.** Encuentra lo que no se ve al mirarla: una descripción que falta, una imagen sin texto alternativo, datos estructurados (JSON-LD) rotos.
+**Revisa las metaetiquetas de SEO de una página web (título, descripción y canónica) antes de publicarla, también en localhost.** Encuentra lo que no se ve al mirar la página: una descripción que falta, una imagen sin texto alternativo, datos estructurados (JSON-LD) rotos.
 
 Pega esto en una terminal, en cualquier carpeta:
 
@@ -119,7 +119,7 @@ Estas son las fuentes. Los límites de longitud, el `<h1>` único y el aviso de 
 
 ## Límites
 
-Estas compuertas comprueban el formato y unas reglas fijas. No predicen posicionamiento, citas ni experiencia de usuario. El HTML se lee con `parse5`, que sigue el estándar de HTML, y los scripts no se ejecutan: el texto dentro de un `<script>` o de un comentario no es parte de la página, y tampoco lo que añadiría un script. `seo-gate` comprueba las imágenes y los títulos dentro de un `<select>`, porque Chrome actual los muestra; `a11y-gate` no los ve. `a11y-gate` corre en jsdom, que no tiene motor de maquetación: allí el contraste de color está desactivado y otras reglas que necesitan renderizado pueden no avisar de nada (usa `contrast` para pares de colores conocidos y un navegador real para el resto), y no sustituye la revisión manual con teclado y lector de pantalla.
+Estas compuertas comprueban el formato y unas reglas fijas. No predicen posicionamiento, citas ni experiencia de usuario, y no revisan Open Graph ni otras etiquetas para redes sociales. El HTML se lee con `parse5`, que sigue el estándar de HTML, y los scripts no se ejecutan: el texto dentro de un `<script>` o de un comentario no es parte de la página, y tampoco lo que añadiría un script. `seo-gate` comprueba las imágenes y los títulos dentro de un `<select>`, porque Chrome actual los muestra; `a11y-gate` no los ve. `a11y-gate` corre en jsdom, que no tiene motor de maquetación: allí el contraste de color está desactivado y otras reglas que necesitan renderizado pueden no avisar de nada (usa `contrast` para pares de colores conocidos y un navegador real para el resto), y no sustituye la revisión manual con teclado y lector de pantalla.
 
 ## También en este repositorio
 
