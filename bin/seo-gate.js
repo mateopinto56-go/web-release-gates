@@ -32,13 +32,19 @@ const unknownNames = (user) => [
 // The page that a web address answers, as the server sends it: no script runs.
 async function fetchPage(address) {
   const res = await fetch(address, { signal: AbortSignal.timeout(30_000), headers: { "user-agent": "web-release-gates (+https://github.com/mateopinto56-go/web-release-gates)" } });
-  if (!res.ok) throw new Error(`the server answered ${res.status}`);
   const type = res.headers.get("content-type") ?? "";
-  if (!/html/i.test(type)) throw new Error(`it is not an HTML page (${type || "no content type"})`);
+  const reason = res.ok ? !/html/i.test(type) && `it is not an HTML page (${type || "no content type"})` : `the server answered ${res.status}`;
+  if (reason) {
+    await res.body?.cancel(); // or an answer that never ends would keep the tool open
+    throw new Error(reason);
+  }
   const bytes = Buffer.from(await res.arrayBuffer());
-  // the header decides the character set, then the <meta> at the start of the page
-  const charset = /charset\s*=\s*["']?([\w-]+)/i.exec(type + bytes.toString("latin1", 0, 1024))?.[1];
-  return { route: new URL(res.url).pathname, ...parsePage(new TextDecoder(charset).decode(bytes)) };
+  // the character set: the mark at the start of a UTF-16 file, then the header, then the <meta> at the start of the page
+  const CHARSET = /charset\s*=\s*["']?([\w-]+)/i;
+  const charset = { fffe: "utf-16le", feff: "utf-16be" }[bytes.toString("hex", 0, 2)] ?? (CHARSET.exec(type) ?? CHARSET.exec(bytes.toString("latin1", 0, 1024)))?.[1];
+  const page = { route: new URL(res.url).pathname, ...parsePage(new TextDecoder(charset).decode(bytes)) };
+  if (page.redirects) throw new Error("it only sends the browser to another address. Give that one");
+  return page;
 }
 
 export async function run(argv) {
@@ -48,7 +54,7 @@ export async function run(argv) {
   const isAddress = /^https?:\/\//i.test(dir);
   if (!dir) { console.error(USAGE); return 2; }
   if (!isAddress && !(existsSync(dir) && statSync(dir).isDirectory())) {
-    console.error(`"${dir}" is not a folder. For a web page, give its whole address, with https://\n${USAGE}`);
+    console.error(`"${dir}" is not a folder. For a web page, give its whole address, with http:// or https://\n${USAGE}`);
     return 2;
   }
   let cfg = DEFAULTS;
@@ -66,6 +72,7 @@ export async function run(argv) {
     }
     for (const name of unknownNames(user)) console.error(`warning: ${cfgPath}: "${name}" is not a known name, so it is ignored`);
   }
+  if (isAddress) cfg = { ...cfg, skipNoindex: false }; // who gives an address wants that page checked
   let pages;
   try {
     pages = isAddress ? [await fetchPage(dir)] : readPages(dir);
