@@ -24,6 +24,16 @@ Solo lee, y sale con 1 si alguna página tiene un problema. No ejecuta scripts. 
 
 O [pega una página en el navegador](https://mateopinto56-go.github.io/web-release-gates/try/) (en inglés), sin instalar nada. La página de la imagen está en `examples/before`, y la corregida, en `examples/after`. La foto del pan es [de Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bread_at_L%27Appartement_4F.jpg), CC0.
 
+## Encontró fallos en nuestras propias páginas
+
+El 30 de diciembre de 2026 le dimos a `seo-gate` nuestras 19 páginas, y 17 no pasaron. Esta es una de ellas, [la de media-qa](https://mateopinto56-go.github.io/media-qa/), antes y después:
+
+![La página de media-qa dos veces. Antes, seo-gate avisa de un título de 8 caracteres, sin meta descripción y sin canonical. Después, dice OK.](docs/own-page.es.webp)
+
+Nadie lo había notado, porque estos fallos no se ven mirando la página. Ahora el guion que construye la página también corre `seo-gate`, y [se para si falla](https://github.com/mateopinto56-go/media-qa/blob/main/scripts/build-pages.sh). El diseño también es nuevo, pero eso no lo pidió `seo-gate`: no lo mira.
+
+## Las herramientas
+
 | Herramienta | Qué comprueba |
 | --- | --- |
 | `seo-gate` | Por página: título y meta descripción (presencia, rango de longitud, sin cortar con puntos suspensivos), un solo `rel=canonical` (https absoluto), exactamente un `<h1>`, `lang`, imágenes con `alt`, JSON-LD con JSON válido; en todo el sitio: títulos y descripciones duplicados. |

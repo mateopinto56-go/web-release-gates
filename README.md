@@ -24,6 +24,16 @@ It only reads, and exits with 1 if a page has a problem. It does not run scripts
 
 Or [paste one page in your browser](https://mateopinto56-go.github.io/web-release-gates/try/), with nothing to install. The page of the picture is in `examples/before`, and the corrected one in `examples/after`. The photo of the bread is [from Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bread_at_L%27Appartement_4F.jpg), CC0.
 
+## It found problems in our own pages
+
+On 30 December 2026 we gave `seo-gate` our own 19 pages, and 17 failed. This is one of them, [the page of media-qa](https://mateopinto56-go.github.io/media-qa/), before and after:
+
+![The page of media-qa twice. Before, seo-gate reports a title of 8 characters, no meta description and no canonical. After, it reports OK.](docs/own-page.webp)
+
+Nobody had noticed, because you do not see these problems by looking at the page. Now the script that builds the page runs `seo-gate` too, and [stops if it fails](https://github.com/mateopinto56-go/media-qa/blob/main/scripts/build-pages.sh). The design is new as well, but `seo-gate` did not ask for it: it does not look at that.
+
+## The tools
+
 | Tool | What it checks |
 | --- | --- |
 | `seo-gate` | Per page: title and meta description (presence, length range, not cut off with an ellipsis), one `rel=canonical` (absolute https), exactly one `<h1>`, `lang`, images with `alt`, JSON-LD is valid JSON; across the site: duplicate titles and descriptions. |
