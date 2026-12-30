@@ -1,20 +1,36 @@
+![La página de una panadería que parece terminada y, debajo, lo que seo-gate dice de ella, en inglés: el título tiene 4 caracteres, falta la meta descripción, una imagen no tiene alt y el JSON-LD no es JSON válido](docs/seo-gate.es.webp)
+
 [English](README.md) | Español
 
 # web-release-gates
 
-**Encuentra títulos que faltan y JSON-LD roto antes de publicar.** Comprobaciones de línea de comandos para un sitio estático ya construido (una carpeta `dist/`).
+**Dale una dirección web y te dice qué corregir.** Encuentra lo que no se ve en la página: una descripción que falta, una imagen sin texto alternativo, datos estructurados (JSON-LD) rotos.
 
-![Terminal, en inglés: seo-gate encuentra cuatro problemas en una página: un título de 4 caracteres, falta la meta descripción, una imagen sin alt y un JSON-LD que no es JSON válido. En la página corregida dice OK](docs/demo.gif)
-
-Pruébalo en tu sitio. Cambia `dist` por la carpeta de tu HTML ya construido:
+Pega esto en una terminal, en cualquier carpeta:
 
 ```sh
-npx -y --allow-git=root -p 'github:mateopinto56-go/web-release-gates#v0.6.0' seo-gate dist
+npx -y --allow-git=root github:mateopinto56-go/web-release-gates https://mateopinto56-go.github.io/web-release-gates/bakery/
 ```
 
-Solo lee, y sale con 1 si alguna página tiene un problema. No ejecuta scripts y se salta las páginas marcadas `noindex`. Si se las salta todas, sale igualmente con 0. Necesita Node 20.19+, 22.12+ o 24+, y git. No quites la parte `-p 'github:…'`: sin ella, `npx` puede ejecutar el `seo-gate` de npm, que es de otra persona. npm 12 necesita `--allow-git=root` para esto.
+Comprueba [la página de la imagen](https://mateopinto56-go.github.io/web-release-gates/bakery/) y encuentra sus cuatro problemas:
 
-O [pega una página en el navegador](https://mateopinto56-go.github.io/web-release-gates/try/) para probar `seo-gate` (en inglés). Para repetir la grabación, [instálalo](#instalación) y ejecuta `node bin/seo-gate.js examples/before`; la página corregida está en `examples/after`.
+```text
+FAIL /web-release-gates/bakery/ [title-length] title is 4 characters (expected 15-65)
+FAIL /web-release-gates/bakery/ [description] missing meta description
+FAIL /web-release-gates/bakery/ [image-alt] 1 <img> without an alt attribute
+FAIL /web-release-gates/bakery/ [jsonld] JSON-LD block 1 is not valid JSON
+4 problem(s) in 1 page(s)
+```
+
+Ahora pon la dirección de tu página. También vale `http://localhost:3000`. Para comprobar un sitio entero antes de publicarlo, dale la carpeta de su HTML ya construido. Así encuentra también títulos y descripciones repetidos:
+
+```sh
+npx -y --allow-git=root github:mateopinto56-go/web-release-gates dist
+```
+
+Solo lee, y sale con 1 si alguna página tiene un problema. No ejecuta scripts y se salta las páginas marcadas `noindex`. Si se las salta todas, sale igualmente con 0. Necesita git y Node 20.19+, 22.12+ o 24+, y la primera vez npm tarda cerca de medio minuto en descargarlo. npm 12 necesita `--allow-git=root` para esto.
+
+O [pega una página en el navegador](https://mateopinto56-go.github.io/web-release-gates/try/) (en inglés), sin instalar nada. La página de la imagen está en `examples/before`, y la corregida, en `examples/after`. La foto del pan es [de Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bread_at_L%27Appartement_4F.jpg), CC0.
 
 | Herramienta | Qué comprueba |
 | --- | --- |
@@ -57,6 +73,10 @@ No uses `npx seo-gate`: si este paquete no está instalado en la carpeta actual,
 
 ## Ejemplos
 
+La página con problemas y, después, la corregida:
+
+![Terminal, en inglés: seo-gate encuentra los cuatro problemas de examples/before y dice OK en examples/after](docs/demo.gif)
+
 `dist` no forma parte de este repositorio: es la salida de compilación de tu propio sitio. Cambia `dist` por la carpeta que contiene tu HTML compilado (si no existe, `seo-gate` imprime su uso y sale con `2`).
 
 ```sh
@@ -71,7 +91,7 @@ node bin/contrast.js "#767676" "#ffffff" --level AA
 ## Opciones
 
 ```text
-seo-gate DIR [--config gate.json] [--json]
+seo-gate DIR|URL [--config gate.json] [--json]
 llms-txt generate DIR --site-url URL --name NAME [--summary TEXT] [--optional /prefix]... [--out FILE]
 llms-txt check FILE
 ai-readiness DIR [--require-llms] [--crawlers A,B] [--json]
@@ -81,13 +101,14 @@ contrast FG BG [--level AA|AAA] [--large]
 ```
 
 - `--json` imprime el resultado en JSON. Una opción también se puede escribir como `--opción=VALOR`.
+- Con una dirección, `seo-gate` comprueba esa sola página tal como la manda el servidor. Sigue las redirecciones, pero no los enlaces de la página.
 - `seo-gate --config` cambia solo los valores que nombra tu archivo; los demás siguen con los de fábrica. `min` y `max` deben ser números. Un nombre que no conoce se ignora con un aviso y el código de salida no cambia: revisa cómo está escrito.
 - `seo-gate` se salta tres clases de página y dice cuántas son: las marcadas `noindex`, la de error (un archivo llamado `404.html`, o `/404/index.html`) y las que solo redirigen (`<meta http-equiv="refresh">` con 0 segundos y una dirección). Pon `"skipNoindex": false` en la configuración para comprobarlas todas. `llms-txt generate` las deja fuera siempre.
 - `llms-txt --optional` pone en la sección `Optional` las páginas cuya ruta empieza por ese prefijo. Se puede repetir. Sin `--out`, el texto sale por la consola. `--out` reemplaza el archivo si ya existe, salvo que sea una página que lee en `DIR` o un enlace a una: entonces no escribe nada y sale con `2`.
 - `a11y-gate` cuenta los problemas de impacto `serious` o mayor, salvo que indiques `--min-impact`.
 - `contrast` usa el nivel `AA` y texto normal, salvo que indiques `--level` o `--large`.
 
-Códigos de salida: `0` pasa, `1` hay problemas, `2` error de uso, o un archivo o carpeta que no se puede leer o escribir. Una opción que no existe o un argumento de más sale con `2`; un nombre desconocido dentro de `--config` solo avisa. Úsalos como pasos de CI.
+Códigos de salida: `0` pasa, `1` hay problemas, `2` error de uso, o un archivo, una carpeta o una dirección que no se puede leer, o un archivo que no se puede escribir. Una opción que no existe o un argumento de más sale con `2`; un nombre desconocido dentro de `--config` solo avisa. Úsalos como pasos de CI.
 
 `ai-readiness` falla (`1`) cuando `robots.txt` bloquea a todos los rastreadores, `sitemap.xml` o `sitemap-index.xml` no empieza y acaba como un sitemap (o como un canal RSS o Atom), `llms.txt` no es válido o un bloque JSON-LD está mal. Un `Product` sin `review`, `aggregateRating` ni `offers` es un bloque mal; si tiene `@id`, `isVariantOf` o `inProductGroupWithID`, pueden estar en otro sitio y solo es un aviso. De una variante con página propia aquí basta su `url`. Un `Product` dentro de otro elemento (que no esté directamente en `@graph`) no se comprueba para esto. `ai-readiness` también solo avisa, y sale con `0`, cuando falta `robots.txt`, su línea `Sitemap`, el sitemap o `llms.txt`; con `--require-llms`, que falte `llms.txt` es un fallo. El acceso de cada rastreador con nombre solo se informa. Una carpeta sin páginas HTML sale con `2`.
 

@@ -2,12 +2,24 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Home</title>
   <link rel="canonical" href="https://bakery.example/">
   <script type="application/ld+json">{"@type": "Bakery", "name": "Bread",}</script>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; grid-template-columns: 2fr 3fr; align-items: center; font: 1.25rem/1.5 Georgia, serif; color: #221a14; }
+    main { padding: 2rem; }
+    h1 { font-size: 3.2rem; line-height: 1.05; margin: 0 0 1rem; }
+    p { margin: 0; }
+    img { width: 100%; height: 100vh; object-fit: cover; object-position: bottom; }
+    @media (max-width: 45rem) { body { display: block; } img { height: auto; } }
+  </style>
 </head>
 <body>
-  <h1>Fresh bread every morning</h1>
+  <main>
+    <h1>Fresh bread every morning</h1>
+    <p>Sourdough, rye and rolls. Open from seven to two.</p>
+  </main>
   <img src="bread.webp">
 </body>
 </html>

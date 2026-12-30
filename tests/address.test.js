@@ -1,0 +1,76 @@
+// seo-gate with a web address instead of a folder: it checks that one page, from any folder.
+import test, { after } from "node:test";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { ROOT, cli, mkdtempSync } from "./tmp.js";
+
+const file = (name) => readFileSync(join(ROOT, "examples", name, "index.html"));
+const accents = (head) => Buffer.from(`<html lang="es"><head>${head}<title>${"ñ".repeat(60)}</title></head><h1>x</h1></html>`, "latin1");
+const PAGES = {
+  "/": [200, "text/html", file("before")],
+  "/good": [200, "text/html; charset=utf-8", file("after")],
+  "/moved": [301, "", "", { location: "/shop/" }],
+  "/shop/": [200, "text/html", file("before")],
+  "/header": [200, "text/html; charset=iso-8859-1", accents("")],
+  "/meta": [200, "text/html", accents('<meta charset="iso-8859-1">')],
+  "/data": [200, "application/json", "{}"],
+};
+const server = createServer((req, res) => {
+  const [status, type, body, more] = PAGES[req.url] ?? [404, "text/html", file("after")];
+  res.writeHead(status, { "content-type": type, ...more }).end(body);
+});
+await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
+after(() => server.close());
+const base = `http://127.0.0.1:${server.address().port}`;
+
+// not spawnSync: the server is in this process. The folder is empty, as when somebody tries the tool for the first time.
+async function gate(...args) {
+  const child = spawn("node", [join(ROOT, "bin", "seo-gate.js"), ...args], { cwd: mkdtempSync(join(tmpdir(), "gates-empty-")) });
+  let stdout = "", stderr = "";
+  child.stdout.on("data", (d) => { stdout += d; });
+  child.stderr.on("data", (d) => { stderr += d; });
+  const status = await new Promise((done) => child.on("close", done));
+  return { status, stdout, stderr };
+}
+
+test("an address gives the same result as the folder of that page", async () => {
+  for (const [path, name] of [["/", "before"], ["/good", "after"]]) {
+    const folder = cli("seo-gate", join(ROOT, "examples", name));
+    assert.deepEqual(await gate(base + path), { status: folder.status, stdout: folder.stdout, stderr: "" });
+  }
+  assert.equal(JSON.parse((await gate(base + "/", "--json")).stdout).problems.length, 4);
+});
+
+test("a redirect is followed, and the result names the page that was read", async () => {
+  const r = await gate(base + "/moved");
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /^FAIL \/shop\/ \[title-length\]/);
+});
+
+test("the character set of the header or of the <meta> is used, so the title keeps its length", async () => {
+  for (const path of ["/header", "/meta"]) assert.doesNotMatch((await gate(base + path)).stdout, /title-/, path);
+});
+
+test("an address that gives no page is exit 2 with the reason, never a pass", async () => {
+  const closed = createServer();
+  await new Promise((ready) => closed.listen(0, "127.0.0.1", ready));
+  const { port } = closed.address();
+  await new Promise((done) => closed.close(done));
+  for (const [address, reason] of [[base + "/none", /answered 404/], [base + "/data", /not an HTML page \(application\/json\)/], [`http://127.0.0.1:${port}/`, /ECONNREFUSED/], ["https://", /Invalid URL/]]) {
+    const r = await gate(address);
+    assert.deepEqual([r.status, r.stdout], [2, ""], address);
+    assert.ok(r.stderr.startsWith(`cannot read ${address}: `), r.stderr);
+    assert.match(r.stderr, reason);
+    assert.equal(r.stderr.trim().split("\n").length, 1, r.stderr);
+  }
+});
+
+test("a folder that is not there says so, and how to give an address", async () => {
+  const r = await gate("example.com");
+  assert.deepEqual([r.status, r.stdout], [2, ""]);
+  assert.match(r.stderr, /^"example\.com" is not a folder\. .*https:\/\/\nusage: seo-gate DIR\|URL /);
+});

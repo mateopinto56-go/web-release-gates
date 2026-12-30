@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// seo-gate DIR [--config gate.json] [--json]
-// Checks every HTML page of a built site (head metadata, canonical, one h1, lang, image alt, JSON-LD syntax,
+// seo-gate DIR|URL [--config gate.json] [--json]
+// Checks every HTML page of a built site, or the one page at a web address (head metadata, canonical, one h1, lang, image alt, JSON-LD syntax,
 // duplicate titles and descriptions). Exit 0 clean, 1 problems found, 2 usage or read error.
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { main, readArgs } from "../lib/args.js";
 import { DEFAULTS, checkSite, notIndexed } from "../lib/rules.js";
-import { readPages } from "../lib/html.js";
+import { parsePage, readPages } from "../lib/html.js";
 
-const USAGE = "usage: seo-gate DIR [--config gate.json] [--json]";
+const USAGE = "usage: seo-gate DIR|URL [--config gate.json] [--json]";
 
 // Numbers written as text ("65") always worked; anything else that is not a number would switch the limit off.
 function readLimits(user, key) {
@@ -29,11 +29,28 @@ const unknownNames = (user) => [
   ...["title", "description"].flatMap((key) => Object.keys(user[key] ?? {}).filter((k) => !Object.hasOwn(DEFAULTS[key], k)).map((k) => `${key}.${k}`)),
 ];
 
-export function run(argv) {
+// The page that a web address answers, as the server sends it: no script runs.
+async function fetchPage(address) {
+  const res = await fetch(address, { signal: AbortSignal.timeout(30_000), headers: { "user-agent": "web-release-gates (+https://github.com/mateopinto56-go/web-release-gates)" } });
+  if (!res.ok) throw new Error(`the server answered ${res.status}`);
+  const type = res.headers.get("content-type") ?? "";
+  if (!/html/i.test(type)) throw new Error(`it is not an HTML page (${type || "no content type"})`);
+  const bytes = Buffer.from(await res.arrayBuffer());
+  // the header decides the character set, then the <meta> at the start of the page
+  const charset = /charset\s*=\s*["']?([\w-]+)/i.exec(type + bytes.toString("latin1", 0, 1024))?.[1];
+  return { route: new URL(res.url).pathname, ...parsePage(new TextDecoder(charset).decode(bytes)) };
+}
+
+export async function run(argv) {
   const args = readArgs(argv, { config: { type: "string" }, json: { type: "boolean" } }, 1, USAGE);
   if (!args) return 2;
   const [dir] = args.operands;
-  if (!dir || !existsSync(dir) || !statSync(dir).isDirectory()) { console.error(USAGE); return 2; }
+  const isAddress = /^https?:\/\//i.test(dir);
+  if (!dir) { console.error(USAGE); return 2; }
+  if (!isAddress && !(existsSync(dir) && statSync(dir).isDirectory())) {
+    console.error(`"${dir}" is not a folder. For a web page, give its whole address, with https://\n${USAGE}`);
+    return 2;
+  }
   let cfg = DEFAULTS;
   if (args.values.config !== undefined) {
     const cfgPath = args.values.config;
@@ -49,7 +66,14 @@ export function run(argv) {
     }
     for (const name of unknownNames(user)) console.error(`warning: ${cfgPath}: "${name}" is not a known name, so it is ignored`);
   }
-  const pages = readPages(dir);
+  let pages;
+  try {
+    pages = isAddress ? [await fetchPage(dir)] : readPages(dir);
+  } catch (e) {
+    if (!isAddress) throw e;
+    console.error(`cannot read ${dir}: ${e.cause?.message || e.cause?.code || e.message}`);
+    return 2;
+  }
   if (pages.length === 0) { console.error("no HTML pages found in " + dir); return 2; }
   const problems = checkSite(pages, cfg);
   const reasons = cfg.skipNoindex ? pages.map(notIndexed).filter(Boolean) : [];

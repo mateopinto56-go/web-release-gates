@@ -1,20 +1,36 @@
+![A bakery page that looks finished and, under it, what seo-gate says about it: the title has 4 characters, there is no meta description, an image has no alt and the JSON-LD is not valid JSON](docs/seo-gate.webp)
+
 English | [Español](README.es.md)
 
 # web-release-gates
 
-**Catch missing titles and broken JSON-LD before you publish.** Command-line checks for a static site that is already built (a `dist/` folder).
+**Give it a web address and it tells you what to fix.** It finds what you do not see on the page: a missing description, an image without alternative text, broken structured data (JSON-LD).
 
-![Terminal: seo-gate finds four problems in a page: a title of 4 characters, no meta description, an image without alt and JSON-LD that is not valid JSON. On the corrected page it says OK](docs/demo.gif)
-
-Try it on your site. Replace `dist` with the folder of your built HTML:
+Paste this in a terminal, in any folder:
 
 ```sh
-npx -y --allow-git=root -p 'github:mateopinto56-go/web-release-gates#v0.6.0' seo-gate dist
+npx -y --allow-git=root github:mateopinto56-go/web-release-gates https://mateopinto56-go.github.io/web-release-gates/bakery/
 ```
 
-It only reads, and exits with 1 if a page has a problem. It does not run scripts, and it skips pages marked `noindex`. If it skips every page, it still exits with 0. Needs Node 20.19+, 22.12+ or 24+, and git. Keep the whole `-p 'github:…'` part: without it, `npx` can run the `seo-gate` on npm, which is someone else's. npm 12 needs `--allow-git=root` for this.
+It checks [the page of the picture](https://mateopinto56-go.github.io/web-release-gates/bakery/) and finds its four problems:
 
-Or [paste one page in your browser](https://mateopinto56-go.github.io/web-release-gates/try/) to try `seo-gate`. To repeat the recording, [install it](#install) and run `node bin/seo-gate.js examples/before`; the corrected page is in `examples/after`.
+```text
+FAIL /web-release-gates/bakery/ [title-length] title is 4 characters (expected 15-65)
+FAIL /web-release-gates/bakery/ [description] missing meta description
+FAIL /web-release-gates/bakery/ [image-alt] 1 <img> without an alt attribute
+FAIL /web-release-gates/bakery/ [jsonld] JSON-LD block 1 is not valid JSON
+4 problem(s) in 1 page(s)
+```
+
+Now put the address of your page. `http://localhost:3000` works too. To check a whole site before you publish it, give the folder of its built HTML instead. That also finds titles and descriptions that are repeated:
+
+```sh
+npx -y --allow-git=root github:mateopinto56-go/web-release-gates dist
+```
+
+It only reads, and exits with 1 if a page has a problem. It does not run scripts, and it skips pages marked `noindex`. If it skips every page, it still exits with 0. It needs git and Node 20.19+, 22.12+ or 24+, and the first time npm takes about half a minute to download it. npm 12 needs `--allow-git=root` for this.
+
+Or [paste one page in your browser](https://mateopinto56-go.github.io/web-release-gates/try/), with nothing to install. The page of the picture is in `examples/before`, and the corrected one in `examples/after`. The photo of the bread is [from Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bread_at_L%27Appartement_4F.jpg), CC0.
 
 | Tool | What it checks |
 | --- | --- |
@@ -57,6 +73,10 @@ Do not use `npx seo-gate`: if this package is not installed in the current folde
 
 ## Examples
 
+The page with problems and then the corrected one:
+
+![Terminal: seo-gate finds the four problems in examples/before, and says OK for examples/after](docs/demo.gif)
+
 `dist` is not part of this repository: it is the build output of your own site. Replace `dist` with the folder that holds your built HTML (if it does not exist, `seo-gate` prints its usage and exits `2`).
 
 ```sh
@@ -71,7 +91,7 @@ node bin/contrast.js "#767676" "#ffffff" --level AA
 ## Options
 
 ```text
-seo-gate DIR [--config gate.json] [--json]
+seo-gate DIR|URL [--config gate.json] [--json]
 llms-txt generate DIR --site-url URL --name NAME [--summary TEXT] [--optional /prefix]... [--out FILE]
 llms-txt check FILE
 ai-readiness DIR [--require-llms] [--crawlers A,B] [--json]
@@ -81,13 +101,14 @@ contrast FG BG [--level AA|AAA] [--large]
 ```
 
 - `--json` prints the result as JSON. An option can also be written as `--option=VALUE`.
+- With an address, `seo-gate` checks that one page as the server sends it. It follows redirects, but not the links of the page.
 - `seo-gate --config` changes only the values that your file names; the rest keep their defaults. `min` and `max` must be numbers. A name it does not know is ignored with a warning, and the exit code does not change: check the spelling.
 - `seo-gate` skips three kinds of page and says how many: those marked `noindex`, the error page (a file called `404.html`, or `/404/index.html`) and those that only redirect (`<meta http-equiv="refresh">` with 0 seconds and an address). Set `"skipNoindex": false` in the configuration to check them all. `llms-txt generate` always leaves them out.
 - `llms-txt --optional` puts the pages whose path starts with that prefix in the `Optional` section. It can be repeated. Without `--out`, the text goes to the console. `--out` replaces the file if it exists, unless it is a page that it reads in `DIR` or a link to one: then it writes nothing and exits with `2`.
 - `a11y-gate` counts problems of impact `serious` or higher unless you set `--min-impact`.
 - `contrast` uses level `AA` and normal text unless you set `--level` or `--large`.
 
-Exit codes: `0` passed, `1` problems found, `2` usage error, or a file or folder that cannot be read or written. Unknown options and extra arguments exit with `2`; unknown names inside `--config` only warn. Use them as CI steps.
+Exit codes: `0` passed, `1` problems found, `2` usage error, or a file, folder or address that cannot be read, or a file that cannot be written. Unknown options and extra arguments exit with `2`; unknown names inside `--config` only warn. Use them as CI steps.
 
 `ai-readiness` fails (`1`) when `robots.txt` blocks all crawlers, `sitemap.xml` or `sitemap-index.xml` does not begin and end like a sitemap (or an RSS or Atom feed), `llms.txt` is not valid or a JSON-LD block is wrong. A `Product` with none of `review`, `aggregateRating` and `offers` is a wrong block; if it has an `@id`, `isVariantOf` or `inProductGroupWithID`, those may be elsewhere, so it is only a warning. A variant that has its own page can be just its `url` here. A `Product` inside another item (not directly in `@graph`) is not checked for this. `ai-readiness` also only warns, and still exits with `0`, when `robots.txt`, its `Sitemap` line, the sitemap or `llms.txt` is missing; with `--require-llms`, a missing `llms.txt` is a failure. The access of each named crawler is only reported. A folder with no HTML pages exits with `2`.
 
