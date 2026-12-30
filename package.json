@@ -1,10 +1,10 @@
 {
   "name": "@mateopinto56-go/web-release-gates",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Pre-release checks for static sites: SEO head rules, llms.txt, AI-crawler readiness, accessibility (axe-core, without color contrast) and the WCAG contrast of two given colors",
   "type": "module",
   "license": "MIT",
-  "author": "Mateo Pinto <mateopinto56@gmail.com>",
+  "author": "Mateo Pinto (https://github.com/mateopinto56-go)",
   "bin": {
     "web-release-gates": "bin/seo-gate.js",
     "seo-gate": "bin/seo-gate.js",
