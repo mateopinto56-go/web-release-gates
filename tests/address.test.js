@@ -19,6 +19,9 @@ const PAGES = {
   "/header": [200, "text/html; charset=iso-8859-1", accents("")],
   "/meta": [200, "text/html", accents('<meta charset="iso-8859-1">')],
   "/script": [200, "text/html", accents('<!-- <meta charset="utf-8"> --><!--><script charset="utf-8" src="a.js"></script><meta charset="iso-8859-1"><!-- end -->')],
+  "/quoted": [200, "text/html", accents('<meta name="a" content="<!-- charset=utf-8 -->"><meta name="b" content="charset=utf-8"><meta name="c" content="<!-- > -->" charset="iso-8859-1">')],
+  "/http-equiv": [200, "text/html", accents('<meta name="a" content="text/html; charset=utf-8"><meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">')],
+  "/slash": [200, "text/html", accents('<meta charset=iso-8859-1/>')],
   "/utf16": [200, "text/html", Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(file("after").toString(), "utf16le")])],
   "/text": [200, "text/html; charset=utf-8", "Hello World"],
   "/shop/404": [200, "text/html", file("before")],
@@ -60,7 +63,11 @@ test("a redirect is followed, and the result names the page that was read", asyn
 
 test("the character set of the header or of the <meta> is used, so the title keeps its length", async () => {
   assert.equal((await gate(base + "/utf16")).stdout, "OK: 1 page(s) checked\n");
-  for (const path of ["/header", "/meta", "/script"]) assert.doesNotMatch((await gate(base + path)).stdout, /title-/, path);
+  for (const path of ["/header", "/meta", "/script", "/quoted", "/http-equiv", "/slash"]) {
+    const { stdout } = await gate(base + path);
+    assert.match(stdout, /\[description\]/, path);
+    assert.doesNotMatch(stdout, /title-/, path);
+  }
 });
 
 test("the page of an address is always checked: also if it is noindex or its name ends in 404", async () => {
