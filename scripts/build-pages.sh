@@ -16,5 +16,6 @@ pandoc README.md --from=gfm-raw_html --to=html5 --standalone \
 # No active tags in the output.
 if grep -Eiq '<(script|iframe|object|embed)|<[a-z][^>]* on[a-z]+=' _site/index.html; then echo 'Active HTML in the output'; exit 1; fi
 grep -q '<main>' _site/index.html
-cp -R examples/before _site/bakery # the page that the README tells people to check
 bash scripts/build-try.sh
+node bin/seo-gate.js _site # our own pages pass our own check
+cp -R examples/before _site/bakery # the page that the README tells people to check, with its mistakes
