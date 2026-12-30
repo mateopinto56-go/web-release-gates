@@ -4,6 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir _site/try
 cp try/* _site/try/
+# the picture of the main page, for when somebody shares this link
+{ grep -E '"(og:image|twitter:card)"' _site/index.html || true; } | sed '/rel="canonical"/r /dev/stdin' try/index.html > _site/try/index.html
 # the tool's own rules and HTML reader, with parse5 and entities as npm installed them
 mkdir -p _site/try/lib _site/try/parse5 _site/try/entities
 cp lib/rules.js _site/try/lib/
