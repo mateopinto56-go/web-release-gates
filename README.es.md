@@ -37,7 +37,7 @@ Nadie lo había notado, porque estos fallos no se ven mirando la página. Ahora 
 | Herramienta | Qué comprueba |
 | --- | --- |
 | `seo-gate` | Por página: título y meta descripción (presencia, rango de longitud, sin cortar con puntos suspensivos), un solo `rel=canonical` (https absoluto), exactamente un `<h1>`, `lang`, imágenes con `alt`, JSON-LD con JSON válido; en todo el sitio: títulos y descripciones duplicados. |
-| `llms-txt` | `generate` crea un `llms.txt` con el título y la descripción de cada página construida, o `check` valida un archivo existente contra el formato. |
+| `llms-txt` | `generate` crea un `llms.txt` con el título y la descripción de cada página que tiene título y se puede indexar, o `check` valida un archivo existente contra el formato. |
 | `ai-readiness` | `robots.txt` (acceso de rastreadores con nombre, línea `Sitemap`), `sitemap.xml`, formato de `llms.txt` y JSON-LD bien formado (propiedades requeridas por tipo). |
 | `a11y-gate` | [axe-core](https://github.com/dequelabs/axe-core) en cada página, salvo el contraste de color, que necesita un navegador real. Su `--self-test` demuestra que la compuerta falla ante una página con defectos sembrados. |
 | `contrast` | Razón de contraste WCAG de dos colores que escribes tú, AA o AAA, texto normal o grande. No lee tus páginas. |
@@ -112,7 +112,7 @@ contrast FG BG [--level AA|AAA] [--large]
 
 Códigos de salida: `0` pasa, `1` hay problemas, `2` error de uso, o un archivo, una carpeta o una dirección que no se puede leer, o un archivo que no se puede escribir. Una opción que no existe o un argumento de más sale con `2`; un nombre desconocido dentro de `--config` solo avisa. Úsalos como pasos de CI.
 
-`ai-readiness` falla (`1`) cuando `robots.txt` bloquea a todos los rastreadores, `sitemap.xml` o `sitemap-index.xml` no empieza y acaba como un sitemap (o como un canal RSS o Atom), `llms.txt` no es válido o un bloque JSON-LD está mal. Un `Product` sin `review`, `aggregateRating` ni `offers` es un bloque mal; si tiene `@id`, `isVariantOf` o `inProductGroupWithID`, pueden estar en otro sitio y solo es un aviso. De una variante con página propia aquí basta su `url`. Un `Product` dentro de otro elemento (que no esté directamente en `@graph`) no se comprueba para esto. `ai-readiness` también solo avisa, y sale con `0`, cuando falta `robots.txt`, su línea `Sitemap`, el sitemap o `llms.txt`; con `--require-llms`, que falte `llms.txt` es un fallo. El acceso de cada rastreador con nombre solo se informa. Una carpeta sin páginas HTML sale con `2`.
+`ai-readiness` falla (`1`) cuando el grupo `User-agent: *` de `robots.txt` lleva `Disallow: /`, aunque otras reglas dejen entrar a algún rastreador o a alguna página, `sitemap.xml` o `sitemap-index.xml` no empieza y acaba como un sitemap (o como un canal RSS o Atom), `llms.txt` no es válido o un bloque JSON-LD está mal. Un `Product` sin `review`, `aggregateRating` ni `offers` es un bloque mal; si tiene `@id`, `isVariantOf` o `inProductGroupWithID`, pueden estar en otro sitio y solo es un aviso. De una variante con página propia aquí basta su `url`. Un `Product` dentro de otro elemento (que no esté directamente en `@graph`) no se comprueba para esto. `ai-readiness` también solo avisa, y sale con `0`, cuando falta `robots.txt`, su línea `Sitemap`, el sitemap o `llms.txt`; con `--require-llms`, que falte `llms.txt` es un fallo. El acceso de cada rastreador con nombre solo se informa. Una carpeta sin páginas HTML sale con `2`.
 
 ## Reglas y fuentes
 

@@ -37,7 +37,7 @@ Nobody had noticed, because you do not see these problems by looking at the page
 | Tool | What it checks |
 | --- | --- |
 | `seo-gate` | Per page: title and meta description (presence, length range, not cut off with an ellipsis), one `rel=canonical` (absolute https), exactly one `<h1>`, `lang`, images with `alt`, JSON-LD is valid JSON; across the site: duplicate titles and descriptions. |
-| `llms-txt` | `generate` an `llms.txt` from the title and description of every built page, or `check` an existing file against the format. |
+| `llms-txt` | `generate` an `llms.txt` from the title and description of every page that has a title and may be indexed, or `check` an existing file against the format. |
 | `ai-readiness` | `robots.txt` (access of named crawlers, `Sitemap` line), `sitemap.xml`, `llms.txt` format, and JSON-LD well-formedness (required properties per type). |
 | `a11y-gate` | [axe-core](https://github.com/dequelabs/axe-core) on every page, except color contrast, which needs a real browser. Its `--self-test` proves that the gate fails on a page with seeded defects. |
 | `contrast` | WCAG contrast ratio of two colors that you type, AA or AAA, normal or large text. It does not read your pages. |
@@ -112,7 +112,7 @@ contrast FG BG [--level AA|AAA] [--large]
 
 Exit codes: `0` passed, `1` problems found, `2` usage error, or a file, folder or address that cannot be read, or a file that cannot be written. Unknown options and extra arguments exit with `2`; unknown names inside `--config` only warn. Use them as CI steps.
 
-`ai-readiness` fails (`1`) when `robots.txt` blocks all crawlers, `sitemap.xml` or `sitemap-index.xml` does not begin and end like a sitemap (or an RSS or Atom feed), `llms.txt` is not valid or a JSON-LD block is wrong. A `Product` with none of `review`, `aggregateRating` and `offers` is a wrong block; if it has an `@id`, `isVariantOf` or `inProductGroupWithID`, those may be elsewhere, so it is only a warning. A variant that has its own page can be just its `url` here. A `Product` inside another item (not directly in `@graph`) is not checked for this. `ai-readiness` also only warns, and still exits with `0`, when `robots.txt`, its `Sitemap` line, the sitemap or `llms.txt` is missing; with `--require-llms`, a missing `llms.txt` is a failure. The access of each named crawler is only reported. A folder with no HTML pages exits with `2`.
+`ai-readiness` fails (`1`) when the `User-agent: *` group of `robots.txt` has `Disallow: /`, even if other rules let some crawlers or pages in, `sitemap.xml` or `sitemap-index.xml` does not begin and end like a sitemap (or an RSS or Atom feed), `llms.txt` is not valid or a JSON-LD block is wrong. A `Product` with none of `review`, `aggregateRating` and `offers` is a wrong block; if it has an `@id`, `isVariantOf` or `inProductGroupWithID`, those may be elsewhere, so it is only a warning. A variant that has its own page can be just its `url` here. A `Product` inside another item (not directly in `@graph`) is not checked for this. `ai-readiness` also only warns, and still exits with `0`, when `robots.txt`, its `Sitemap` line, the sitemap or `llms.txt` is missing; with `--require-llms`, a missing `llms.txt` is a failure. The access of each named crawler is only reported. A folder with no HTML pages exits with `2`.
 
 ## Rules and sources
 

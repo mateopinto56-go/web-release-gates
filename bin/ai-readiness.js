@@ -27,7 +27,7 @@ export function audit(dir, { requireLlms = false, crawlers = AI_CRAWLERS } = {})
       add(access === "blocked" ? "info" : "info", "crawler-" + c, `${c}: ${access}`);
     }
     const all = crawlerAccess(robots, "*");
-    if (all === "blocked") add("fail", "robots-blocks-all", "robots.txt disallows / for all crawlers");
+    if (all === "blocked") add("fail", "robots-blocks-all", "robots.txt disallows / for User-agent: *");
   }
   const sitemaps = ["sitemap.xml", "sitemap-index.xml"].filter((name) => statSync(join(dir, name), { throwIfNoEntry: false })?.isFile());
   if (!sitemaps.length) add("warn", "sitemap", "no sitemap.xml or sitemap-index.xml");
