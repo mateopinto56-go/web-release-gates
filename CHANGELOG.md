@@ -5,7 +5,7 @@ What changed in each release, newest first. Versions follow [Semantic Versioning
 ## [v0.8.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.8.0) - 2026-12-31
 
 - `seo-gate` reports `lang="und"`. It means that the language is unknown, and it passed before. A site that has it fails now: write the language of the page, or set `"requireLang": false`.
-- With a web address, `seo-gate` takes the character set only from the header or from a `<meta>`. A `charset` in a `<script>` before the `<meta>` could make it misread the accents and count a wrong title length.
+- With a web address, `seo-gate` takes the character set only from the header or from a `<meta>`. A `charset` in a `<script>` or in a comment before the `<meta>` could make it misread the accents and count a wrong title length.
 - The two pages of this repository pass `seo-gate` now, and they are not published if they fail. The one of the README said `lang="und"`, and [the one to try it](https://mateopinto56-go.github.io/web-release-gates/try/) had no description and no canonical.
 
 ## [v0.7.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.7.0) - 2026-12-30
