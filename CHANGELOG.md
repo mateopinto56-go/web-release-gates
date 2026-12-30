@@ -2,7 +2,7 @@
 
 What changed in each release, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
-## [v0.8.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.8.0) - 2026-12-31
+## [v0.8.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.8.0) - 2026-12-30
 
 - `seo-gate` reports `lang="und"`. It means that the language is unknown, and it passed before. A site that has it fails now: write the language of the page, or set `"requireLang": false`.
 - With a web address, `seo-gate` takes the character set only from the header or from a `<meta>`. A `charset` in a `<script>` or in a comment before the `<meta>` could make it misread the accents and count a wrong title length.
