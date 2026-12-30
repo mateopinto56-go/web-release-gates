@@ -4,7 +4,7 @@
 
 # web-release-gates
 
-**Dale una dirección web y te dice qué corregir.** Encuentra lo que no se ve en la página: una descripción que falta, una imagen sin texto alternativo, datos estructurados (JSON-LD) rotos.
+**Revisa una página web antes de publicarla.** Encuentra lo que no se ve al mirarla: una descripción que falta, una imagen sin texto alternativo, datos estructurados (JSON-LD) rotos.
 
 Pega esto en una terminal, en cualquier carpeta:
 
@@ -12,15 +12,7 @@ Pega esto en una terminal, en cualquier carpeta:
 npx -y --allow-git=root github:mateopinto56-go/web-release-gates https://mateopinto56-go.github.io/web-release-gates/bakery/
 ```
 
-Comprueba [la página de la imagen](https://mateopinto56-go.github.io/web-release-gates/bakery/) y encuentra sus cuatro problemas:
-
-```text
-FAIL /web-release-gates/bakery/ [title-length] title is 4 characters (expected 15-65)
-FAIL /web-release-gates/bakery/ [description] missing meta description
-FAIL /web-release-gates/bakery/ [image-alt] 1 <img> without an alt attribute
-FAIL /web-release-gates/bakery/ [jsonld] JSON-LD block 1 is not valid JSON
-4 problem(s) in 1 page(s)
-```
+Comprueba [la página de la imagen](https://mateopinto56-go.github.io/web-release-gates/bakery/) y encuentra los mismos cuatro problemas.
 
 Ahora pon la dirección de tu página. También vale `http://localhost:3000`. Para comprobar un sitio entero antes de publicarlo, dale la carpeta de su HTML ya construido. Así encuentra también títulos y descripciones repetidos:
 
@@ -77,7 +69,7 @@ La página con problemas y, después, la corregida:
 
 ![Terminal, en inglés: seo-gate encuentra los cuatro problemas de examples/before y dice OK en examples/after](docs/demo.gif)
 
-`dist` no forma parte de este repositorio: es la salida de compilación de tu propio sitio. Cambia `dist` por la carpeta que contiene tu HTML compilado (si no existe, `seo-gate` imprime su uso y sale con `2`).
+`dist` no forma parte de este repositorio: es la salida de compilación de tu propio sitio. Cambia `dist` por la carpeta que contiene tu HTML compilado (si no existe, `seo-gate` lo dice y sale con `2`).
 
 ```sh
 node bin/seo-gate.js dist --config examples/gate.example.json

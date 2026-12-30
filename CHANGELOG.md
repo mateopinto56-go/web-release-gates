@@ -5,8 +5,8 @@ What changed in each release, newest first. Versions follow [Semantic Versioning
 ## [v0.7.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.7.0) - 2026-12-30
 
 - New: `seo-gate` takes a web address, for example `seo-gate https://example.com/`. It checks that one page as the server sends it. An address that cannot be read, or that is not an HTML page, exits with 2 and the reason.
-- New: `npx -y --allow-git=root github:mateopinto56-go/web-release-gates ADDRESS` runs `seo-gate` from any folder, with nothing installed before.
-- If the folder does not exist, `seo-gate` says so. It printed only its usage.
+- New: `npx -y --allow-git=root github:mateopinto56-go/web-release-gates ADDRESS` runs `seo-gate` from any folder, without installing it first.
+- If the folder does not exist, `seo-gate` says so. Before, it printed only its usage.
 - The README starts with a picture of what it does, and its first command works in an empty folder.
 
 ## [v0.6.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.6.0) - 2026-12-30

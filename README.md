@@ -4,7 +4,7 @@ English | [Español](README.es.md)
 
 # web-release-gates
 
-**Give it a web address and it tells you what to fix.** It finds what you do not see on the page: a missing description, an image without alternative text, broken structured data (JSON-LD).
+**Checks a web page before you publish it.** It finds what you do not see by looking at it: a missing description, an image without alternative text, broken structured data (JSON-LD).
 
 Paste this in a terminal, in any folder:
 
@@ -12,15 +12,7 @@ Paste this in a terminal, in any folder:
 npx -y --allow-git=root github:mateopinto56-go/web-release-gates https://mateopinto56-go.github.io/web-release-gates/bakery/
 ```
 
-It checks [the page of the picture](https://mateopinto56-go.github.io/web-release-gates/bakery/) and finds its four problems:
-
-```text
-FAIL /web-release-gates/bakery/ [title-length] title is 4 characters (expected 15-65)
-FAIL /web-release-gates/bakery/ [description] missing meta description
-FAIL /web-release-gates/bakery/ [image-alt] 1 <img> without an alt attribute
-FAIL /web-release-gates/bakery/ [jsonld] JSON-LD block 1 is not valid JSON
-4 problem(s) in 1 page(s)
-```
+It checks [the page of the picture](https://mateopinto56-go.github.io/web-release-gates/bakery/) and finds the same four problems.
 
 Now put the address of your page. `http://localhost:3000` works too. To check a whole site before you publish it, give the folder of its built HTML instead. That also finds titles and descriptions that are repeated:
 
@@ -77,7 +69,7 @@ The page with problems and then the corrected one:
 
 ![Terminal: seo-gate finds the four problems in examples/before, and says OK for examples/after](docs/demo.gif)
 
-`dist` is not part of this repository: it is the build output of your own site. Replace `dist` with the folder that holds your built HTML (if it does not exist, `seo-gate` prints its usage and exits `2`).
+`dist` is not part of this repository: it is the build output of your own site. Replace `dist` with the folder that holds your built HTML (if it does not exist, `seo-gate` says so and exits `2`).
 
 ```sh
 node bin/seo-gate.js dist --config examples/gate.example.json
