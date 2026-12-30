@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { DEFAULTS, checkPage } from "../lib/rules.js";
 import { parsePage } from "../lib/html.js";
 
 test('a ">" inside a quoted attribute does not end the tag', () => {
@@ -39,4 +40,10 @@ test("JSON-LD is read with every way of writing the type", () => {
     assert.deepEqual(parsePage(`<script ${type}>{bad</script>`).jsonld, ["{bad"], type);
   for (const type of ['type="application/json"', 'data-type="application/ld+json"', 'type="application/ld+jsonx"'])
     assert.deepEqual(parsePage(`<script ${type}>{bad</script>`).jsonld, [], type);
+});
+
+test('lang="und" is reported: it says that the language is unknown', () => {
+  const rules = (lang) => checkPage({ ...parsePage("<p>x</p>"), lang }, DEFAULTS).map((x) => x.rule);
+  for (const lang of ["und", "UND", " und "]) assert.ok(rules(lang).includes("lang"), lang);
+  for (const lang of ["en", "es-CO", "zh-Hant"]) assert.ok(!rules(lang).includes("lang"), lang);
 });
