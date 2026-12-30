@@ -2,9 +2,9 @@
 
 English | [Español](README.es.md)
 
-# web-release-gates
+# web-release-gates: an SEO linter for web pages
 
-**Checks a web page before you publish it.** It finds what you do not see by looking at it: a missing description, an image without alternative text, broken structured data (JSON-LD).
+**Check the meta tags of a web page before you publish it, also on localhost.** It finds what you do not see by looking at the page: a missing description, missing alt text on an image, broken structured data (JSON-LD).
 
 Paste this in a terminal, in any folder:
 

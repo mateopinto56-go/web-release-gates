@@ -2,9 +2,9 @@
 
 [English](README.md) | Español
 
-# web-release-gates
+# web-release-gates: un linter de SEO para páginas web
 
-**Revisa una página web antes de publicarla.** Encuentra lo que no se ve al mirarla: una descripción que falta, una imagen sin texto alternativo, datos estructurados (JSON-LD) rotos.
+**Revisa las metaetiquetas de una página web antes de publicarla, también en localhost.** Encuentra lo que no se ve al mirar la página: una descripción que falta, una imagen sin texto alternativo, datos estructurados (JSON-LD) rotos.
 
 Pega esto en una terminal, en cualquier carpeta:
 
