@@ -2,6 +2,25 @@
 
 What changed in each release, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
+## [v0.6.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.6.0) - 2026-12-30
+
+- New: [`seo-es-action`](tools/seo-es-action/README.md), a GitHub Action that comments on a pull request, in Spanish, the basic SEO and accessibility problems of the built pages.
+- New: a [page](https://mateopinto56-go.github.io/web-release-gates/try/) to try `seo-gate` in the browser, with nothing to install.
+- `seo-gate` reported problems in `404.html` and in the pages that only redirect, which most static site generators build and search engines do not index. It skips them now and counts them with the `noindex` ones, so a site that failed only because of them passes. To check them too, set `"skipNoindex": false`.
+- `seo-gate` counted a Chinese, Japanese or Korean character as one, although it is as wide as two Latin ones. Good titles in those languages failed as too short and long ones passed. It counts them as two now.
+- `llms-txt generate` listed those pages, for example "Page not found" and "Redirecting...". It leaves them out now.
+- `llms-txt check` and `ai-readiness` follow version 2.1 of the [llms.txt format](https://llmstxt.org/changes.html), from November 2026. They rejected relative addresses such as `/guide.md`, so the example of the format itself failed.
+- They also rejected names with brackets (`operator[]`), addresses with parentheses and lists written with `*` or `+`, and took a `# comment` inside a code block for a second title. All of these pass now.
+- They report these, which passed before: a `Base URL:` line without a complete web address; a code block that is never closed; a link whose brackets or parentheses do not match, because Markdown does not read it as a link; a link to an address that is not valid, such as `https://<app>.example.com/`; a `*` or `+` item under an H2 that is not a link; and a section whose only links are inside a code block. A file with one of them fails now, so check yours before you update.
+- `ai-readiness` read `Disallow: *` as no rule, so a crawler blocked that way was listed as `allowed`. Google's own parser takes it as every page, and so does this check now.
+- It did not recognize a crawler written with its version or a wildcard (`User-agent: GPTBot/1.0`, `GPTBot*`). It does now, and `User-agent: * (all)` is read as `*`. When `Allow` and `Disallow` both cover every page, the longest wins, as in [RFC 9309](https://www.rfc-editor.org/rfc/rfc9309#section-2.2.2). So a site that passed can fail now, if under `User-agent: *` it has `Disallow: *`, or `Disallow: /*` with `Allow: /`.
+- The list of crawlers has two more that Anthropic publishes: `Claude-User` and `Claude-SearchBot`. They are listed for information; blocking them does not fail the check.
+- `ai-readiness` rejected five examples that Google's own documentation gives as complete. They pass now: a `Product` variant with only the `url` of its page, the `Review` of a `Product` with two pros or cons and no rating, the `Question` of a flashcard, which has `text` and no `name`, and an `Event` or a `LocalBusiness` in a carousel, with `url` and `image` but no date, place or address.
+- A list of articles (`ItemList`) passes when each article has its `headline`. It asked for a `name`.
+- A long output sent to another program (`seo-gate dist --json | jq`) could arrive cut short, with no error. It arrives whole now.
+- If the output cannot be written, for example because the disk is full, the tools could exit with 0 and say nothing. They print the reason and exit with 2 now.
+- `--help` and `-h` print how to use each tool. They were an error: `Unknown option '--help'`.
+
 ## [v0.5.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.5.0) - 2026-12-23
 
 Two checks of `ai-readiness` that passed without looking, and a command that could destroy a page. **`ai-readiness` can fail now on a site that passed with v0.4.0**, and `llms-txt generate --out` no longer replaces a page that it reads.

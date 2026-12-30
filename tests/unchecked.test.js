@@ -109,3 +109,20 @@ test("ai-readiness: a Product without review, aggregateRating or offers fails, a
   // a Product inside another item is not checked for this
   assert.equal(says({ "@type": "ProductGroup", name: "G", hasVariant: [p] }), "0");
 });
+
+test("the error page and the pages that only redirect are left out, as search engines do", () => {
+  const refresh = (content, wrap = (x) => x) => `<!doctype html><html><head><title>Redirecting...</title>${wrap(`<meta http-equiv="Refresh" content="${content}">`)}</head><body><a href="a">a</a></body></html>`;
+  const bare = "<!doctype html><title>Not found</title>";
+  const files = { "index.html": page(), "404.html": bare, "es/404.html": bare, "404/index.html": bare, "old.html": refresh("0; URL=/new") };
+  let r = cli("seo-gate", site(files));
+  assert.equal(r.status, 0, r.stdout); assert.equal(r.stdout.trim(), "OK: 1 page(s) checked, 4 skipped (redirect, 404)");
+  r = cli("llms-txt", "generate", site(files), "--site-url", "https://example.com", "--name", "Ex");
+  assert.doesNotMatch(r.stdout, /404|old/); assert.match(r.stdout, /https:\/\/example\.com\//);
+  const cfg = join(site({ "gate.json": '{"skipNoindex": false}' }), "gate.json");
+  assert.match(cli("seo-gate", site(files), "--config", cfg).stdout, /in 5 page\(s\)$/m);
+  for (const instant of ["0;url=/new", "0, /new", "0 url='/new'", "00.5; url=/new", ".0;url=/new"]) assert.equal(cli("seo-gate", site({ "a.html": refresh(instant) })).status, 0, instant);
+  // these stay on the page: a wait, a reload, and a <meta> that a browser with scripts does not use
+  for (const stays of [refresh("5; url=/new"), refresh("10;url=/new"), ...["0", "0;", "0 ;", "; url=/new", "0; url=", "0;URL = ''"].map((c) => refresh(c)), ...["noscript", "template"].map((tag) => refresh("0; url=/new", (x) => `<${tag}>${x}</${tag}>`))]) assert.equal(cli("seo-gate", site({ "a.html": stays })).status, 1, stays);
+  // a page about the number is a page
+  for (const name of ["area/404/index.html", "error-404.html", "4040.html"]) assert.equal(cli("seo-gate", site({ [name]: bare })).status, 1, name);
+});

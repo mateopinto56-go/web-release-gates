@@ -54,6 +54,20 @@ test("seo-gate passes a good site and fails each broken rule", () => {
   }
 });
 
+test("seo-gate measures the width of Chinese, Japanese and Korean text", () => {
+  const run = (title, desc) => cli("seo-gate", site({ "index.html": page({ title, desc }) }));
+  const good = "\u6771\u4eac\u306e\u5c0f\u3055\u306a\u30d1\u30f3\u5c4b\u3055\u3093"; // 11 characters, as wide as 22
+  assert.equal(run(good, good.repeat(3)).status, 0);
+  assert.equal(run("\uc11c\uc6b8\uc758 \uc791\uc740 \ube75\uc9d1 \uc774\uc57c\uae30", good.repeat(3)).status, 0);
+  assert.equal(run("\u30b3\u30fc\u30d2\u30fc\u30b7\u30e7\u30c3\u30d7", good.repeat(3)).status, 0); // with the long vowel mark, which is not in the Katakana script
+  assert.match(run("\uff7a\uff70\uff8b\uff70\uff7c\uff6e\uff6f\uff8c\uff9f", good.repeat(3)).stdout, /title is 9 characters \(expected/); // half-width
+  const long = run(good.repeat(4), good.repeat(8));
+  assert.equal(long.status, 1);
+  assert.match(long.stdout, /title is 88 characters wide, counting each Chinese, Japanese or Korean one as two \(expected 15-65\)/);
+  assert.match(long.stdout, /description is 176 characters wide/);
+  assert.match(run("Hi", good.repeat(3)).stdout, /title is 2 characters \(expected/);
+});
+
 test("seo-gate: duplicates, noindex skip and config overrides", () => {
   const dup = site({ "a/index.html": page({ canonical: "https://example.com/a/" }), "b/index.html": page({ canonical: "https://example.com/b/" }) });
   const { stdout } = cli("seo-gate", dup);
@@ -270,6 +284,18 @@ test("robots parsing and crawler access", () => {
   assert.equal(crawlerAccess(r, "GPTBot"), "blocked");
   assert.equal(crawlerAccess(r, "ClaudeBot"), "allowed");
   assert.deepEqual(r.sitemaps, ["https://example.com/sitemap.xml"]);
+});
+
+test("robots names stop at the version, and the longest rule for every page wins", () => {
+  const access = (text, agent = "GPTBot") => crawlerAccess(parseRobots(text), agent);
+  for (const name of ["GPTBot/1.0", "gptbot*", "GPTBot (docs)", "GPTBot"]) assert.equal(access(`User-agent: ${name}\nDisallow: /\n`), "blocked", name);
+  assert.equal(access("User-agent: GPTBot-Extra\nDisallow: /\n"), "allowed (no matching group)");
+  assert.equal(access("User-agent: GPTBot\nDisallow: /\n", "GPTBot/1.0"), "blocked");
+  assert.equal(access("User-agent: Google-Extended\nDisallow: *\n", "Google-Extended"), "blocked");
+  assert.equal(access("User-agent: *\nDisallow: /*\nAllow: /\n"), "blocked");
+  assert.equal(access("User-agent: *\nDisallow: /\nAllow: /*\n"), "allowed");
+  assert.equal(access("User-agent: *\nDisallow: *\nAllow: /\n"), "allowed");
+  assert.equal(access("User-agent: *\nDisallow: /*.pdf\nDisallow: /$\nDisallow:\n"), "allowed");
 });
 
 test("JSON-LD checks required properties and context", () => {
