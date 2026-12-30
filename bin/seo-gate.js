@@ -41,7 +41,7 @@ async function fetchPage(address) {
   const bytes = Buffer.from(await res.arrayBuffer());
   // the character set: the mark at the start of a UTF-16 file, then the header, then the <meta> at the start of the page
   const CHARSET = /charset\s*=\s*["']?([\w-]+)/i;
-  const charset = { fffe: "utf-16le", feff: "utf-16be" }[bytes.toString("hex", 0, 2)] ?? (CHARSET.exec(type) ?? /<meta\b[^>]*?charset\s*=\s*["']?([\w-]+)/i.exec(bytes.toString("latin1", 0, 1024).replace(/<!--[^]*?-->/g, "")))?.[1];
+  const charset = { fffe: "utf-16le", feff: "utf-16be" }[bytes.toString("hex", 0, 2)] ?? (CHARSET.exec(type) ?? /<meta\b[^>]*?charset\s*=\s*["']?([\w-]+)/i.exec(bytes.toString("latin1", 0, 1024).replace(/<!--(?:-?>|[^]*?-->)/g, "")))?.[1];
   const page = { route: new URL(res.url).pathname, ...parsePage(new TextDecoder(charset).decode(bytes)) };
   if (page.redirects) throw new Error("it only sends the browser to another address. Give that one");
   return page;

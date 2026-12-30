@@ -18,7 +18,7 @@ const PAGES = {
   "/shop/": [200, "text/html", file("before")],
   "/header": [200, "text/html; charset=iso-8859-1", accents("")],
   "/meta": [200, "text/html", accents('<meta charset="iso-8859-1">')],
-  "/script": [200, "text/html", accents('<!-- <meta charset="utf-8"> --><script charset="utf-8" src="a.js"></script><meta charset="iso-8859-1">')],
+  "/script": [200, "text/html", accents('<!-- <meta charset="utf-8"> --><!--><script charset="utf-8" src="a.js"></script><meta charset="iso-8859-1"><!-- end -->')],
   "/utf16": [200, "text/html", Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(file("after").toString(), "utf16le")])],
   "/text": [200, "text/html; charset=utf-8", "Hello World"],
   "/shop/404": [200, "text/html", file("before")],

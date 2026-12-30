@@ -44,6 +44,6 @@ test("JSON-LD is read with every way of writing the type", () => {
 
 test('lang="und" is reported: it says that the language is unknown', () => {
   const rules = (lang) => checkPage({ ...parsePage("<p>x</p>"), lang }, DEFAULTS).map((x) => x.rule);
-  for (const lang of ["und", "UND", " und "]) assert.ok(rules(lang).includes("lang"), lang);
+  for (const lang of ["und", "UND", " und ", "und-Latn"]) assert.ok(rules(lang).includes("lang"), lang);
   for (const lang of ["en", "es-CO", "zh-Hant"]) assert.ok(!rules(lang).includes("lang"), lang);
 });

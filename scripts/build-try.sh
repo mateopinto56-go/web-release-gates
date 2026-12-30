@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Adds the page where people try the tool in the browser to _site/try. scripts/build-pages.sh runs it last.
+# Adds the page where people try the tool in the browser to _site/try. scripts/build-pages.sh runs it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir _site/try
