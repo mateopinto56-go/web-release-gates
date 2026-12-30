@@ -9,7 +9,8 @@ import { join } from "node:path";
 import { ROOT, cli, mkdtempSync } from "./tmp.js";
 
 const file = (name) => readFileSync(join(ROOT, "examples", name, "index.html"));
-const accents = (head) => Buffer.from(`<html lang="es"><head>${head}<title>${"ñ".repeat(60)}</title></head><h1>x</h1></html>`, "latin1");
+// 20 characters read as it says, and 10, too short, read as UTF-8
+const accents = (head) => Buffer.from(`<html lang="es"><head>${head}<title>${"Ã±".repeat(10)}</title></head><h1>x</h1></html>`, "latin1");
 const PAGES = {
   "/": [200, "text/html", file("before")],
   "/good": [200, "text/html; charset=utf-8", file("after")],
@@ -17,6 +18,7 @@ const PAGES = {
   "/shop/": [200, "text/html", file("before")],
   "/header": [200, "text/html; charset=iso-8859-1", accents("")],
   "/meta": [200, "text/html", accents('<meta charset="iso-8859-1">')],
+  "/script": [200, "text/html", accents('<script charset="utf-8" src="a.js"></script><meta charset="iso-8859-1">')],
   "/utf16": [200, "text/html", Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(file("after").toString(), "utf16le")])],
   "/text": [200, "text/html; charset=utf-8", "Hello World"],
   "/shop/404": [200, "text/html", file("before")],
@@ -58,7 +60,7 @@ test("a redirect is followed, and the result names the page that was read", asyn
 
 test("the character set of the header or of the <meta> is used, so the title keeps its length", async () => {
   assert.equal((await gate(base + "/utf16")).stdout, "OK: 1 page(s) checked\n");
-  for (const path of ["/header", "/meta"]) assert.doesNotMatch((await gate(base + path)).stdout, /title-/, path);
+  for (const path of ["/header", "/meta", "/script"]) assert.doesNotMatch((await gate(base + path)).stdout, /title-/, path);
 });
 
 test("the page of an address is always checked: also if it is noindex or its name ends in 404", async () => {
