@@ -82,4 +82,5 @@ test("contrast never shows a failing ratio rounded up to the threshold", () => {
   assert.equal(r.passed, false);
   assert.ok(r.ratio < r.need, String(r.ratio));
   assert.equal(passes("#000000", "#ffffff").ratio, 21);
+  assert.equal(passes("rgb(0, 0, 0)", "rgb(255, 255, 255)").ratio, 21);
 });

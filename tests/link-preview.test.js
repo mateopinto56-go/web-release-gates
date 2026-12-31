@@ -87,6 +87,9 @@ test("whole pictures made by other programs are not taken for cut ones", () => {
   const camera = Uint8Array.from([0xff, 0xd8, 0xff, 0xe1, 0, 13, 0xff, 0xd8, 0xff, 0xda, 0, 2, 1, 2, 3, 0xff, 0xd9, ...jpeg.subarray(2)]);
   assert.deepEqual(checkImage(camera), { problems: [], measured: true });
   for (const end of [30, camera.length - 2]) assert.match(checkImage(camera.subarray(0, end)).problems[0]?.message ?? "", /cut short/, `cut at ${end}`);
+  // The length of a segment takes two bytes: this one has 300.
+  const long = Uint8Array.from([0xff, 0xd8, 0xff, 0xe1, 1, 44, ...Array(298).fill(0), ...jpeg.subarray(2)]);
+  assert.deepEqual(checkImage(long), { problems: [], measured: true });
 });
 
 test("a page whose og:url is another page's address: the picture is not measured, and that is said", async () => {

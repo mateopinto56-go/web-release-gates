@@ -24,7 +24,7 @@ export function audit(dir, { requireLlms = false, crawlers = AI_CRAWLERS } = {})
     if (robots.sitemaps.length === 0) add("warn", "robots-sitemap", "robots.txt has no Sitemap line");
     for (const c of crawlers) {
       const access = crawlerAccess(robots, c);
-      add(access === "blocked" ? "info" : "info", "crawler-" + c, `${c}: ${access}`);
+      add("info", "crawler-" + c, `${c}: ${access}`);
     }
     const all = crawlerAccess(robots, "*");
     if (all === "blocked") add("fail", "robots-blocks-all", "robots.txt disallows / for User-agent: *");

@@ -80,6 +80,16 @@ test("ejecutar: fail-on=never devuelve 0 y comment=false no llama a la API", asy
   assert.equal(f.llamadas.length, 0);
 });
 
+test("ejecutar: production=false calla el aviso noindex, y sin ponerlo se avisa", async () => {
+  const carpeta = mkdtempSync(join(tmpdir(), "seo-es-"));
+  writeFileSync(join(carpeta, "index.html"), '<html lang="es"><head><title>T</title><meta name="description" content="D"><link rel="canonical" href="https://x.es/"><meta name="robots" content="noindex"></head><body><h1>T</h1></body></html>');
+  for (const [production, avisa] of [[undefined, true], ["true", true], [" False ", false]]) {
+    const dichos = [];
+    await ejecutar({ env: { INPUT_PATH: carpeta, INPUT_COMMENT: "false", INPUT_PRODUCTION: production }, log: (l) => dichos.push(l) });
+    assert.equal(dichos.some((l) => l.includes("title=noindex")), avisa, String(production));
+  }
+});
+
 test("ejecutar: fuera de pull_request no publica", async () => {
   const f = falso([]);
   const codigo = await ejecutar({ env: entorno({ GITHUB_EVENT_PATH: "/no/existe.json", "INPUT_FAIL-ON": "never" }), fetch: f, log: () => {} });
