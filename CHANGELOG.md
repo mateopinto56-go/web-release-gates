@@ -6,7 +6,8 @@ What changed in each release, newest first. Versions follow [Semantic Versioning
 
 - `seo-gate` warns when the page of an address asks search engines not to show it, with `noindex` in `<meta name="robots">`, in `<meta name="googlebot">` or in the `X-Robots-Tag` header. Before, it checked that page and did not say it.
 - With a folder, `seo-gate` gives a warning when it checked no page because of `noindex`. It happens when a site is published with the setting of its test copy.
-- Both go to the error output. The exit code and `--json` do not change.
+- Both warnings go to the error output. They do not change the exit code or `--json`.
+- A page with several `<meta name="robots">` counts as `noindex` when any of them says it, as search engines do. Only the first was read, so `seo-gate` checked that page and `llms-txt` put it in the list.
 - New: [the page to check a link, in Spanish](https://mateopinto56-go.github.io/web-release-gates/link-preview/es/).
 - `node scripts/shared-links.js FILE` counts the domains of a list, one in each line, instead of the pages that people were sharing that day.
 
