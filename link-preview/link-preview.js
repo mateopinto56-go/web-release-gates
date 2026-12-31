@@ -21,3 +21,4 @@ $("form").addEventListener("submit", async (e) => {
   out.textContent = problems.length ? [...problems.map((p) => `FAIL [${p.rule}] ${p.message}`), `${problems.length} problem(s)`].join("\n")
     : `OK: the four tags are right${!file ? ". Add the picture to check its size" : picture.measured ? ", and the picture too" : ". This page does not read the size of that kind of picture: it must be 300 pixels wide or more"}`;
 });
+$("form").requestSubmit(); // the example is checked at once, so the card and the answer are there to see
