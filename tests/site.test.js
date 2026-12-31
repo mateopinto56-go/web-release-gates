@@ -88,6 +88,12 @@ test("a site below a path has its own sitemap, and the pages of the other sites 
   assert.equal((await gate(base, "--site")).stdout, "OK: 1 page(s) checked\n");
 });
 
+test("a file of the site that is cut short is one that cannot be read", async () => {
+  const cut = (text) => [200, { "content-length": text.length + 99, connection: "close" }, text];
+  const { base } = await serve((base) => ({ "/": page("everything"), "/robots.txt": cut("Sitemap: /a.xml"), "/sitemap.xml": index(`${base}/good.xml`, `${base}/cut.xml`), "/good.xml": map(`${base}/`), "/cut.xml": cut(map(`${base}/bread`)) }));
+  assert.deepEqual(await gate(base, "--site"), { status: 1, stdout: "FAIL /cut.xml [sitemap] it cannot be read, or it is not a sitemap\n1 problem(s) in 1 page(s)\n", stderr: "" });
+});
+
 test("it reads 200 pages at most, says so, and --max gives another number", async () => {
   const names = Array.from({ length: 205 }, (_, i) => `p${i}`);
   const { base } = await serve((base) => ({ "/": page("everything"), "/sitemap.xml": map(...names.map((n) => `${base}/${n}`)), ...Object.fromEntries(names.map((n) => [`/${n}`, page(n)])) }));
