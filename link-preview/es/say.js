@@ -2,9 +2,9 @@
 export const ES = [
   [/^missing <meta property="(.+)">$/, "falta. Añade la línea de $1 que está arriba"],
   [/^written as name="(.+)": it must be property=".+"$/, 'dice name="$1". Cámbialo por property="$1"'],
-  [/^it is there, but empty$/, "está vacía. Escribe entre las comillas lo que falta"],
-  [/^it is outside <head>$/, "está fuera de <head>. Muévela dentro"],
-  [/^it comes (\d+) KB into the page: WhatsApp reads the first (\d+) KB$/, "está a $1 KB del comienzo y WhatsApp solo lee los primeros $2 KB. Súbela justo después de <head>"],
+  [/^it is there, but empty$/, "la etiqueta está vacía. Escribe entre las comillas lo que falta"],
+  [/^it is outside <head>$/, "la etiqueta está fuera de <head>. Muévela dentro"],
+  [/^it comes (\d+) KB into the page: WhatsApp reads the first (\d+) KB$/, "la etiqueta está a $1 KB del comienzo y WhatsApp solo lee los primeros $2 KB. Súbela justo después de <head>"],
   [/^"([^]*)" is not a whole address, such as (\S+)$/, '"$1" no es una dirección entera. Escríbela desde https://'],
   [/^the picture weighs (\d+) KB: it must be under (\d+) KB$/, "pesa $1 KB. Bájala a menos de $2 KB"],
   [/^the picture is (\d+) pixels wide: it needs (\d+) or more$/, "tiene $1 píxeles de ancho. Usa una de $2 o más"],
