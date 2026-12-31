@@ -20,7 +20,7 @@ Ahora pon la dirección de tu página. También vale `http://localhost:3000`. Pa
 npx -y --allow-git=root github:mateopinto56-go/web-release-gates dist
 ```
 
-Solo lee, y sale con 1 si alguna página tiene un problema. No ejecuta scripts. En una carpeta se salta las páginas marcadas `noindex` y, si se las salta todas, sale igualmente con 0. Necesita git y Node 20.19+, 22.12+ o 24+, y la primera vez npm tarda cerca de medio minuto en descargarlo. npm 12 necesita `--allow-git=root` para esto.
+Solo lee, y sale con 1 si alguna página tiene un problema. No ejecuta scripts. En una carpeta se salta las páginas marcadas `noindex` y, si se las salta todas, avisa y sale igualmente con 0. Necesita git y Node 20.19+, 22.12+ o 24+, y la primera vez npm tarda cerca de medio minuto en descargarlo. npm 12 necesita `--allow-git=root` para esto.
 
 O [pega una página en el navegador](https://mateopinto56-go.github.io/web-release-gates/try/) (en inglés), sin instalar nada. La página de la imagen está en `examples/before`, y la corregida, en `examples/after`. La foto del pan es [de Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bread_at_L%27Appartement_4F.jpg), CC0.
 
@@ -119,7 +119,7 @@ contrast FG BG [--level AA|AAA] [--large]
 ```
 
 - `--json` imprime el resultado en JSON. Una opción también se puede escribir como `--opción=VALOR`.
-- Con una dirección, `seo-gate` comprueba esa sola página tal como la manda el servidor, también si está marcada `noindex`. Sigue las redirecciones del servidor, pero no los enlaces de la página. Algunos sitios responden 403 a los programas: abre la página, copia su HTML y [pégalo en la versión del navegador](https://mateopinto56-go.github.io/web-release-gates/try/) (en inglés).
+- Con una dirección, `seo-gate` comprueba esa sola página tal como la manda el servidor, también si está marcada `noindex`. En ese caso avisa además de que los buscadores no la van a mostrar: mira `<meta name="robots">` y la cabecera `X-Robots-Tag`. Sigue las redirecciones del servidor, pero no los enlaces de la página. Algunos sitios responden 403 a los programas: abre la página, copia su HTML y [pégalo en la versión del navegador](https://mateopinto56-go.github.io/web-release-gates/try/) (en inglés).
 - `seo-gate --config` cambia solo los valores que nombra tu archivo; los demás siguen con los de fábrica. `min` y `max` deben ser números. Un nombre que no conoce se ignora con un aviso y el código de salida no cambia: revisa cómo está escrito.
 - En una carpeta, `seo-gate` se salta tres clases de página y dice cuántas son: las marcadas `noindex`, la de error (un archivo llamado `404.html`, o `/404/index.html`) y las que solo redirigen (`<meta http-equiv="refresh">` con 0 segundos y una dirección). Pon `"skipNoindex": false` en la configuración para comprobarlas todas. `llms-txt generate` las deja fuera siempre.
 - `llms-txt --optional` pone en la sección `Optional` las páginas cuya ruta empieza por ese prefijo. Se puede repetir. Sin `--out`, el texto sale por la consola. `--out` reemplaza el archivo si ya existe, salvo que sea una página que lee en `DIR` o un enlace a una: entonces no escribe nada y sale con `2`.

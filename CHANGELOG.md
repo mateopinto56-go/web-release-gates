@@ -2,6 +2,14 @@
 
 What changed in each release, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
+## [v0.11.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.11.0) - 2026-12-31
+
+- `seo-gate` warns when the page of an address asks search engines not to show it, with `<meta name="robots" content="noindex">` or with the `X-Robots-Tag` header. Before, it checked that page and did not say it.
+- With a folder, `seo-gate` gives a warning when it checked no page because of `noindex`. It happens when a site is published with the setting of its test copy.
+- Both go to the error output. The exit code and `--json` do not change.
+- New: [the page to check a link, in Spanish](https://mateopinto56-go.github.io/web-release-gates/link-preview/es/).
+- `node scripts/shared-links.js FILE` counts the domains of a list, one in each line, instead of the pages that people were sharing that day.
+
 ## [v0.10.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.10.0) - 2026-12-31
 
 We gave `link-preview` the pages that people were sharing that day, one for each site. It read 307, and 110 had a problem with the picture. What we corrected on the way:
