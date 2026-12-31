@@ -4,7 +4,7 @@ What changed in each release, newest first. Versions follow [Semantic Versioning
 
 ## [v0.11.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.11.0) - 2026-12-31
 
-- `seo-gate` warns when the page of an address asks search engines not to show it, with `<meta name="robots" content="noindex">` or with the `X-Robots-Tag` header. Before, it checked that page and did not say it.
+- `seo-gate` warns when the page of an address asks search engines not to show it, with `noindex` in `<meta name="robots">`, in `<meta name="googlebot">` or in the `X-Robots-Tag` header. Before, it checked that page and did not say it.
 - With a folder, `seo-gate` gives a warning when it checked no page because of `noindex`. It happens when a site is published with the setting of its test copy.
 - Both go to the error output. The exit code and `--json` do not change.
 - New: [the page to check a link, in Spanish](https://mateopinto56-go.github.io/web-release-gates/link-preview/es/).

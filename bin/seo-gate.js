@@ -90,7 +90,8 @@ export async function run(argv) {
   const checked = pages.length - skipped;
   const note = skipped ? `, ${skipped} skipped (${[...new Set(reasons)].sort().reverse().join(", ")})` : "";
   // on the error output, so --json stays JSON
-  const asks = isAddress && (isNoindex(pages[0].robots) ? '<meta name="robots">' : pages[0].hidden && "the X-Robots-Tag header");
+  const name = isAddress && ["robots", "googlebot"].find((n) => isNoindex(pages[0][n]));
+  const asks = name ? `<meta name="${name}">` : isAddress && pages[0].hidden && "the X-Robots-Tag header";
   if (asks) console.error(`warning: this page asks search engines not to show it: noindex in ${asks}`);
   if (!checked && reasons.includes("noindex")) console.error("warning: no page was checked: they ask search engines not to show them (noindex)");
   if (args.values.json) console.log(JSON.stringify({ pages: checked, skipped, problems }, null, 2));

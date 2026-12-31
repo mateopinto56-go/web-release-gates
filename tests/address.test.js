@@ -26,6 +26,7 @@ const PAGES = {
   "/text": [200, "text/html; charset=utf-8", "Hello World"],
   "/shop/404": [200, "text/html", file("before")],
   "/noindex": [200, "text/html", file("before").toString().replace("<title>", '<meta name="robots" content="noindex"><title>')],
+  "/noindex-googlebot": [200, "text/html", file("after").toString().replace("<title>", '<meta name="googlebot" content="noindex"><title>')],
   "/noindex-header": [200, "text/html", file("after"), { "x-robots-tag": "nofollow, NoIndex" }],
   "/noindex-google": [200, "text/html", file("after"), { "x-robots-tag": "otherbot: nofollow, googlebot: none" }],
   "/other-robot": [200, "text/html", file("after"), { "x-robots-tag": "max-image-preview:none, unavailable_after: 25 Jun 2030 15:00:00 PST, otherbot: nofollow, noindex" }],
@@ -86,7 +87,7 @@ test("the page of an address is always checked: also if it is noindex or its nam
 });
 
 test("an address that asks search engines not to show it gives a warning, and the result does not change", async () => {
-  for (const [path, status, where] of [["/noindex", 1, '<meta name="robots">'], ["/noindex-header", 0, "the X-Robots-Tag header"], ["/noindex-google", 0, "the X-Robots-Tag header"]]) {
+  for (const [path, status, where] of [["/noindex", 1, '<meta name="robots">'], ["/noindex-googlebot", 0, '<meta name="googlebot">'], ["/noindex-header", 0, "the X-Robots-Tag header"], ["/noindex-google", 0, "the X-Robots-Tag header"]]) {
     const r = await gate(base + path);
     assert.deepEqual([r.status, r.stderr], [status, `warning: this page asks search engines not to show it: noindex in ${where}\n`], path);
     assert.equal(JSON.parse((await gate(base + path, "--json")).stdout).pages, 1);
