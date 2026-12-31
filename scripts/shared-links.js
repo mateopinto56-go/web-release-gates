@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// What link-preview says about the pages that people share today: the front page and the best stories of Hacker News, one for each site.
+// What link-preview says about the pages that people share today: the top and the best stories of Hacker News, one for each site.
 // It names no site. The figures in the README come from here: node scripts/shared-links.js
 import { execFile } from "node:child_process";
 import { fileURLToPath } from "node:url";

@@ -34,7 +34,7 @@ npx -y --allow-git=root --package=github:mateopinto56-go/web-release-gates link-
 
 O [pega tu página en el navegador](https://mateopinto56-go.github.io/web-release-gates/link-preview/) (en inglés). También lee una carpeta antes de publicarla y mide las imágenes que hay en ella. Deja fuera la página 404 y las que solo te mandan a otra dirección.
 
-Pasa mucho. El 31 de diciembre de 2026 le dimos las páginas que la gente estaba compartiendo en Hacker News, una por sitio. Pudo leer 307, y 110 tenían un problema con la imagen: 77 no tenían `og:image`, y 33 tenían una que no carga o que la lista no admite, por ejemplo porque pesa demasiado. Para volver a contarlas, corre `node scripts/shared-links.js` en una copia de este repositorio.
+Pasa mucho. El 31 de diciembre de 2026 le dimos las páginas que la gente estaba compartiendo en Hacker News, una por sitio. Pudo leer 307, y 110 tenían un problema con la imagen: 77 no tenían `og:image`, y 33 tenían una que no carga o que la lista no admite, por ejemplo porque pesa demasiado. Para volver a contarlas, corre `npm ci && node scripts/shared-links.js` en una copia de este repositorio.
 
 ## Encontró fallos en nuestras propias páginas
 

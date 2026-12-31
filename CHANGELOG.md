@@ -8,8 +8,8 @@ We gave `link-preview` the pages that people were sharing that day, one for each
 
 - `link-preview` says that a JPEG is cut short also when a camera left a small one inside it.
 - With a web address, `link-preview` asks for the picture with its name, as it does for the page. Some servers answered 403 to a request with no name, and a picture that works was reported as unreadable.
-- When a server answers 401, 402, 403 or 429, `seo-gate` and `link-preview` say what it may mean and what to do: give the folder of the site instead.
-- The two pages to try the tools, [`seo-gate`](https://mateopinto56-go.github.io/web-release-gates/try/) and [`link-preview`](https://mateopinto56-go.github.io/web-release-gates/link-preview/), open with their example already checked. Before, they showed an empty box until you pressed the button.
+- When a server answers 401, 402, 403 or 429 to the request for the page, `seo-gate` and `link-preview` say what it may mean and what to do: give the folder of the site instead.
+- The two pages to try the tools, [`seo-gate`](https://mateopinto56-go.github.io/web-release-gates/try/) and [`link-preview`](https://mateopinto56-go.github.io/web-release-gates/link-preview/), open with their example already checked. Before, the answer came only after you pressed the button.
 - `ws`, which comes with `jsdom`, goes from 8.23.1 to 8.23.4, which fixes [GHSA-8862-65x6-997w](https://github.com/websockets/ws/security/advisories/GHSA-8862-65x6-997w) and [GHSA-25qv-j4h4-x525](https://github.com/websockets/ws/security/advisories/GHSA-25qv-j4h4-x525). Only `a11y-gate` loads it.
 - New: `node scripts/shared-links.js` makes that count again. The README and [the page to check a link](https://mateopinto56-go.github.io/web-release-gates/link-preview/) say it.
 
