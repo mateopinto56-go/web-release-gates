@@ -9,10 +9,12 @@ source_url=${source_url%.git}
 export PAGES_SOURCE_URL="$source_url"
 test ! -e _site || { echo '_site already exists; remove it before building'; exit 1; }
 mkdir _site
+# The picture for when somebody shares a page. It is a copy of ours: the address that GitHub gives to its own changes with the picture, and the old one stops working.
+cp docs/social.png _site/social.png
 pandoc README.md --from=gfm-raw_html --to=html5 --standalone \
   --lua-filter=scripts/pages-links.lua --template=scripts/pages.html --metadata pagetitle="$(sed -n '/^# /{s///p;q;}' README.md)" \
   --metadata canonical="https://mateopinto56-go.github.io/${source_url##*/}/" --metadata description="Check the SEO meta tags of a web page (title, description and canonical), also on localhost, and find missing alt text and broken JSON-LD." \
-  --metadata image="$(curl -fsSL --max-time 20 "$source_url" | sed -n 's/.*<meta property="og:image" content="\([^"]*\)".*/\1/p' | head -1)" \
+  --metadata image="https://mateopinto56-go.github.io/${source_url##*/}/social.png" \
   --output=_site/index.html
 # Long commands scroll sideways: with the keyboard too.
 perl -pi -e 's/<pre(?=[\s>])/<pre tabindex="0"/g' _site/index.html
@@ -24,5 +26,5 @@ bash scripts/build-try.sh
 { echo '<?xml version="1.0" encoding="UTF-8"?>'; echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
   find _site -name index.html | sort | sed "s|^_site/\(.*\)index.html$|<url><loc>https://mateopinto56-go.github.io/${source_url##*/}/\1</loc></url>|"; echo '</urlset>'; } > _site/sitemap.xml
 node bin/seo-gate.js _site # our own pages pass our own check
-node bin/link-preview.js _site || echo '::warning::A page of ours has no picture when it is shared' # GitHub may not have answered with it
+node bin/link-preview.js _site
 cp -R examples/before _site/bakery # the page that the README tells people to check, with its mistakes

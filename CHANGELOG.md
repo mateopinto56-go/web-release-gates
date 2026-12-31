@@ -6,7 +6,7 @@ What changed in each release, newest first. Versions follow [Semantic Versioning
 
 - New: `seo-gate ADDRESS --site` checks a whole site that is already published. It reads the pages in its sitemap, 200 at most unless you set `--max`, and finds what one page cannot show: titles and descriptions that are repeated, and pages of the sitemap that do not open. Before, it checked one page of a published site, and a whole site only from its folder.
 - New: `link-preview ADDRESS --site` does the same, and says which pages of a site have no title or no picture when somebody shares them in WhatsApp. It asks for each picture once.
-- Our own pages have a sitemap.
+- Our own pages have a sitemap, and their own copy of the picture for when somebody shares them.
 
 ## [v0.12.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.12.0) - 2026-12-31
 
