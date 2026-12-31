@@ -19,7 +19,7 @@ figcaption { font-weight: 600 }
 h2 { font-size: 1.3rem; line-height: 1.3; margin: 2.75rem 0 .6rem; text-wrap: balance }
 pre { margin: 1rem 0 0; padding: 1rem; background: #14181c; color: #e6e9ec; font: 14px/1.6 ui-monospace, Menlo, Consolas, monospace; white-space: pre; overflow-x: auto }
 pre code { font: inherit }
-ul { max-width: 38rem; margin: 0 0 1rem; padding-left: 1.2rem }
+ul, ol { max-width: 38rem; margin: 0 0 1rem; padding-left: 1.2rem }
 li { margin: .35rem 0; text-wrap: pretty }
 #copy { margin: .6rem 0 1.5rem }
 #whose { font-size: 1.05rem; line-height: 1.3; margin: 2rem 0 0 }

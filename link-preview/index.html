@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
 <title>Why does my link have no picture in WhatsApp?</title>
-<meta name="description" content="Paste the HTML of your page and see what WhatsApp asks for and does not find: the og:image, its size, the title or the description. Nothing leaves your browser.">
+<meta name="description" content="A link has no picture or preview in WhatsApp when its page lacks a few tags. Copy the four that it needs, and check your page in the browser for free.">
 <link rel="canonical" href="https://mateopinto56-go.github.io/web-release-gates/link-preview/">
 <link rel="alternate" hreflang="en" href="https://mateopinto56-go.github.io/web-release-gates/link-preview/">
 <link rel="alternate" hreflang="es" href="https://mateopinto56-go.github.io/web-release-gates/link-preview/es/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Why does my link have no picture in WhatsApp?">
-<meta property="og:description" content="Paste the HTML of your page and see what WhatsApp asks for and does not find.">
+<meta property="og:description" content="Four lines fix it. Copy them and check your page for free.">
 <meta property="og:url" content="https://mateopinto56-go.github.io/web-release-gates/link-preview/">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../try/try.css">
@@ -21,8 +21,34 @@
 <body>
 <main>
 <h1>Why does my link have no picture in WhatsApp?</h1>
-<p>Delete the example and paste the HTML of your page there. You see the card that its tags ask for, and what is missing from <a href="https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/">the list that Meta publishes</a>. Your page and your picture do not leave your browser.</p>
-<p>It happens a lot: of 307 pages that people were sharing on 31 December 2026, <a href="https://github.com/mateopinto56-go/web-release-gates#no-picture-when-you-share-your-link-in-whatsapp">110 had a problem with the picture</a>.</p>
+<p>Most often, the page does not say which picture is its own. Four lines fix it. On a computer, <a href="#check">check your page here</a>.</p>
+<div class="pair">
+<figure><figcaption>How it comes out</figcaption><div class="card"><p class="t">Bread of the day</p><p class="u">example.com</p></div></figure>
+<figure><figcaption>How it should come out</figcaption><div class="card"><div class="shot"><img src="../bakery/bread.webp" width="1100" height="1007" alt="Loaves and baguettes on the shelves of a bakery"></div><p class="t">Bread of the day</p><p class="d">Baked at six, sold until it runs out.</p><p class="u">example.com</p></div></figure>
+</div>
+<h2>How to fix it</h2>
+<p>Put these four lines inside <code>&lt;head&gt;</code>, with the details of your page. If somebody else made the page, send them the lines.</p>
+<pre tabindex="0"><code id="lines">&lt;meta property="og:title" content="Bread of the day"&gt;
+&lt;meta property="og:description" content="Baked at six, sold until it runs out."&gt;
+&lt;meta property="og:url" content="https://example.com/bread"&gt;
+&lt;meta property="og:image" content="https://example.com/bread.jpg"&gt;</code></pre>
+<button type="button" id="copy" class="example">Copy the four lines</button>
+<ul>
+<li>The address of the picture is complete, from <code>https://</code>.</li>
+<li>The picture weighs less than 600 KB, is 300 pixels wide or more, and is at most 4 times wider than it is tall.</li>
+<li>The four lines go right after <code>&lt;head&gt;</code>: if they are too far down, WhatsApp does not get to read them.</li>
+</ul>
+<p>Is your page made with Wix, WordPress.com or Shopify? You do not need to touch the code. This is how to change the picture <a href="https://support.wix.com/en/article/wix-editor-changing-your-ogimage">in Wix</a>, <a href="https://wordpress.com/support/featured-images/">in WordPress.com</a> and <a href="https://help.shopify.com/en/manual/online-store/images/showing-social-media-thumbnail-images">in Shopify</a>. In a WordPress that you installed yourself, a plugin does it, such as <a href="https://yoast.com/help/getting-open-graph-for-your-articles/">Yoast SEO</a>.</p>
+<p>The list is <a href="https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/">what Meta asks for</a>, the owner of WhatsApp. To try it, write the link in a chat and do not send it yet: if no preview comes up in 10 seconds, something is missing.</p>
+<h2 id="old">I changed the picture and the old one still comes out</h2>
+<ol>
+<li>Upload the new picture with another name, for example <code>bread-2.jpg</code>, and put its complete address in the <code>og:image</code> line. Meta keeps each picture <a href="https://developers.facebook.com/documentation/sharing/webmasters/images">by its address</a>: if the name does not change, Facebook goes on showing the old one.</li>
+<li>Write the link in a chat with <code>?v=2</code> at the end and do not send it: <code>https://example.com/bread?v=2</code>. That is usually enough for WhatsApp to read the page again, although Meta does not say so. If the new picture comes up there, your page is right.</li>
+<li>For Facebook, give the link to <a href="https://developers.facebook.com/tools/debug/">its debugger</a>, which reads the page again. It asks you to log in to Facebook.</li>
+</ol>
+<p>What you already shared on Facebook does not change by itself. Meta does not say either how long WhatsApp keeps a preview.</p>
+<h2 id="check">See what your page is missing</h2>
+<p>Delete the example and paste the HTML of your page there. You see the card that its tags ask for. Your page and your picture do not leave your browser.</p>
 <form id="form">
 <label for="in">HTML of the page</label>
 <p class="note" id="how">In your browser, open the page, choose “View page source” and copy everything.</p>
@@ -40,13 +66,14 @@
 <input id="pic" type="file" accept="image/*">
 <button>Check the link</button>
 </form>
-<h2 id="whose">Result of the example</h2>
+<h3 id="whose">Result of the example</h3>
 <div class="result">
 <div id="card" class="card" hidden><div id="shot" class="shot"></div><p id="t" class="t"></p><p id="d" class="d"></p><p id="u" class="u"></p></div>
 <div id="out" role="status">The answer appears here.</div>
 </div>
-<noscript><p>This page needs JavaScript. The command in the README does not.</p></noscript>
-<p class="note">WhatsApp reads the page while you write the message. If no card comes up in 10 seconds, check this list. The command <code>link-preview</code> checks a whole site before you publish it, or one page by its address, picture included.</p>
+<noscript><p>The checker needs JavaScript. The list above does not, and neither does the command in the README.</p></noscript>
+<p>It happens a lot: of 307 pages that people were sharing on 31 December 2026, <a href="https://github.com/mateopinto56-go/web-release-gates#no-picture-when-you-share-your-link-in-whatsapp">110 had a problem with the picture</a>.</p>
+<p class="note">The command <code>link-preview</code> checks a whole site before you publish it, or one page by its address, picture included.</p>
 <p><a href="https://github.com/mateopinto56-go/web-release-gates">web-release-gates on GitHub</a> · <a href="es/" hreflang="es" lang="es">Esta página en español</a></p>
 </main>
 </body>
