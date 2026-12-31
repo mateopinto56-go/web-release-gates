@@ -6,7 +6,7 @@ import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { main, readArgs } from "../lib/args.js";
-import { DEFAULTS, checkSite, notIndexed } from "../lib/rules.js";
+import { DEFAULTS, checkSite, isNoindex, isNoindexHeader, notIndexed } from "../lib/rules.js";
 import { charsetIn, metaCharset, parsePage, readPages } from "../lib/html.js";
 
 const USAGE = "usage: seo-gate DIR|URL [--config gate.json] [--json]";
@@ -44,7 +44,7 @@ export async function fetchPage(address) {
   const bytes = Buffer.from(await res.arrayBuffer());
   // the character set: the mark at the start of a UTF-16 file, then the header, then the <meta> at the start of the page
   const charset = { fffe: "utf-16le", feff: "utf-16be" }[bytes.toString("hex", 0, 2)] ?? charsetIn(type) ?? metaCharset(bytes.toString("latin1", 0, 1024));
-  const page = { route: new URL(res.url).pathname, ...parsePage(new TextDecoder(charset).decode(bytes)) };
+  const page = { route: new URL(res.url).pathname, hidden: isNoindexHeader(res.headers.get("x-robots-tag")), ...parsePage(new TextDecoder(charset).decode(bytes)) };
   if (page.redirects) throw new Error("it only sends the browser to another address. Give that one");
   return page;
 }
@@ -89,6 +89,11 @@ export async function run(argv) {
   const skipped = reasons.length;
   const checked = pages.length - skipped;
   const note = skipped ? `, ${skipped} skipped (${[...new Set(reasons)].sort().reverse().join(", ")})` : "";
+  // on the error output, so --json stays JSON
+  const name = isAddress && ["robots", "googlebot"].find((n) => isNoindex(pages[0][n]));
+  const asks = name ? `<meta name="${name}">` : isAddress && pages[0].hidden && "the X-Robots-Tag header";
+  if (asks) console.error(`warning: this page asks search engines not to show it: noindex in ${asks}`);
+  if (!checked && reasons.includes("noindex")) console.error("warning: no page was checked: they ask search engines not to show them (noindex)");
   if (args.values.json) console.log(JSON.stringify({ pages: checked, skipped, problems }, null, 2));
   else {
     for (const p of problems) console.log(`FAIL ${p.route} [${p.rule}] ${p.message}`);

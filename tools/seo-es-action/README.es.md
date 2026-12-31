@@ -62,6 +62,10 @@ El mismo archivo está en [`examples/workflow.yml`](examples/workflow.yml).
 
 Pruébalo con los archivos de [`ejemplos/`](ejemplos/): `bueno.html` pasa y `con-fallos.html` activa casi todas las reglas.
 
+```sh
+INPUT_PATH=ejemplos INPUT_COMMENT=false node src/index.js
+```
+
 ## Límites
 
 El analizador es un tokenizador pequeño de una sola pasada, no un parser HTML real.

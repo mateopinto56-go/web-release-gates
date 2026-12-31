@@ -23,7 +23,10 @@ test("seo-gate: pages skipped because of noindex are counted apart", () => {
   const all = site({ "index.html": page({ title: "x", head: noindex }) });
   let r = cli("seo-gate", all);
   assert.equal(r.status, 0); assert.equal(r.stdout.trim(), "OK: 0 page(s) checked, 1 skipped (noindex)");
+  assert.equal(r.stderr, "warning: no page was checked: they ask search engines not to show them (noindex)\n");
   assert.deepEqual(JSON.parse(cli("seo-gate", all, "--json").stdout), { pages: 0, skipped: 1, problems: [] });
+  r = cli("seo-gate", site({ "index.html": page({ title: "x", head: '<meta name="robots" content="max-image-preview:large">' + noindex }) }));
+  assert.equal(r.stdout.trim(), "OK: 0 page(s) checked, 1 skipped (noindex)"); // the second tag counts too
   r = cli("seo-gate", site({ "index.html": page({ title: "x" }), "b.html": page({ title: "x", head: noindex }) }));
   assert.equal(r.status, 1); assert.match(r.stdout, /1 problem\(s\) in 1 page\(s\), 1 skipped \(noindex\)/);
   assert.equal(cli("seo-gate", site({ "index.html": page() })).stdout.trim(), "OK: 1 page(s) checked");

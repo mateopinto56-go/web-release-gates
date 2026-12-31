@@ -20,7 +20,7 @@ Now put the address of your page. `http://localhost:3000` works too. To check a 
 npx -y --allow-git=root github:mateopinto56-go/web-release-gates dist
 ```
 
-It only reads, and exits with 1 if a page has a problem. It does not run scripts. In a folder, it skips the pages marked `noindex`, and if it skips every page, it still exits with 0. It needs git and Node 20.19+, 22.12+ or 24+, and the first time npm takes about half a minute to download it. npm 12 needs `--allow-git=root` for this.
+It only reads, and exits with 1 if a page has a problem. It does not run scripts. In a folder, it skips the pages marked `noindex`, and if it skips every page, it gives a warning and still exits with 0. It needs git and Node 20.19+, 22.12+ or 24+, and the first time npm takes about half a minute to download it. npm 12 needs `--allow-git=root` for this.
 
 Or [paste one page in your browser](https://mateopinto56-go.github.io/web-release-gates/try/), with nothing to install. The page of the picture is in `examples/before`, and the corrected one in `examples/after`. The photo of the bread is [from Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bread_at_L%27Appartement_4F.jpg), CC0.
 
@@ -82,7 +82,7 @@ npm install --save-dev --@mateopinto56-go:registry=https://npm.pkg.github.com @m
 ./node_modules/.bin/seo-gate dist
 ```
 
-The other tools are in the same folder: `llms-txt`, `ai-readiness`, `a11y-gate` and `contrast`.
+The other tools are in the same folder: `link-preview`, `llms-txt`, `ai-readiness`, `a11y-gate` and `contrast`.
 
 Do not use `npx seo-gate`: if this package is not installed in the current folder, `npx` can download the unrelated `seo-gate` package from npmjs.com. The same goes for `ai-readiness`, `a11y-gate` and `contrast`, which are also other authors' packages there.
 
@@ -117,7 +117,7 @@ contrast FG BG [--level AA|AAA] [--large]
 ```
 
 - `--json` prints the result as JSON. An option can also be written as `--option=VALUE`.
-- With an address, `seo-gate` checks that one page as the server sends it, also if it is marked `noindex`. It follows the redirects of the server, but not the links of the page. Some sites answer 403 to programs: open the page, copy its HTML and [paste it in the browser version](https://mateopinto56-go.github.io/web-release-gates/try/).
+- With an address, `seo-gate` checks that one page as the server sends it, also if it is marked `noindex`. Then it gives a warning too, because search engines will not show that page: it looks at `<meta name="robots">`, `<meta name="googlebot">` and the `X-Robots-Tag` header. It follows the redirects of the server, but not the links of the page. Some sites answer 403 to programs: open the page, copy its HTML and [paste it in the browser version](https://mateopinto56-go.github.io/web-release-gates/try/).
 - `seo-gate --config` changes only the values that your file names; the rest keep their defaults. `min` and `max` must be numbers. A name it does not know is ignored with a warning, and the exit code does not change: check the spelling.
 - In a folder, `seo-gate` skips three kinds of page and says how many: those marked `noindex`, the error page (a file called `404.html`, or `/404/index.html`) and those that only redirect (`<meta http-equiv="refresh">` with 0 seconds and an address). Set `"skipNoindex": false` in the configuration to check them all. `llms-txt generate` always leaves them out.
 - `llms-txt --optional` puts the pages whose path starts with that prefix in the `Optional` section. It can be repeated. Without `--out`, the text goes to the console. `--out` replaces the file if it exists, unless it is a page that it reads in `DIR` or a link to one: then it writes nothing and exits with `2`.
@@ -147,7 +147,7 @@ The sources follow. The length limits, the single `<h1>` and the ellipsis check 
 
 ## Limits
 
-- These gates check format and a fixed set of rules. They do not predict rankings, citations or user experience, and they do not check Open Graph or other social tags.
+- These gates check format and a fixed set of rules. They do not predict rankings, citations or user experience, and only `link-preview` reads Open Graph: the four tags that WhatsApp uses.
 - The HTML is read with `parse5`, which follows the HTML standard, and scripts do not run: text inside a `<script>` or a comment is not part of the page, and neither is what a script would add.
 - `seo-gate` checks images and headings inside a `<select>`, because current Chrome shows them; `a11y-gate` does not see them.
 - `a11y-gate` runs in jsdom, which has no layout: color-contrast is disabled there, and other rules that need rendering may not report anything (use `contrast` for known color pairs and a real browser for the rest), and it does not replace manual review with a keyboard and a screen reader.

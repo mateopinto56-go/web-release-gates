@@ -20,7 +20,7 @@ Ahora pon la dirección de tu página. También vale `http://localhost:3000`. Pa
 npx -y --allow-git=root github:mateopinto56-go/web-release-gates dist
 ```
 
-Solo lee, y sale con 1 si alguna página tiene un problema. No ejecuta scripts. En una carpeta se salta las páginas marcadas `noindex` y, si se las salta todas, sale igualmente con 0. Necesita git y Node 20.19+, 22.12+ o 24+, y la primera vez npm tarda cerca de medio minuto en descargarlo. npm 12 necesita `--allow-git=root` para esto.
+Solo lee, y sale con 1 si alguna página tiene un problema. No ejecuta scripts. En una carpeta se salta las páginas marcadas `noindex` y, si se las salta todas, avisa y sale igualmente con 0. Necesita git y Node 20.19+, 22.12+ o 24+, y la primera vez npm tarda cerca de medio minuto en descargarlo. npm 12 necesita `--allow-git=root` para esto.
 
 O [pega una página en el navegador](https://mateopinto56-go.github.io/web-release-gates/try/) (en inglés), sin instalar nada. La página de la imagen está en `examples/before`, y la corregida, en `examples/after`. La foto del pan es [de Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bread_at_L%27Appartement_4F.jpg), CC0.
 
@@ -36,7 +36,13 @@ O [pega tu página en el navegador](https://mateopinto56-go.github.io/web-releas
 
 Pasa mucho. El 31 de diciembre de 2026 le dimos las páginas que la gente estaba compartiendo en Hacker News, una por sitio. Pudo leer 307, y 110 tenían un problema con la imagen: 77 no tenían `og:image`, y 33 tenían una que no carga o que la lista no admite, por ejemplo porque pesa demasiado. Para volver a contarlas, corre `npm ci && node scripts/shared-links.js` en una copia de este repositorio.
 
-Ese mismo día le dimos la portada de 1.000 webs colombianas. Pudo leer 701, y 494 tenían un problema con la imagen: 380 no tenían `og:image`, y 114 tenían una que no carga o que la lista no admite. Otras 40 no cuentan, porque te mandan a otra dirección, piden comprobar que eres una persona o están casi vacías; las demás no se dejaron leer. Son las 1.000 primeras de la lista WNVV9 de [Tranco](https://tranco-list.eu/) que terminan en `.com.co`, `.gov.co`, `.edu.co`, `.org.co`, `.net.co` o `.mil.co`. Para volver a contarlas, guarda los dominios en un archivo, uno por línea, y corre `node scripts/shared-links.js dominios.txt`.
+Ese mismo día le dimos la portada de 1.000 webs colombianas. Pudo leer 703, y 496 tenían un problema con la imagen: 381 no tenían `og:image`, y 115 tenían una que no carga o que la lista no admite. En las del Gobierno falla el 85 %: [aquí está el estudio](https://mateopinto56-go.github.io/web-release-gates/estudio-colombia/). Otras 38 no cuentan, porque te mandan a otra dirección, piden comprobar que eres una persona o están casi vacías; las demás no se dejaron leer. Son las 1.000 primeras de la lista WNVV9 de [Tranco](https://tranco-list.eu/) que terminan en `.com.co`, `.gov.co`, `.edu.co`, `.org.co`, `.net.co` o `.mil.co`. Para volver a contarlas, guarda los dominios en un archivo, uno por línea, y corre `npm ci && node scripts/shared-links.js dominios.txt`.
+
+## ¿Tu página no aparece en Google?
+
+A veces es la propia página la que pide no salir, con `noindex`: es un ajuste que se pone mientras se construye la web y que se olvida quitar. `seo-gate` avisa si lo encuentra en la página de una dirección. También lo dice, sin instalar nada, [la página para revisarlo en el navegador](https://mateopinto56-go.github.io/web-release-gates/no-aparece-en-google/).
+
+El 31 de diciembre de 2026 revisamos así las mismas 1.000 portadas colombianas. Pudimos leer 705: 173 no tenían descripción, 10 no tenían título y 5 pedían no salir en los buscadores.
 
 ## Encontró fallos en nuestras propias páginas
 
@@ -84,7 +90,7 @@ npm install --save-dev --@mateopinto56-go:registry=https://npm.pkg.github.com @m
 ./node_modules/.bin/seo-gate dist
 ```
 
-Las otras herramientas están en la misma carpeta: `llms-txt`, `ai-readiness`, `a11y-gate` y `contrast`.
+Las otras herramientas están en la misma carpeta: `link-preview`, `llms-txt`, `ai-readiness`, `a11y-gate` y `contrast`.
 
 No uses `npx seo-gate`: si este paquete no está instalado en la carpeta actual, `npx` puede descargar de npmjs.com el paquete `seo-gate`, que es de otro autor y no tiene relación con este. Lo mismo pasa con `ai-readiness`, `a11y-gate` y `contrast`, que allí también son de otros autores.
 
@@ -119,7 +125,7 @@ contrast FG BG [--level AA|AAA] [--large]
 ```
 
 - `--json` imprime el resultado en JSON. Una opción también se puede escribir como `--opción=VALOR`.
-- Con una dirección, `seo-gate` comprueba esa sola página tal como la manda el servidor, también si está marcada `noindex`. Sigue las redirecciones del servidor, pero no los enlaces de la página. Algunos sitios responden 403 a los programas: abre la página, copia su HTML y [pégalo en la versión del navegador](https://mateopinto56-go.github.io/web-release-gates/try/) (en inglés).
+- Con una dirección, `seo-gate` comprueba esa sola página tal como la manda el servidor, también si está marcada `noindex`. En ese caso avisa además de que los buscadores no la van a mostrar: mira `<meta name="robots">`, `<meta name="googlebot">` y la cabecera `X-Robots-Tag`. Sigue las redirecciones del servidor, pero no los enlaces de la página. Algunos sitios responden 403 a los programas: abre la página, copia su HTML y [pégalo en la versión del navegador](https://mateopinto56-go.github.io/web-release-gates/try/) (en inglés).
 - `seo-gate --config` cambia solo los valores que nombra tu archivo; los demás siguen con los de fábrica. `min` y `max` deben ser números. Un nombre que no conoce se ignora con un aviso y el código de salida no cambia: revisa cómo está escrito.
 - En una carpeta, `seo-gate` se salta tres clases de página y dice cuántas son: las marcadas `noindex`, la de error (un archivo llamado `404.html`, o `/404/index.html`) y las que solo redirigen (`<meta http-equiv="refresh">` con 0 segundos y una dirección). Pon `"skipNoindex": false` en la configuración para comprobarlas todas. `llms-txt generate` las deja fuera siempre.
 - `llms-txt --optional` pone en la sección `Optional` las páginas cuya ruta empieza por ese prefijo. Se puede repetir. Sin `--out`, el texto sale por la consola. `--out` reemplaza el archivo si ya existe, salvo que sea una página que lee en `DIR` o un enlace a una: entonces no escribe nada y sale con `2`.
@@ -149,7 +155,7 @@ Estas son las fuentes. Los límites de longitud, el `<h1>` único y el aviso de 
 
 ## Límites
 
-- Estas compuertas comprueban el formato y unas reglas fijas. No predicen posicionamiento, citas ni experiencia de usuario, y no revisan Open Graph ni otras etiquetas para redes sociales.
+- Estas compuertas comprueban el formato y unas reglas fijas. No predicen posicionamiento, citas ni experiencia de usuario, y solo `link-preview` lee Open Graph: las cuatro etiquetas que usa WhatsApp.
 - El HTML se lee con `parse5`, que sigue el estándar de HTML, y los scripts no se ejecutan: el texto dentro de un `<script>` o de un comentario no es parte de la página, y tampoco lo que añadiría un script.
 - `seo-gate` comprueba las imágenes y los títulos dentro de un `<select>`, porque Chrome actual los muestra; `a11y-gate` no los ve.
 - `a11y-gate` corre en jsdom, que no tiene motor de maquetación: allí el contraste de color está desactivado y otras reglas que necesitan renderizado pueden no avisar de nada (usa `contrast` para pares de colores conocidos y un navegador real para el resto), y no sustituye la revisión manual con teclado y lector de pantalla.
