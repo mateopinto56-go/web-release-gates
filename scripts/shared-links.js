@@ -26,4 +26,4 @@ const read = (await each([...sites.values()], check)).filter(Boolean);
 const count = (test) => read.filter((problems) => problems.some(test)).length;
 const picture = count((p) => p.rule === "og:image"), none = count((p) => p.rule === "og:image" && p.message.startsWith("missing"));
 console.log(`${new Date().toISOString().slice(0, 10)}: ${sites.size} sites, ${read.length} pages read, ${count(() => true)} with something to correct`);
-console.log(`${picture} with a problem in the picture: ${none} have no og:image, and ${picture - none} have one that WhatsApp's list does not accept`);
+console.log(`${picture} with a problem in the picture: ${none} have no og:image, and ${picture - none} have one that does not load or that WhatsApp's list does not accept`);
