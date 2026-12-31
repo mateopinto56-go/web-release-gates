@@ -8,8 +8,10 @@ What changed in each release, newest first. Versions follow [Semantic Versioning
 - With a folder, `seo-gate` gives a warning when it checked no page because of `noindex`. It happens when a site is published with the setting of its test copy.
 - Both warnings go to the error output. They do not change the exit code or `--json`.
 - A page with several `<meta name="robots">` counts as `noindex` when any of them says it, as search engines do. Only the first was read, so `seo-gate` checked that page and `llms-txt` put it in the list.
+- `a11y-gate` reads a page whose styles say `border: inherit`, or `border-left: 1px solid var(--line)`, next to another border property. On some of those it stopped with `Cannot create property 'border-width' on string`.
 - New: [the page to check a link, in Spanish](https://mateopinto56-go.github.io/web-release-gates/link-preview/es/).
 - New: [why a site is not in Google](https://mateopinto56-go.github.io/web-release-gates/no-aparece-en-google/), a page in Spanish that also reads the HTML you paste.
+- New: [how many of the most visited sites in Colombia have a problem with the picture that WhatsApp shows](https://mateopinto56-go.github.io/web-release-gates/estudio-colombia/), a study in Spanish with its data and its method.
 - The pages to try a tool select their example at the first click, and say so when what you paste is not HTML.
 - `node scripts/shared-links.js FILE` counts the domains of a list, one in each line, instead of the pages that people were sharing that day.
 

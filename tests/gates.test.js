@@ -492,4 +492,8 @@ test("a11y-gate reads a page where a border that inherits or uses var() is next 
   // without quotes, the value ends at the space: the alt after it stays
   const found = await auditA11y('<!doctype html><html lang="en"><title>x</title><main><h1>x</h1><img style=border:inherit alt=Logo src=a.png><img style=border-top:var(--x) alt=Logo src=a.png></main>');
   assert.deepEqual([...found].map((v) => v.id), []);
+  // a text written so that looking for the borders never ends
+  const start = performance.now();
+  await auditA11y(`<!doctype html><html lang="en"><title>x</title><main><h1>x</h1><p>border:${" ".repeat(150)}${"var(".repeat(37)}${" ".repeat(20000)}= ${"border:var(".repeat(2000)}</p></main>`);
+  assert.ok(performance.now() - start < 10000);
 });
