@@ -34,6 +34,8 @@ npx -y --allow-git=root --package=github:mateopinto56-go/web-release-gates link-
 
 Or [paste your page in the browser](https://mateopinto56-go.github.io/web-release-gates/link-preview/). It also reads a folder before you publish it, and measures the pictures that are in it. It leaves out the 404 page and the pages that only send you to another address.
 
+It happens a lot. On 31 December 2026 we gave it the pages that people were sharing on Hacker News, one for each site. It could read 307, and 110 of them had a problem with the picture: 77 had no `og:image`, and 33 had one that does not load or that the list does not accept, for example because it weighs too much. To count them again, run `npm ci && node scripts/shared-links.js` in a copy of this repository.
+
 ## It found problems in our own pages
 
 On 30 December 2026 we gave `seo-gate` our own 19 pages, and 17 failed. This is one of them, [the page of media-qa](https://mateopinto56-go.github.io/media-qa/), before and after:

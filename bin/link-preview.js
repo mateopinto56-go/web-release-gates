@@ -9,7 +9,7 @@ import { main, readArgs } from "../lib/args.js";
 import { notIndexed } from "../lib/rules.js";
 import { readPages } from "../lib/html.js";
 import { checkImage, checkShare, isAbsolute } from "../lib/share.js";
-import { fetchPage } from "./seo-gate.js";
+import { fetchPage, get } from "./seo-gate.js";
 
 const USAGE = "usage: link-preview DIR|URL [--json]";
 const plain = (path) => { try { return decodeURIComponent(path).normalize("NFC"); } catch { return path; } };
@@ -33,7 +33,7 @@ function localPicture(dir, page, address) {
 }
 
 async function fetchPicture(address) {
-  const res = await fetch(address, { signal: AbortSignal.timeout(30_000) });
+  const res = await get(address);
   const type = res.headers.get("content-type") ?? "";
   if (res.ok && /^image\//i.test(type)) return new Uint8Array(await res.arrayBuffer());
   await res.body?.cancel();

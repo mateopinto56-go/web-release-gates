@@ -83,6 +83,10 @@ test("whole pictures made by other programs are not taken for cut ones", () => {
   assert.deepEqual(checkImage(readFileSync(join(ROOT, "docs/seo-gate.webp"))).problems.filter((p) => /cut short/.test(p.message)), []);
   const jpeg = Uint8Array.from([0xff, 0xd8, 0xff, 0xc0, 0, 11, 8, 2, 0x76, 4, 0xb0, 1, 1, 0x11, 0, 0xff, 0xda, 0, 8, 1, 2, 3, 0xff, 0xd9]);
   assert.deepEqual(checkImage(jpeg), { problems: [], measured: true });
+  // A photo from a camera: a small JPEG, whole, inside its first segment.
+  const camera = Uint8Array.from([0xff, 0xd8, 0xff, 0xe1, 0, 13, 0xff, 0xd8, 0xff, 0xda, 0, 2, 1, 2, 3, 0xff, 0xd9, ...jpeg.subarray(2)]);
+  assert.deepEqual(checkImage(camera), { problems: [], measured: true });
+  for (const end of [30, camera.length - 2]) assert.match(checkImage(camera.subarray(0, end)).problems[0]?.message ?? "", /cut short/, `cut at ${end}`);
 });
 
 test("a page whose og:url is another page's address: the picture is not measured, and that is said", async () => {
@@ -112,6 +116,8 @@ test("the 404 page is not shared, so it is not checked", async () => {
 test("an address: the picture is downloaded and measured", async (t) => {
   const server = createServer((q, s) => {
     const own = `http://${q.headers.host}`;
+    // some servers turn away a program that does not say its name
+    if (!q.headers["user-agent"].startsWith("web-release-gates ")) { s.statusCode = 403; return s.end("no"); }
     if (q.url === "/og.png") { s.setHeader("content-type", "image/png"); return s.end(png(1200, 630)); }
     if (q.url === "/gone.png") { s.statusCode = 404; return s.end("no"); }
     s.setHeader("content-type", "text/html");

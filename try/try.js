@@ -11,3 +11,4 @@ form.addEventListener("submit", (e) => {
   out.textContent = why ? `SKIPPED: ${why === "noindex" ? "the page asks not to be indexed (noindex)" : "the page only sends visitors to another address (meta refresh)"}`
     : problems.length ? [...problems.map((p) => `FAIL [${p.rule}] ${p.message}`), `${problems.length} problem(s)`].join("\n") : "OK: no problems found";
 });
+form.requestSubmit(); // the example is checked at once, so the answer is there to see

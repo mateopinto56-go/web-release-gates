@@ -28,6 +28,7 @@ const PAGES = {
   "/noindex": [200, "text/html", file("before").toString().replace("<title>", '<meta name="robots" content="noindex"><title>')],
   "/jump": [200, "text/html", '<!doctype html><title>Moved</title><meta http-equiv="refresh" content="0; url=/good">'],
   "/data": [200, "application/json", "{}"],
+  "/private": [403, "text/html", file("after")],
 };
 const server = createServer((req, res) => {
   const [status, type, body, more] = PAGES[req.url] ?? [404, "text/html", file("after")];
@@ -86,11 +87,11 @@ test("an address that gives no page is exit 2 with the reason, never a pass", as
   await new Promise((ready) => closed.listen(0, "127.0.0.1", ready));
   const { port } = closed.address();
   await new Promise((done) => closed.close(done));
-  for (const [address, reason] of [[base + "/none", /answered 404/], [base + "/jump", /sends the browser to another address/], [base + "/data", /not an HTML page \(application\/json\)/], [`http://127.0.0.1:${port}/`, /ECONNREFUSED/], ["https://", /Invalid URL/]]) {
+  for (const [address, reason] of [[base + "/none", /answered 404$/], [base + "/private", /answered 403\. It may turn programs away: give the folder of the site instead$/], [base + "/jump", /sends the browser to another address/], [base + "/data", /not an HTML page \(application\/json\)/], [`http://127.0.0.1:${port}/`, /ECONNREFUSED/], ["https://", /Invalid URL/]]) {
     const r = await gate(address);
     assert.deepEqual([r.status, r.stdout], [2, ""], address);
     assert.ok(r.stderr.startsWith(`cannot read ${address}: `), r.stderr);
-    assert.match(r.stderr, reason);
+    assert.match(r.stderr.trim(), reason);
     assert.equal(r.stderr.trim().split("\n").length, 1, r.stderr);
   }
 });
