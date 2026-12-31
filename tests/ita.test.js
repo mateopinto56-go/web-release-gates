@@ -69,6 +69,8 @@ test("what could run or call another site is taken out of the copy, and the page
   assert.equal(pasted.querySelectorAll("script, base, link, meta").length, 4);
   const shadow = root(page('<div><template shadowrootmode="open"><link rel="preconnect" href="https://example.com"><template><script>1</script></template><p>Hola</p></template></div>'));
   assert.equal(clean(shadow).querySelector("div").innerHTML, '<template shadowrootmode="open"><template></template><p>Hola</p></template>');
+  const inside = root(page('<iframe title="Mapa" srcdoc="<link rel=preconnect href=https://example.com>"></iframe>'));
+  assert.equal(clean(inside).querySelector("body").innerHTML, '<iframe title="Mapa"></iframe>');
 });
 
 test("our policy goes before the page, also when a form in it takes the name of the head", () => {

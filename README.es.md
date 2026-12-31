@@ -50,7 +50,7 @@ La Procuraduría les hace cada año a las entidades públicas de Colombia nueve 
 
 Usa axe-core, como `a11y-gate`, y añade seis comprobaciones: el idioma que declara la página, los videos, los documentos, el buscador, si se recarga sola y si algo puede sonar solo.
 
-El 31 de diciembre de 2026 revisamos así las portadas `.gov.co` que hay entre esas mismas 1.000, que son 232. Pudimos leer 162, y 142 tenían algo que corregir en el código: 77 con enlaces sin texto, 65 con títulos que se saltan un nivel y 39 que no dejan ampliar en el celular. Las otras 70 no cuentan: 60 no se dejaron leer, 7 te mandan a otra dirección, piden comprobar que eres una persona o están casi vacías, y con 3 el programa no pudo. Como no se leen los estilos, alguno de esos errores puede estar en algo que no se ve.
+El 31 de diciembre de 2026 revisamos así las portadas `.gov.co` que hay entre esas mismas 1.000, que son 232. Pudimos leer 162, y 142 tenían algo que corregir en el código: 77 con enlaces sin texto, 65 con títulos que se saltan un nivel y 39 que no dejan ampliar en el celular. Las otras 70 no cuentan: 60 no se dejaron leer, 7 te mandan a otra dirección, piden comprobar que eres una persona o están casi vacías, y con 3 el programa no pudo. Como no se leen los archivos de estilos, alguno de esos errores puede estar en algo que no se ve.
 
 ## Encontró fallos en nuestras propias páginas
 

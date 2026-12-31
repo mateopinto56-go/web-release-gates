@@ -115,6 +115,7 @@ export function clean(root) {
   const copy = root.cloneNode(true);
   const sweep = (part) => {
     for (const e of part.querySelectorAll("script, noscript, base, link, meta[http-equiv]")) e.remove();
+    for (const e of part.querySelectorAll("[srcdoc]")) e.removeAttribute("srcdoc"); // a page inside the page, with links of its own
     for (const t of part.querySelectorAll("template")) if (t.content) sweep(t.content); // with shadowrootmode, what it has inside is on the page; in an <svg> it is only a name
   };
   sweep(copy);
