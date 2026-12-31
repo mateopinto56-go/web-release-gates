@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // What link-preview says about the pages that people share today: the top and the best stories of Hacker News, one for each site.
 // It names no site. The figures in the README come from here: node scripts/shared-links.js
+// With a file of domains, one on each line, it reads their front pages instead: node scripts/shared-links.js domains.txt
 import { execFile } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { get } from "../bin/seo-gate.js";
 
@@ -17,13 +19,20 @@ const check = (address) => new Promise((done) => {
   execFile("node", [TOOL, address, "--json"], { maxBuffer: 1e8 }, (error, out) => done(error?.code === 2 ? null : JSON.parse(out).problems));
 });
 
-const ids = [...new Set([...await list("topstories"), ...await list("beststories")])];
-const sites = new Map();
-for (const story of await each(ids, (id) => list(`item/${id}`))) {
-  if (URL.canParse(story?.url)) sites.set(new URL(story.url).host.replace(/^www\./, ""), story.url);
+async function shared() {
+  const ids = [...new Set([...await list("topstories"), ...await list("beststories")])];
+  const sites = new Map();
+  for (const story of await each(ids, (id) => list(`item/${id}`))) {
+    if (URL.canParse(story?.url)) sites.set(new URL(story.url).host.replace(/^www\./, ""), story.url);
+  }
+  return [...sites.values()];
 }
-const read = (await each([...sites.values()], check)).filter(Boolean);
+const [file] = process.argv.slice(2);
+const sites = file ? readFileSync(file, "utf8").split(/\s+/).filter(Boolean) : await shared();
+// some domains only answer with www in front
+const front = async (domain) => await check(`https://${domain}/`) ?? check(`https://www.${domain}/`);
+const read = (await each(sites, file ? front : check)).filter(Boolean);
 const count = (test) => read.filter((problems) => problems.some(test)).length;
 const picture = count((p) => p.rule === "og:image"), none = count((p) => p.rule === "og:image" && p.message.startsWith("missing"));
-console.log(`${new Date().toISOString().slice(0, 10)}: ${sites.size} sites, ${read.length} pages read, ${count(() => true)} with something to correct`);
+console.log(`${new Date().toISOString().slice(0, 10)}: ${sites.length} sites, ${read.length} pages read, ${count(() => true)} with something to correct`);
 console.log(`${picture} with a problem in the picture: ${none} have no og:image, and ${picture - none} have one that does not load or that WhatsApp's list does not accept`);

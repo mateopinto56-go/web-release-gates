@@ -36,6 +36,8 @@ O [pega tu página en el navegador](https://mateopinto56-go.github.io/web-releas
 
 Pasa mucho. El 31 de diciembre de 2026 le dimos las páginas que la gente estaba compartiendo en Hacker News, una por sitio. Pudo leer 307, y 110 tenían un problema con la imagen: 77 no tenían `og:image`, y 33 tenían una que no carga o que la lista no admite, por ejemplo porque pesa demasiado. Para volver a contarlas, corre `npm ci && node scripts/shared-links.js` en una copia de este repositorio.
 
+Ese mismo día leyó la portada de 1.000 webs colombianas, y pudo leer 733. En 523 había un problema con la imagen: 404 no tenían `og:image`, y 119 tenían una que no carga o que la lista no admite. Son las 1.000 primeras de [esta lista de Tranco](https://tranco-list.eu/list/WNVV9) que terminan en `.com.co`, `.gov.co`, `.edu.co`, `.org.co`, `.net.co` o `.mil.co`. Para volver a contarlas, guarda los dominios en un archivo, uno por línea, y corre `node scripts/shared-links.js dominios.txt`. Las pedimos otra vez con el nombre que usa WhatsApp y salió casi lo mismo: 409 sin `og:image`, en vez de 411, de las 739 que contestaron las dos veces.
+
 ## Encontró fallos en nuestras propias páginas
 
 El 30 de diciembre de 2026 le dimos a `seo-gate` nuestras 19 páginas, y 17 no pasaron. Esta es una de ellas, [la de media-qa](https://mateopinto56-go.github.io/media-qa/), antes y después:

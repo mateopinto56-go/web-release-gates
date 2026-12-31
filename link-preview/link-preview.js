@@ -21,7 +21,7 @@ $("form").addEventListener("submit", async (e) => {
   $("d").textContent = says("og:description");
   $("u").textContent = URL.canParse(says("og:url")) ? new URL(says("og:url")).host : "";
   $("card").hidden = false;
-  out.textContent = problems.length ? [...problems.map((p) => `${say("FAIL")} [${p.rule}] ${say(p.message)}`), `${problems.length} ${say("problem(s)")}`].join("\n")
+  out.textContent = problems.length ? [...problems.map((p) => `${say(`FAIL [${p.rule}]`)} ${say(p.message)}`), `${problems.length} ${say("problem(s)")}`].join("\n")
     : say("OK: the four tags are right") + (!file ? say(". Add the picture to check its size") : picture.measured ? say(", and the picture too") : say(". This page does not read the size of that kind of picture: it must be 300 pixels wide or more"));
 });
 $("form").requestSubmit(); // the example is checked at once, so the card and the answer are there to see

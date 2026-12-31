@@ -29,6 +29,6 @@ test("the page in Spanish says in Spanish everything that lib/share.js can answe
 
 test("the page in Spanish says in Spanish what link-preview.js writes by itself", () => {
   const written = [...read("link-preview/link-preview.js").matchAll(/say\("([^"]+)"\)/g)].map((m) => m[1]);
-  assert.ok(written.length > 8);
-  for (const text of written) assert.notEqual(say(text), text);
+  assert.ok(written.length > 7);
+  for (const text of [...written, ...SHARE_TAGS.map((tag) => `FAIL [${tag}]`)]) assert.notEqual(say(text), text);
 });
