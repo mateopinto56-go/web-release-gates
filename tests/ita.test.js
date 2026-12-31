@@ -1,21 +1,39 @@
 // The page in Spanish for the nine questions about accessibility of the ITA.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import axe from "axe-core";
 import { JSDOM } from "jsdom";
-import { clean, facts, framed, leftOut, questions, report, rules } from "../accesibilidad-ita/questions.js";
+import { framed, leftOut, questions, report, rules } from "../accesibilidad-ita/questions.js";
 
 const page = (body, html = 'lang="es"', head = "<title>Alcaldía</title>") => `<!doctype html><html ${html}><head>${head}</head><body>${body}</body></html>`;
 const root = (html) => new JSDOM(html).window.document.documentElement;
 const good = '<main><h1>Paga tu predial</h1><input type="search" aria-label="Buscar"></main>';
-async function check(html) {
-  const pasted = root(html);
-  const { window } = new JSDOM(clean(pasted).outerHTML, { runScripts: "outside-only", pretendToBeVisual: true });
+const inside = readFileSync(new URL("../accesibilidad-ita/inside.js", import.meta.url), "utf8");
+// The frame, with its own script. Here the page around it is the frame itself, so window is also its parent
+function frame() {
+  const { window } = new JSDOM(framed("https://here/"), { runScripts: "outside-only", pretendToBeVisual: true });
+  window.eval(inside);
+  const send = (html, source = window) => window.dispatchEvent(new window.MessageEvent("message", { source, data: { html, ids: Object.keys(rules) } }));
+  return { window, send };
+}
+const { window: { facts: read, clean } } = frame(), facts = (root) => structuredClone(read(root));
+// What the frame answers. look() sees its page before it closes, because jsdom empties it then
+async function check(html, look = () => {}) {
+  const { window, send } = frame();
   window.eval(axe.source);
-  for (const m of window.document.querySelectorAll("marquee")) m.style.setProperty("overflow", "visible", "important"); // jsdom hides it, as lib/axe.js says; browsers do not
-  const { violations } = await window.axe.run({ runOnly: { type: "rule", values: Object.keys(rules) }, iframes: false, preload: false });
+  const { run } = window.axe;
+  window.axe.run = (options) => {
+    for (const m of window.document.querySelectorAll("marquee")) m.style.setProperty("overflow", "visible", "important"); // jsdom hides it, as lib/axe.js says; browsers do not
+    return run(options);
+  };
+  const got = new Promise((done) => window.addEventListener("message", (e) => { if (e.source !== window) done(structuredClone(e.data)); }));
+  send(html);
+  const data = await got;
+  assert.equal(data.error, undefined);
+  look(window.document);
   window.close();
-  return report(violations, pasted);
+  return report(data);
 }
 const wrong = (all) => all.filter((q) => q.fix.length).map((q) => q.letter).join("");
 
@@ -63,22 +81,52 @@ test("what only a person can judge is counted and not called a fault", () => {
   assert.deepEqual(facts(root(page(`${good}<audio autoplay controls src="a.mp3"></audio>`))), []); // it has a button to stop it
 });
 
-test("what could run or call another site is taken out of the copy, and the page keeps the rest", () => {
+test("what could run or call another site is taken out of the page, and it keeps the rest", () => {
   const pasted = root(page('<script>1</script><noscript><img src="a.gif"></noscript><p>Hola</p>', 'lang="es"', '<base href="https://example.com/"><link rel="preconnect" href="https://example.com"><meta http-equiv="refresh" content="0"><title>A</title>'));
   assert.equal(clean(pasted).outerHTML, '<html lang="es"><head><title>A</title></head><body><p>Hola</p></body></html>');
-  assert.equal(pasted.querySelectorAll("script, base, link, meta").length, 4);
-  const shadow = root(page('<div><template shadowrootmode="open"><link rel="preconnect" href="https://example.com"><template><script>1</script></template><p>Hola</p></template></div>'));
-  assert.equal(clean(shadow).querySelector("div").innerHTML, '<template shadowrootmode="open"><template></template><p>Hola</p></template>');
-  const inside = root(page('<iframe title="Mapa" srcdoc="<link rel=preconnect href=https://example.com>"></iframe>'));
-  assert.equal(clean(inside).querySelector("body").innerHTML, '<iframe title="Mapa"></iframe>');
+  const inner = root(page('<iframe title="Mapa" srcdoc="<link rel=preconnect href=https://example.com>"></iframe>'));
+  assert.equal(clean(inner).querySelector("body").innerHTML, '<iframe title="Mapa"></iframe>');
 });
 
-test("our policy goes before the page, also when a form in it takes the name of the head", () => {
-  const html = framed(root(page('<form name="head"></form><form name="documentElement"></form><img src="https://example.com/a.png">')), "https://here/");
-  assert.ok(html.startsWith('<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src https://here/">'));
-  const { document } = new JSDOM(html).window;
-  assert.equal(document.querySelector("head").firstElementChild.httpEquiv, "Content-Security-Policy");
-  assert.equal(document.querySelector("html").lang, "es");
+test("a <template> with shadowrootmode is part of the page, as in a browser, and it is cleaned too", async () => {
+  const pasted = page(`${good}<div><template shadowrootmode="Open"><link rel="preconnect" href="https://example.com"><template><script>1</script></template><p><template shadowrootmode="open"><base href="/x"><img src="a.jpg"></template></p></template><template shadowrootmode="open"></template></div>`);
+  assert.equal(wrong(await check(pasted, (document) => {
+    const div = document.querySelector("div");
+    assert.equal(div.shadowRoot.innerHTML, "<template></template><p></p>");
+    assert.equal(div.shadowRoot.querySelector("p").shadowRoot.innerHTML, '<img src="a.jpg">');
+    assert.equal(div.innerHTML, '<template shadowrootmode="open"></template>'); // an element has only one, and the second stays as it was
+  })), "a");
+  assert.equal(wrong(await check(pasted.replace('"Open"', '"closed"'))), ""); // nobody can look inside this one, axe-core neither
+});
+
+for (const [name, tag, html] of [
+  ["a form inside a form", "link", '<form><math><mtext></form><form><mglyph><style></math><link rel="preconnect" href="https://example.com">'],
+  ["a table inside a formula", "meta", '<math><mtext><table><mglyph><style></math><meta http-equiv="refresh" content="0; url=https://example.com">'],
+  ["a table and another tag", "link", '<math><mi><table><malignmark><xmp></math><link rel="dns-prefetch" href="https://example.com">'],
+]) test(`${name}: what changes when HTML is written and read again does not reach the page`, async () => {
+  const pasted = page(good + html);
+  assert.ok(root(clean(root(pasted)).outerHTML).querySelector(tag)); // written and read again, it comes back
+  await check(pasted, (document) => {
+    assert.ok(document.querySelector("h1"));
+    assert.equal(document.querySelector("script, base, link, meta"), null);
+  });
+});
+
+test("the frame only reads what the page around it sends", () => {
+  const { window, send } = frame(), { window: other } = new JSDOM("", { url: "https://example.com/" });
+  for (const source of [null, other]) send(page(good), source);
+  assert.equal(window.document.querySelector("h1"), null);
+  send(page(good));
+  assert.ok(window.document.querySelector("h1"));
+});
+
+test("our policy is in the frame before anything that was pasted, which cannot take the name of its parts", async () => {
+  assert.ok(framed("https://here/").startsWith('<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src https://here/">'));
+  const all = await check(page('<form name="head"></form><form name="documentElement"></form><form name="body"></form><img src="https://example.com/a.png">'), (document) => {
+    assert.equal(document.querySelector("head").firstElementChild.localName, "style"); // ours goes first, so its layer wins
+    assert.equal(document.querySelector("html").lang, "es");
+  });
+  assert.match(wrong(all), /^a/);
 });
 
 test("an odd page is read too, and a page hidden in its own tag", async () => {
