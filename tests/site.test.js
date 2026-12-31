@@ -88,6 +88,30 @@ test("a site below a path has its own sitemap, and the pages of the other sites 
   assert.equal((await gate(base, "--site")).stdout, "OK: 1 page(s) checked\n");
 });
 
+// Four ways to say OK without reading the site.
+test("a home page that sends you to one language does not hide the others", async () => {
+  const { base } = await serve((base) => ({
+    "/": [302, { location: "/en/" }, ""], "/en/": page("everything"), "/es/": page("todo", "x"),
+    "/sitemap.xml": index(`${base}/en/sitemap.xml`, `${base}/es/sitemap.xml`), "/en/sitemap.xml": map(`${base}/en/`), "/es/sitemap.xml": map(`${base}/es/`),
+  }));
+  for (const address of [base, `${base}/`]) assert.match((await gate(address, "--site")).stdout, /FAIL \/es\/ \[title-length\][\s\S]*in 2 page/, address);
+});
+
+test("the addresses of other sites do not use up the 200 pages, and a warning says how many there are", async () => {
+  const { base } = await serve((base) => ({ "/": page("everything"), "/bread": page("bread"), "/sitemap.xml": index(`${base}/away.xml`, `${base}/ours.xml`), "/away.xml": map(...Array.from({ length: 9 }, (_, i) => `https://example.invalid/${i}`)), "/ours.xml": map(`${base}/`, `${base}/bread`) }));
+  assert.deepEqual(await gate(base, "--site", "--max", "5"), { status: 0, stdout: "OK: 2 page(s) checked\n", stderr: "warning: 9 addresses of other sites in the sitemap were not read\n" });
+});
+
+test("a sitemap whose names have a prefix is read, and a feed gets a warning", async () => {
+  const { base } = await serve((base) => ({ "/": page("everything"), "/bread": page("bread"), "/robots.txt": `Sitemap: ${base}/feed.xml\nSitemap: ${base}/ours.xml`, "/feed.xml": `<rss version="2.0"><channel><item><link>${base}/news</link></item></channel></rss>`, "/ours.xml": map(`${base}/`, `${base}/bread`).replace("<urlset xmlns=", "<sm:urlset xmlns:sm=").replace("</urlset>", "</sm:urlset>").replace(/<(\/?)(url|loc)>/g, "<$1sm:$2>") }));
+  assert.deepEqual(await gate(base, "--site"), { status: 0, stdout: "OK: 2 page(s) checked\n", stderr: "warning: /feed.xml is a feed, RSS or Atom, and its pages were not read\n" });
+});
+
+test("a sitemap that opens no page of the site is exit 2, not OK with 0 pages", async () => {
+  const { base } = await serve((base) => ({ "/": page("everything"), "/menu.pdf": [200, { "content-type": "application/pdf" }, "%PDF"], "/away": [302, { location: `${base.replace("127.0.0.1", "localhost")}/` }, ""], "/sitemap.xml": map(`${base}/menu.pdf`, `${base}/away`) }));
+  assert.deepEqual(await gate(base, "--site"), { status: 2, stdout: "", stderr: `cannot read ${base}: no address in its sitemap opens a page of this site. Give the folder of the site instead\n` });
+});
+
 test("a file of the site that is cut short is one that cannot be read", async () => {
   const cut = (text) => [200, { "content-length": text.length + 99, connection: "close" }, text];
   const { base } = await serve((base) => ({ "/": page("everything"), "/robots.txt": cut("Sitemap: /a.xml"), "/sitemap.xml": index(`${base}/good.xml`, `${base}/cut.xml`), "/good.xml": map(`${base}/`), "/cut.xml": cut(map(`${base}/bread`)) }));
@@ -110,7 +134,7 @@ test("a sitemap with 50,000 addresses, the most it can have, is read in seconds"
 
 test("a site that cannot be read whole is exit 2 with the reason, never a pass", async () => {
   const { base } = await serve((base) => ({ "/": page("everything"), "/sitemap.xml": page("not a sitemap"), "/empty/": page("empty"), "/empty/sitemap.xml": map(), "/busy/": page("busy"), "/busy/sitemap.xml": map(`${base}/busy/`, `${base}/busy/2`), "/busy/2": [429, {}, "slow down"] }));
-  for (const [path, reason] of [["/", "no page found in its sitemap: /sitemap.xml cannot be read, or it is not a sitemap. Give the folder of the site instead"], ["/empty/", `no page found in its sitemap: ${base}/empty/sitemap.xml is empty. Give the folder of the site instead`], ["/busy/", "the server answered 429: it asks for fewer requests. Give the folder of the site instead"], ["/none", "the server answered 404"]])
+  for (const [path, reason] of [["/", "no page found in its sitemap: /sitemap.xml cannot be read, or it is not a sitemap. Give the folder of the site instead"], ["/empty/", `no page found in its sitemap: ${base}/empty/sitemap.xml gave none. Give the folder of the site instead`], ["/busy/", "the server answered 429: it asks for fewer requests. Give the folder of the site instead"], ["/none", "the server answered 404"]])
     assert.deepEqual(await gate(base + path, "--site"), { status: 2, stdout: "", stderr: `cannot read ${base + path}: ${reason}\n` });
 });
 
