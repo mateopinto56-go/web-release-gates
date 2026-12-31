@@ -1,0 +1,100 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { spawn } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { ROOT, mkdtempSync } from "./tmp.js";
+import { imageSize } from "../lib/share.js";
+
+const run = (...args) => new Promise((done) => {
+  const p = spawn(process.execPath, [join(ROOT, "bin/link-preview.js"), ...args]);
+  let out = "";
+  for (const s of [p.stdout, p.stderr]) s.on("data", (d) => { out += d; });
+  p.on("close", (code) => done({ code, out }));
+});
+const tmp = () => mkdtempSync(join(tmpdir(), "wrg-"));
+const png = (w, h, bytes = 100) => {
+  const b = Buffer.alloc(bytes);
+  b.write("\x89PNG\r\n\x1a\n", "latin1"); b.writeUInt32BE(13, 8); b.write("IHDR", 12); b.writeUInt32BE(w, 16); b.writeUInt32BE(h, 20);
+  return b;
+};
+const tags = (over = {}) => Object.entries({ "og:title": "A", "og:description": "B", "og:url": "https://site.test/docs/", "og:image": "https://site.test/docs/og.png", ...over })
+  .map(([k, v]) => (v === null ? "" : `<meta property="${k}" content="${v}">`)).join("");
+const page = (head, body = "") => `<!doctype html><html lang="en"><head><title>A</title>${head}</head><body>${body}</body></html>`;
+const site = (html, files = {}) => {
+  const dir = tmp();
+  writeFileSync(join(dir, "index.html"), html);
+  for (const [name, data] of Object.entries(files)) { mkdirSync(join(dir, name, ".."), { recursive: true }); writeFileSync(join(dir, name), data); }
+  return dir;
+};
+
+test("a page with the four tags and a good picture passes, below a path too", async () => {
+  const r = await run(site(page(tags()), { "og.png": png(1200, 630) }));
+  assert.deepEqual([r.code, r.out], [0, "OK: 1 page(s) checked\n"]);
+});
+
+for (const [name, head, body, files, says] of [
+  ["a missing tag", tags({ "og:url": null }), "", { "og.png": png(1200, 630) }, '[og:url] missing <meta property="og:url">'],
+  ["an empty tag", tags({ "og:title": "" }), "", { "og.png": png(1200, 630) }, "[og:title] it is there, but empty"],
+  ["name= instead of property=", tags({ "og:title": null }) + '<meta name="og:title" content="A">', "", { "og.png": png(1200, 630) }, '[og:title] written as name="og:title"'],
+  ["a tag in the body", tags({ "og:title": null }), '<p>x</p><meta property="og:title" content="A">', { "og.png": png(1200, 630) }, "[og:title] it is outside <head>"],
+  ["tags after the first 300 KB", `<style>${"a{}".repeat(100_000)}</style>${tags()}`, "", { "og.png": png(1200, 630) }, "[og:image] it comes 301 KB into the page: WhatsApp reads the first 300 KB"],
+  ["a relative address", tags({ "og:image": "/og.png" }), "", { "og.png": png(1200, 630) }, '"/og.png" is not a whole address'],
+  ["a picture that is not in the folder", tags(), "", {}, '"https://site.test/docs/og.png" is not in the folder'],
+  ["a heavy picture", tags(), "", { "og.png": png(1200, 630, 600_000) }, "the picture weighs 600 KB: it must be under 600 KB"],
+  ["a narrow picture", tags(), "", { "og.png": png(299, 299) }, "the picture is 299 pixels wide"],
+  ["a very wide picture", tags(), "", { "og.png": png(1201, 300) }, "at most 4 times as wide"],
+]) test(`fails on ${name}`, async () => {
+  const r = await run(site(page(head, body), files));
+  assert.equal(r.code, 1); assert.ok(r.out.includes(says), r.out);
+});
+
+test("a picture on another site is named, not judged", async () => {
+  const r = await run(site(page(tags({ "og:image": "https://cdn.test/og.png" }))), "--json");
+  assert.deepEqual([r.code, JSON.parse(r.out)], [0, { pages: 1, notMeasured: ["https://cdn.test/og.png"], problems: [] }]);
+});
+
+test("the 404 page is not shared, so it is not checked", async () => {
+  const r = await run(site(page(tags()), { "og.png": png(1200, 630), "404.html": page("") }));
+  assert.equal(r.out, "OK: 1 page(s) checked\n");
+});
+
+test("an address: the picture is downloaded and measured", async (t) => {
+  const server = createServer((q, s) => {
+    const own = `http://${q.headers.host}`;
+    if (q.url === "/og.png") { s.setHeader("content-type", "image/png"); return s.end(png(1200, 630)); }
+    if (q.url === "/gone.png") { s.statusCode = 404; return s.end("no"); }
+    s.setHeader("content-type", "text/html");
+    s.end(q.url === "/text" ? page(tags({ "og:image": `${own}/` })) : page(tags({ "og:image": own + (q.url === "/bad" ? "/gone.png" : "/og.png") })));
+  });
+  await new Promise((r) => { server.listen(0, "127.0.0.1", r); });
+  t.after(() => server.close());
+  const at = `http://127.0.0.1:${server.address().port}`;
+  const [good, bad, text] = await Promise.all([run(`${at}/`), run(`${at}/bad`), run(`${at}/text`)]);
+  assert.equal(good.code, 0, good.out);
+  assert.equal(bad.code, 1); assert.match(bad.out, /the server answered 404/);
+  assert.equal(text.code, 1); assert.match(text.out, /does not answer with a picture \(text\/html\)/);
+});
+
+test("no argument, a folder that is not there, a folder without pages: exit 2", async () => {
+  const all = await Promise.all([run(), run("nowhere"), run(tmp())]);
+  assert.deepEqual(all.map((r) => r.code), [2, 2, 2]);
+});
+
+test("reads the size of the four formats, and nothing from a file cut short", () => {
+  const bytes = (...b) => Uint8Array.from(b);
+  assert.deepEqual(imageSize(png(7, 9)), { width: 7, height: 9 });
+  assert.deepEqual(imageSize(bytes(...Buffer.from("GIF89a"), 7, 0, 9, 0)), { width: 7, height: 9 });
+  assert.deepEqual(imageSize(bytes(0xff, 0xd8, 0xff, 0xe0, 0, 4, 0, 0, 0xff, 0xff, 0xc2, 0, 11, 8, 0, 9, 0, 7, 3)), { width: 7, height: 9 });
+  const riff = (kind, ...rest) => bytes(...Buffer.from(`RIFF\0\0\0\0WEBP${kind}\0\0\0\0`), ...rest);
+  assert.deepEqual(imageSize(riff("VP8X", 0, 0, 0, 0, 6, 0, 0, 8, 0, 0)), { width: 7, height: 9 });
+  assert.deepEqual(imageSize(riff("VP8L", 0x2f, 6, 0, 2, 0)), { width: 7, height: 9 });
+  assert.deepEqual(imageSize(riff("VP8 ", 0, 0, 0, 0x9d, 1, 0x2a, 7, 0, 9, 0)), { width: 7, height: 9 });
+  assert.equal(imageSize(png(7, 9).subarray(0, 18)), null);
+  assert.equal(imageSize(bytes(0xff, 0xd8, 0xff, 0xe0)), null);
+  // the repository's own pictures, made by other programs
+  assert.ok(imageSize(readFileSync(join(ROOT, "docs/seo-gate.webp"))).width > 100);
+  assert.ok(imageSize(readFileSync(join(ROOT, "docs/demo.gif"))).width > 100);
+});

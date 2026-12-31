@@ -24,6 +24,16 @@ Solo lee, y sale con 1 si alguna página tiene un problema. No ejecuta scripts. 
 
 O [pega una página en el navegador](https://mateopinto56-go.github.io/web-release-gates/try/) (en inglés), sin instalar nada. La página de la imagen está en `examples/before`, y la corregida, en `examples/after`. La foto del pan es [de Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bread_at_L%27Appartement_4F.jpg), CC0.
 
+## ¿Tu enlace sale sin imagen en WhatsApp?
+
+`link-preview` compara una página con [la lista que publica Meta](https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/): las cuatro etiquetas `og:` dentro de `<head>` y en los primeros 300 KB, y una imagen con la dirección entera, de menos de 600 KB, de 300 píxeles de ancho o más y como mucho 4 veces más ancha que alta.
+
+```sh
+npx -y --allow-git=root --package=github:mateopinto56-go/web-release-gates link-preview https://mateopinto56-go.github.io/web-release-gates/bakery/
+```
+
+O [pega tu página en el navegador](https://mateopinto56-go.github.io/web-release-gates/link-preview/) (en inglés). También lee una carpeta antes de publicarla y mide las imágenes que hay en ella.
+
 ## Encontró fallos en nuestras propias páginas
 
 El 30 de diciembre de 2026 le dimos a `seo-gate` nuestras 19 páginas, y 17 no pasaron. Esta es una de ellas, [la de media-qa](https://mateopinto56-go.github.io/media-qa/), antes y después:
@@ -37,6 +47,7 @@ Nadie lo había notado, porque estos fallos no se ven mirando la página. Ahora 
 | Herramienta | Qué comprueba |
 | --- | --- |
 | `seo-gate` | Por página: título y meta descripción (presencia, rango de longitud, sin cortar con puntos suspensivos), un solo `rel=canonical` (https absoluto), exactamente un `<h1>`, `lang`, imágenes con `alt`, JSON-LD con JSON válido; en todo el sitio: títulos y descripciones duplicados. |
+| `link-preview` | Por qué un enlace compartido sale sin título o sin imagen en WhatsApp: `og:title`, `og:description`, `og:url` y `og:image`, y el peso y el tamaño de la imagen. |
 | `llms-txt` | `generate` crea un `llms.txt` con el título y la descripción de cada página que tiene título y se puede indexar, o `check` valida un archivo existente contra el formato. |
 | `ai-readiness` | `robots.txt` (acceso de rastreadores con nombre, línea `Sitemap`), `sitemap.xml`, formato de `llms.txt` y JSON-LD bien formado (propiedades requeridas por tipo). |
 | `a11y-gate` | [axe-core](https://github.com/dequelabs/axe-core) en cada página, salvo el contraste de color, que necesita un navegador real. Su `--self-test` demuestra que la compuerta falla ante una página con defectos sembrados. |
@@ -94,6 +105,7 @@ node bin/contrast.js "#767676" "#ffffff" --level AA
 
 ```text
 seo-gate DIR|URL [--config gate.json] [--json]
+link-preview DIR|URL [--json]
 llms-txt generate DIR --site-url URL --name NAME [--summary TEXT] [--optional /prefix]... [--out FILE]
 llms-txt check FILE
 ai-readiness DIR [--require-llms] [--crawlers A,B] [--json]

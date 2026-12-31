@@ -30,7 +30,7 @@ const unknownNames = (user) => [
 ];
 
 // The page that a web address answers, as the server sends it: no script runs.
-async function fetchPage(address) {
+export async function fetchPage(address) {
   const res = await fetch(address, { signal: AbortSignal.timeout(30_000), headers: { "user-agent": "web-release-gates (+https://github.com/mateopinto56-go/web-release-gates)" } });
   const type = res.headers.get("content-type") ?? "";
   const reason = res.ok ? !/html/i.test(type) && `it is not an HTML page (${type || "no content type"})` : `the server answered ${res.status}`;

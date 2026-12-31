@@ -4,6 +4,8 @@ What changed in each release, newest first. Versions follow [Semantic Versioning
 
 ## Unreleased
 
+- New: `link-preview DIR|URL` says why a link has no title or no picture when somebody shares it in WhatsApp. It checks the four `og:` tags and the file of the picture against [the list that Meta publishes](https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/).
+- New: [a page to check that in the browser](https://mateopinto56-go.github.io/web-release-gates/link-preview/), with the card that the tags ask for.
 - With a web address, `seo-gate` finds the character set with the same HTML parser as everything else. Text such as `charset=` or `<!--` inside another attribute could give it the wrong one.
 - The message about an unknown language shows the value that the page has, for example `und-Latn`.
 

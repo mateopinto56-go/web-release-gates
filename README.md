@@ -24,6 +24,16 @@ It only reads, and exits with 1 if a page has a problem. It does not run scripts
 
 Or [paste one page in your browser](https://mateopinto56-go.github.io/web-release-gates/try/), with nothing to install. The page of the picture is in `examples/before`, and the corrected one in `examples/after`. The photo of the bread is [from Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bread_at_L%27Appartement_4F.jpg), CC0.
 
+## No picture when you share your link in WhatsApp?
+
+`link-preview` compares a page with [the list that Meta publishes](https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/): the four `og:` tags inside `<head>` and in the first 300 KB, and a picture with a whole address, under 600 KB, at least 300 pixels wide and at most 4 times as wide as it is high.
+
+```sh
+npx -y --allow-git=root --package=github:mateopinto56-go/web-release-gates link-preview https://mateopinto56-go.github.io/web-release-gates/bakery/
+```
+
+Or [paste your page in the browser](https://mateopinto56-go.github.io/web-release-gates/link-preview/). It also reads a folder before you publish it, and measures the pictures that are in it.
+
 ## It found problems in our own pages
 
 On 30 December 2026 we gave `seo-gate` our own 19 pages, and 17 failed. This is one of them, [the page of media-qa](https://mateopinto56-go.github.io/media-qa/), before and after:
@@ -37,6 +47,7 @@ Nobody had noticed, because you do not see these problems by looking at the page
 | Tool | What it checks |
 | --- | --- |
 | `seo-gate` | Per page: title and meta description (presence, length range, not cut off with an ellipsis), one `rel=canonical` (absolute https), exactly one `<h1>`, `lang`, images with `alt`, JSON-LD is valid JSON; across the site: duplicate titles and descriptions. |
+| `link-preview` | Why a shared link has no title or no picture in WhatsApp: `og:title`, `og:description`, `og:url` and `og:image`, and the weight and size of the picture. |
 | `llms-txt` | `generate` an `llms.txt` from the title and description of every page that has a title and may be indexed, or `check` an existing file against the format. |
 | `ai-readiness` | `robots.txt` (access of named crawlers, `Sitemap` line), `sitemap.xml`, `llms.txt` format, and JSON-LD well-formedness (required properties per type). |
 | `a11y-gate` | [axe-core](https://github.com/dequelabs/axe-core) on every page, except color contrast, which needs a real browser. Its `--self-test` proves that the gate fails on a page with seeded defects. |
@@ -94,6 +105,7 @@ node bin/contrast.js "#767676" "#ffffff" --level AA
 
 ```text
 seo-gate DIR|URL [--config gate.json] [--json]
+link-preview DIR|URL [--json]
 llms-txt generate DIR --site-url URL --name NAME [--summary TEXT] [--optional /prefix]... [--out FILE]
 llms-txt check FILE
 ai-readiness DIR [--require-llms] [--crawlers A,B] [--json]
