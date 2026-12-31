@@ -48,7 +48,7 @@ El 31 de diciembre de 2026 revisamos así las mismas 1.000 portadas colombianas.
 
 La Procuraduría les hace cada año a las entidades públicas de Colombia nueve preguntas sobre la accesibilidad de su página. [Aquí pegas el código de la tuya](https://mateopinto56-go.github.io/web-release-gates/accesibilidad-ita/) y ves, pregunta por pregunta, qué hay que corregir y qué hay que mirar a mano. No dice que cumples: eso ningún programa lo puede saber.
 
-Usa las mismas reglas de axe-core que `a11y-gate`, y añade seis comprobaciones: el idioma que declara la página, los videos, los documentos, el buscador, si se recarga sola y si algo suena solo.
+Usa axe-core, como `a11y-gate`, y añade seis comprobaciones: el idioma que declara la página, los videos, los documentos, el buscador, si se recarga sola y si algo puede sonar solo.
 
 El 31 de diciembre de 2026 revisamos así las portadas `.gov.co` que hay entre esas mismas 1.000, que son 232. Pudimos leer 162, y 142 tenían algo que corregir en el código: 77 con enlaces sin texto, 65 con títulos que se saltan un nivel y 39 que no dejan ampliar en el celular. Las otras 70 no cuentan: 60 no se dejaron leer, 7 te mandan a otra dirección, piden comprobar que eres una persona o están casi vacías, y con 3 el programa no pudo. Como no se leen los estilos, alguno de esos errores puede estar en algo que no se ve.
 

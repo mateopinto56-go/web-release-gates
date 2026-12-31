@@ -1,15 +1,11 @@
 // The nine questions about the web page in the ITA, the yearly form of the Procuraduría of Colombia, and what axe-core can say about each one.
 // The questions are in Anexo Técnico 1 of its 2026 form, which follows Resolución 1519 de 2020. tests/ita.test.js checks that every WCAG A and AA rule of axe-core is here.
-const ARIA = "Un atributo ARIA está mal puesto, y el lector de pantalla no entiende ese elemento. Corrígelo o quítalo.";
 const NAME = "Este elemento no dice qué es. Ponle un texto o un aria-label.";
-const TABLE = "La tabla no dice qué encabezado corresponde a cada celda. Usa <th> con scope.";
-const LIST = "La lista está mal armada. Dentro de <ul> y <ol> solo van <li>.";
-const REGION = "El contenido principal no está marcado. Ponlo dentro de <main>.";
 
 export const questions = [
   ["a", "¿Las imágenes tienen texto alternativo?", "Lee cada texto alternativo: tiene que contar lo que se ve. «foto1.jpg» no sirve, y una imagen de adorno lleva alt=\"\"."],
   ["b", "¿Los videos tienen subtítulos, audiodescripción y guion?", "Abre cada video y mira si tiene subtítulos escritos por alguien. Los automáticos se equivocan."],
-  ["c", "¿La letra mide 12 puntos o más, contrasta y se amplía al 200 %?", "Amplía al 200 % con Ctrl y +, y mira que nada se corte. El tamaño de la letra y los colores están en los estilos, que aquí no se leen."],
+  ["c", "¿La letra mide 12 puntos o más, contrasta y se amplía al 200 %?", "Amplía al 200 % con Ctrl y +, y mira que nada se corte. Después, en Chrome, oprime Ctrl + Shift + C y pasa el mouse por un texto: sale su tamaño, que debe ser de 16 px (12 puntos) o más, y su contraste, de 4,5 o más."],
   ["d", "¿El código y los enlaces están ordenados, y hay buscador?", "Lee solo los títulos y los enlaces, sin lo demás. Tienen que entenderse: «clic aquí» no dice a dónde lleva."],
   ["e", "¿Los formularios explican qué hay que escribir?", "Envía el formulario vacío. El error tiene que decir qué campo falta con palabras, no solo en rojo."],
   ["f", "¿Se puede recorrer con la tecla Tab, en orden y viendo dónde vas?", "Suelta el mouse y recorre la página con Tab. Tienes que ver siempre dónde estás y poder salir de cada menú."],
@@ -26,28 +22,40 @@ export const rules = {
   "role-img-alt": ["a", "Un dibujo marcado como imagen no tiene texto. Ponle un aria-label."],
   "svg-img-alt": ["a", "Un dibujo SVG no tiene texto. Ponle un <title> o un aria-label."],
   "object-alt": ["a", "Un <object> no tiene texto alternativo. Escríbelo dentro de la etiqueta."],
-  "meta-viewport": ["c", "La página no deja ampliar en el celular. Quita user-scalable=no y maximum-scale de la etiqueta viewport."],
+  "meta-viewport": ["c", "La página no deja ampliar en el celular. Quita user-scalable y maximum-scale de la etiqueta viewport."],
   "avoid-inline-spacing": ["c", "El espacio entre letras o renglones está fijo, y quien necesita más no puede cambiarlo. Quita el !important."],
   "document-title": ["d", "La página no tiene título. Escríbelo en <title>."],
   "page-has-heading-one": ["d", "No hay un título principal. Ponlo en un <h1>."],
   "heading-order": ["d", "Los títulos se saltan un nivel. Después de un <h2> va un <h3>."],
   "empty-heading": ["d", "Hay un título vacío. Escríbelo o quítalo."],
-  "landmark-one-main": ["d", REGION],
+  "landmark-one-main": ["d", "El contenido principal no está marcado. Ponlo dentro de <main>."],
   "bypass": ["d", "No hay forma de saltarse el menú. Pon títulos, un <main> o un enlace para ir al contenido."],
   "link-name": ["d", "Un enlace no tiene texto. Si es un icono, ponle un aria-label que diga a dónde lleva."],
   "button-name": ["d", "Un botón no tiene texto. Si es un icono, ponle un aria-label que diga qué hace."],
   "input-button-name": ["d", "Un botón no dice qué hace. Escríbelo en su value."],
   "label-content-name-mismatch": ["d", "Un botón o un enlace muestra un texto y al lector de pantalla le dice otro. Que su aria-label empiece por lo que se ve."],
   "summary-name": ["d", "Un desplegable no tiene texto. Escríbelo en su <summary>."],
-  "list": ["d", LIST], "listitem": ["d", LIST], "definition-list": ["d", LIST], "dlitem": ["d", LIST],
-  "td-headers-attr": ["d", TABLE], "th-has-data-cells": ["d", TABLE],
+  "list": ["d", "Una lista está mal armada. Dentro de <ul> y <ol> solo van <li>."],
+  "listitem": ["d", "Hay un <li> suelto. Ponlo dentro de un <ul> o un <ol>."],
+  "definition-list": ["d", "Una lista de definiciones está mal armada. Dentro de <dl> van <dt> y <dd>, en ese orden."],
+  "dlitem": ["d", "Hay un <dt> o un <dd> suelto. Ponlo dentro de un <dl>."],
+  "td-headers-attr": ["d", "Una celda dice en headers un encabezado que no está en su tabla. Corrige ese id."],
+  "th-has-data-cells": ["d", "Un encabezado de una tabla no tiene celdas. Usa <th> solo para los encabezados, con scope."],
   "frame-title": ["d", "Un contenido insertado, como un mapa o un video, no dice qué es. Ponle title a su <iframe>."],
   "frame-title-unique": ["d", "Dos contenidos insertados tienen el mismo title. Que cada uno diga lo que es."],
   "nested-interactive": ["d", "Hay un botón o un enlace dentro de otro. Sepáralos."],
   "duplicate-id-aria": ["d", "Dos elementos tienen el mismo id, y el lector de pantalla los confunde. Deja uno por elemento."],
-  "aria-allowed-attr": ["d", ARIA], "aria-braille-equivalent": ["d", ARIA], "aria-conditional-attr": ["d", ARIA], "aria-deprecated-role": ["d", ARIA],
-  "aria-prohibited-attr": ["d", ARIA], "aria-required-attr": ["d", ARIA], "aria-required-children": ["d", ARIA], "aria-required-parent": ["d", ARIA],
-  "aria-roles": ["d", ARIA], "aria-valid-attr": ["d", ARIA], "aria-valid-attr-value": ["d", ARIA],
+  "aria-allowed-attr": ["d", "Un elemento lleva un atributo ARIA que no va con lo que es. Quítalo."],
+  "aria-braille-equivalent": ["d", "Un elemento tiene texto para braille y no para la voz. Ponle también un aria-label."],
+  "aria-conditional-attr": ["d", "Un atributo ARIA contradice al elemento, como aria-checked en una casilla normal. Quítalo."],
+  "aria-deprecated-role": ["d", "Un role ya no se usa. Cámbialo por el que lo reemplaza o quítalo."],
+  "aria-prohibited-attr": ["d", "Un elemento sin role, como un <div>, lleva un aria-label, y muchos lectores de pantalla no lo leen. Escribe ese texto en la página o ponle un role."],
+  "aria-required-attr": ["d", "A un elemento con role le falta un atributo obligatorio, como aria-checked en una casilla. Ponlo."],
+  "aria-required-children": ["d", "Un elemento dice que es una lista, un menú o unas pestañas, y por dentro no lo es. Ponles a sus partes el role que falta, como role=\"tab\", o quítale el suyo."],
+  "aria-required-parent": ["d", "Una parte de una lista, un menú o unas pestañas está fuera de su grupo. Ponla dentro del elemento que lleva el role del grupo."],
+  "aria-roles": ["d", "Un role no existe o está mal escrito. Corrígelo o quítalo."],
+  "aria-valid-attr": ["d", "Un atributo ARIA no existe o está mal escrito. Corrígelo o quítalo."],
+  "aria-valid-attr-value": ["d", "Un atributo ARIA tiene un valor que no sirve, como el id de algo que no está en la página. Corrígelo."],
   "aria-hidden-body": ["d", "La página entera está escondida para los lectores de pantalla. Quita aria-hidden de <body>."],
   "aria-command-name": ["d", NAME], "aria-meter-name": ["d", NAME], "aria-progressbar-name": ["d", NAME], "aria-tab-name": ["d", NAME], "aria-tooltip-name": ["d", NAME],
   "label": ["e", "Un campo no dice qué hay que escribir. Ponle un <label>: el texto gris de adentro desaparece al escribir."],
@@ -85,17 +93,17 @@ const many = (n, one, more) => (n === 1 ? `1 ${one}` : `${n} ${more}`);
 const snip = (html) => html.replace(/\s+/g, " ").slice(0, 160);
 
 // What is read straight from the page: [question, "fix" or "see", the text, the elements]
-export function facts(doc) {
-  const all = (css) => [...doc.querySelectorAll(css)].filter((e) => !e.closest("noscript")); // nobody with JavaScript sees what is in <noscript>
-  const found = [], add = (letter, kind, text, list = []) => found.push({ letter, kind, text, count: list.length, html: list[0] ? snip(list[0].outerHTML) : "" });
+export function facts(root) {
+  const all = (css) => [...root.querySelectorAll(css)].filter((e) => !e.closest("noscript")); // nobody with JavaScript sees what is in <noscript>
+  const found = [], add = (letter, kind, text, list = []) => found.push({ letter, kind, text, html: list.map((e) => snip(e.outerHTML)) });
   const films = all(FILM), bare = films.filter((v) => v.localName === "video" && !v.querySelector("track[kind=captions], track[kind=subtitles], track:not([kind])"));
   if (films.length) add("b", "see", `Hay ${many(films.length, "video", "videos")}. ${bare.length ? "Alguno no trae archivo de subtítulos (<track>): mira si los lleva dentro." : "Mira que tengan subtítulos."}`);
   if (!all(SEARCH).length) add("d", "see", "No encontré el buscador. Si lo tiene, mira que se llegue a él con el teclado.");
-  const loud = all("video[autoplay]:not([muted]), audio[autoplay]:not([muted])");
-  if (loud.length) add("g", "fix", "Algo suena solo al abrir la página. Quita autoplay.", loud);
+  const loud = all("video[autoplay]:not([muted], [controls]), audio[autoplay]:not([muted], [controls])");
+  if (loud.length) add("g", "fix", "Algo puede sonar solo al abrir la página, sin un botón para pararlo. Quita autoplay o ponle controls.", loud);
   const timed = all("meta[http-equiv=refresh i]").filter((m) => parseFloat(m.content) > 0);
   if (timed.length) add("g", "fix", "La página se recarga o cambia sola, sin avisar. Quita esa línea.", timed);
-  const lang = doc.documentElement.lang.trim();
+  const lang = root.lang.trim();
   if (/^[a-z]{2,3}(-|$)/i.test(lang) && !/^es(-|$)/i.test(lang)) add("h", "fix", `La página dice que está en otro idioma (${lang}). Si está en español, escribe <html lang="es">.`);
   const files = all("a[href]").filter((a) => /\.(pdf|docx?|xlsx?|pptx?)([?#]|$)/i.test(a.getAttribute("href")));
   if (files.length) add("i", "see", `Hay ${many(files.length, "enlace a un documento", "enlaces a documentos")}. Aquí no se abren.`);
@@ -103,19 +111,24 @@ export function facts(doc) {
 }
 
 // The page without what could run or call other sites, ready for axe
-export function clean(doc) {
-  const copy = doc.cloneNode(true);
+export function clean(root) {
+  const copy = root.cloneNode(true);
   for (const e of copy.querySelectorAll("script, noscript, base, link, meta[http-equiv]")) e.remove();
   return copy;
 }
 
+// What goes in the frame. Our policy is the first thing in the text, before anything that was pasted, so nothing in the page can move it
+export const framed = (root, here) => `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src ${here}">`
+  + `<script src="${here}axe/axe.min.js"></script><script src="${here}inside.js" data-ids="${Object.keys(rules).join(" ")}"></script>${clean(root).outerHTML}`;
+
 // One entry for each question: { letter, ask, byHand, fix, see }
-export function report(violations, doc) {
-  const found = facts(doc);
+export function report(violations, root) {
+  const found = facts(root);
   for (const { id, nodes } of violations) {
     const [letter, text] = rules[id], same = found.find((f) => f.letter === letter && f.text === text);
-    if (same) same.count += nodes.length;
-    else found.push({ letter, kind: "fix", text, count: nodes.length, html: snip(nodes[0].html) });
+    const html = nodes.map((n) => snip(n.html));
+    if (same) same.html.push(...html);
+    else found.push({ letter, kind: "fix", text, html });
   }
   return questions.map(([letter, ask, byHand]) => {
     const mine = (kind) => found.filter((f) => f.letter === letter && f.kind === kind);

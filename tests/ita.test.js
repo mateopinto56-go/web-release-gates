@@ -3,18 +3,19 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import axe from "axe-core";
 import { JSDOM } from "jsdom";
-import { clean, facts, leftOut, questions, report, rules } from "../accesibilidad-ita/questions.js";
+import { clean, facts, framed, leftOut, questions, report, rules } from "../accesibilidad-ita/questions.js";
 
 const page = (body, html = 'lang="es"', head = "<title>Alcaldía</title>") => `<!doctype html><html ${html}><head>${head}</head><body>${body}</body></html>`;
+const root = (html) => new JSDOM(html).window.document.documentElement;
 const good = '<main><h1>Paga tu predial</h1><input type="search" aria-label="Buscar"></main>';
 async function check(html) {
-  const { document } = new JSDOM(html).window;
-  const { window } = new JSDOM(clean(document).documentElement.outerHTML, { runScripts: "outside-only", pretendToBeVisual: true });
+  const pasted = root(html);
+  const { window } = new JSDOM(clean(pasted).outerHTML, { runScripts: "outside-only", pretendToBeVisual: true });
   window.eval(axe.source);
   for (const m of window.document.querySelectorAll("marquee")) m.style.setProperty("overflow", "visible", "important"); // jsdom hides it, as lib/axe.js says; browsers do not
   const { violations } = await window.axe.run({ runOnly: { type: "rule", values: Object.keys(rules) }, iframes: false, preload: false });
   window.close();
-  return report(violations, document);
+  return report(violations, pasted);
 }
 const wrong = (all) => all.filter((q) => q.fix.length).map((q) => q.letter).join("");
 
@@ -50,24 +51,33 @@ for (const [name, letters, html] of [
 ]) test(`${name}: question ${letters}`, async () => assert.equal(wrong(await check(html)), letters));
 
 test("what only a person can judge is counted and not called a fault", () => {
-  const { document } = new JSDOM(page('<main><iframe src="https://www.youtube.com/embed/x"></iframe><video src="a.mp4"></video><a href="/a.PDF?v=2">A</a><a href="b.docx">B</a><a href="/pdf">C</a></main>')).window;
-  assert.deepEqual(facts(document).map((f) => f.letter + f.kind), ["bsee", "dsee", "isee"]);
-  assert.match(facts(document)[0].text, /2 videos/);
-  assert.match(facts(document)[2].text, /2 enlaces a documentos/);
-  const still = new JSDOM(page(`${good}<video autoplay muted src="a.mp4"></video>`, "", '<meta http-equiv="refresh" content="0; url=/new">')).window.document;
+  const three = root(page('<main><iframe src="https://www.youtube.com/embed/x"></iframe><video src="a.mp4"></video><a href="/a.PDF?v=2">A</a><a href="b.docx">B</a><a href="/pdf">C</a></main>'));
+  assert.deepEqual(facts(three).map((f) => f.letter + f.kind), ["bsee", "dsee", "isee"]);
+  assert.match(facts(three)[0].text, /2 videos/);
+  assert.match(facts(three)[2].text, /2 enlaces a documentos/);
+  const still = root(page(`${good}<video autoplay muted src="a.mp4"></video>`, "", '<meta http-equiv="refresh" content="0; url=/new">'));
   assert.deepEqual(facts(still).map((f) => f.letter), ["b"]);
-  const without = new JSDOM(page(`${good}<noscript><video></video><a href="a.pdf">A</a></noscript>`, 'lang="es"', '<noscript><meta http-equiv="refresh" content="5; url=/old"></noscript>')).window.document;
+  const without = root(page(`${good}<noscript><video></video><a href="a.pdf">A</a></noscript>`, 'lang="es"', '<noscript><meta http-equiv="refresh" content="5; url=/old"></noscript>'));
   assert.deepEqual(facts(without), []);
+  assert.deepEqual(facts(root(page(`${good}<audio autoplay controls src="a.mp3"></audio>`))), []); // it has a button to stop it
 });
 
 test("what could run or call another site is taken out of the copy, and the page keeps the rest", () => {
-  const { document } = new JSDOM(page('<script>1</script><noscript><img src="a.gif"></noscript><p>Hola</p>', 'lang="es"', '<base href="https://example.com/"><link rel="preconnect" href="https://example.com"><meta http-equiv="refresh" content="0"><title>A</title>')).window;
-  assert.equal(clean(document).documentElement.outerHTML, '<html lang="es"><head><title>A</title></head><body><p>Hola</p></body></html>');
-  assert.equal(document.querySelectorAll("script, base, link, meta").length, 4);
+  const pasted = root(page('<script>1</script><noscript><img src="a.gif"></noscript><p>Hola</p>', 'lang="es"', '<base href="https://example.com/"><link rel="preconnect" href="https://example.com"><meta http-equiv="refresh" content="0"><title>A</title>'));
+  assert.equal(clean(pasted).outerHTML, '<html lang="es"><head><title>A</title></head><body><p>Hola</p></body></html>');
+  assert.equal(pasted.querySelectorAll("script, base, link, meta").length, 4);
+});
+
+test("our policy goes before the page, also when a form in it takes the name of the head", () => {
+  const html = framed(root(page('<form name="head"></form><form name="documentElement"></form><img src="https://example.com/a.png">')), "https://here/");
+  assert.ok(html.startsWith('<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; script-src https://here/">'));
+  const { document } = new JSDOM(html).window;
+  assert.equal(document.querySelector("head").firstElementChild.httpEquiv, "Content-Security-Policy");
+  assert.equal(document.querySelector("html").lang, "es");
 });
 
 test("the same fault twice is one line with its count", async () => {
   const [a] = await check(page(`${good}<img src="a.jpg"><img src="b.jpg">`));
-  assert.deepEqual(a.fix.map((f) => f.count), [2]);
-  assert.match(a.fix[0].html, /^<img src="a.jpg">/);
+  assert.deepEqual(a.fix.map((f) => f.html.length), [2]);
+  assert.match(a.fix[0].html[0], /^<img src="a.jpg">/);
 });
