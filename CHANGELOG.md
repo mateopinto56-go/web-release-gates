@@ -9,6 +9,8 @@ What changed in each release, newest first. Versions follow [Semantic Versioning
 - Both warnings go to the error output. They do not change the exit code or `--json`.
 - A page with several `<meta name="robots">` counts as `noindex` when any of them says it, as search engines do. Only the first was read, so `seo-gate` checked that page and `llms-txt` put it in the list.
 - New: [the page to check a link, in Spanish](https://mateopinto56-go.github.io/web-release-gates/link-preview/es/).
+- New: [why a site is not in Google](https://mateopinto56-go.github.io/web-release-gates/no-aparece-en-google/), a page in Spanish that also reads the HTML you paste.
+- The pages to try a tool select their example at the first click, and say so when what you paste is not HTML.
 - `node scripts/shared-links.js FILE` counts the domains of a list, one in each line, instead of the pages that people were sharing that day.
 
 ## [v0.10.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.10.0) - 2026-12-31
