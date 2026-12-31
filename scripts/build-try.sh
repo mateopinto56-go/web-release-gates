@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
-# Adds the two pages where people try the tools in the browser, _site/try and _site/link-preview. scripts/build-pages.sh runs it.
+# Adds the pages where people try the tools in the browser, _site/try and _site/link-preview, which is also in Spanish. scripts/build-pages.sh runs it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir _site/try
 cp try/* _site/try/
 # the picture of the main page, for when somebody shares this link
-mkdir _site/link-preview
-cp link-preview/* _site/link-preview/
-for page in try link-preview; do
+cp -R link-preview _site/link-preview
+for page in try link-preview link-preview/es; do
   { grep -E '"(og:image|twitter:card)"' _site/index.html || true; } | sed '/rel="canonical"/r /dev/stdin' "$page/index.html" > "_site/$page/index.html"
 done
 # the tool's own rules and HTML reader, with parse5 and entities as npm installed them
