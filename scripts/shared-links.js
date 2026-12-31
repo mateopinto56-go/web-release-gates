@@ -40,7 +40,7 @@ async function front(domain) {
     if (html === null) continue;
     if (isOther(html)) { other++; return null; }
     const problems = await check(address);
-    if (problems) return problems;
+    if (problems) return Object.assign(problems, { ending: domain.split(".").slice(-2).join(".") });
   }
   return null;
 }
@@ -50,3 +50,14 @@ const count = (test) => read.filter((problems) => problems.some(test)).length;
 const picture = count((p) => p.rule === "og:image"), none = count((p) => p.rule === "og:image" && p.message.startsWith("missing"));
 console.log(`${new Date().toISOString().slice(0, 10)}: ${sites.length} sites, ${read.length} pages read, ${count(() => true)} with something to correct`);
 console.log(`${picture} with a problem in the picture: ${none} have no og:image, and ${picture - none} have one that does not load or that WhatsApp's list does not accept`);
+if (file) { // the same count for each ending (.com.co, .gov.co), and what is wrong with the picture
+  const isPicture = (p) => p.rule === "og:image";
+  for (const ending of new Set(read.map((problems) => problems.ending))) {
+    const pages = read.filter((problems) => problems.ending === ending);
+    const bad = pages.filter((problems) => problems.some(isPicture)).length;
+    console.log(`.${ending}: ${pages.length} pages read, ${bad} with a problem in the picture (${Math.round(100 * bad / pages.length)}%)`);
+  }
+  const why = {};
+  for (const problems of read) for (const m of new Set(problems.filter(isPicture).map((p) => p.message.replace(/".*"|: .*|\d+/g, "…")))) why[m] = (why[m] ?? 0) + 1;
+  for (const [message, n] of Object.entries(why).sort((a, b) => b[1] - a[1])) console.log(`${n} · ${message}`);
+}

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Adds the pages where people try the tools in the browser: _site/try, _site/link-preview, which is also in Spanish, and _site/no-aparece-en-google. scripts/build-pages.sh runs it.
+# Adds the pages where people try the tools in the browser: _site/try, _site/link-preview, which is also in Spanish, _site/no-aparece-en-google and _site/estudio-colombia. scripts/build-pages.sh runs it.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir _site/try
 cp try/* _site/try/
 # the picture of the main page, for when somebody shares this link
-cp -R link-preview no-aparece-en-google _site/
+cp -R link-preview no-aparece-en-google estudio-colombia _site/
 for page in try link-preview link-preview/es no-aparece-en-google; do
   { grep -E '"(og:image|twitter:card)"' _site/index.html || true; } | sed '/rel="canonical"/r /dev/stdin' "$page/index.html" > "_site/$page/index.html"
 done

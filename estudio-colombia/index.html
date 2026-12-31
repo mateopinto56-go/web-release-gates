@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Las webs de Colombia en WhatsApp: 7 de cada 10 fallan</title>
+<meta name="description" content="Revisamos la foto que sale al compartir 703 webs colombianas en WhatsApp. En el Gobierno falla el 85 %; en las comerciales, el 63 %. Datos y método.">
+<link rel="canonical" href="https://mateopinto56-go.github.io/web-release-gates/estudio-colombia/">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="es_CO">
+<meta property="og:title" content="7 de cada 10 webs de Colombia fallan con la foto en WhatsApp">
+<meta property="og:description" content="En las del Gobierno, el 85 %. Qué les falta y cómo se arregla.">
+<meta property="og:url" content="https://mateopinto56-go.github.io/web-release-gates/estudio-colombia/">
+<meta property="og:image" content="https://mateopinto56-go.github.io/web-release-gates/estudio-colombia/foto.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../try/try.css">
+<link rel="stylesheet" href="../link-preview/card.css">
+<link rel="stylesheet" href="estudio.css">
+</head>
+<body>
+<main>
+<h1>7 de cada 10 webs de Colombia fallan con la foto en WhatsApp</h1>
+<p>El 31 de diciembre de 2026 intentamos abrir 1.000 webs colombianas, de las más visitadas. Leímos la portada de 703, y 496 no le dan a WhatsApp una foto que cumpla <a href="https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/" hreflang="en">lo que pide Meta</a>, su dueña.</p>
+<div class="pair">
+<figure><figcaption>Sin foto</figcaption><div class="card"><p class="t">Pan del día</p><p class="u">example.com</p></div></figure>
+<figure><figcaption>Con foto</figcaption><div class="card"><div class="shot"><img src="../bakery/bread.webp" width="1100" height="1007" alt="Panes y baguettes en los estantes de una panadería"></div><p class="t">Pan del día</p><p class="d">Sale del horno a las seis.</p><p class="u">example.com</p></div></figure>
+</div>
+<h2>Las del Gobierno son las que más fallan</h2>
+<table class="bars">
+<caption>Webs con un problema en la foto, de las que leímos</caption>
+<thead><tr><th scope="col">Tipo de web</th><th scope="col">Fallan</th><th scope="col">Webs</th></tr></thead>
+<tbody>
+<tr><th scope="row">Gobierno <span>.gov.co</span></th><td><span class="bar"><i class="gov"></i></span><b>85 %</b></td><td>140 de 164</td></tr>
+<tr><th scope="row">Educación <span>.edu.co</span></th><td><span class="bar"><i class="edu"></i></span><b>70 %</b></td><td>95 de 136</td></tr>
+<tr><th scope="row">Comerciales <span>.com.co</span></th><td><span class="bar"><i class="com"></i></span><b>63 %</b></td><td>239 de 378</td></tr>
+</tbody>
+</table>
+<p class="note">Las otras 25 terminan en .org.co, .net.co o .mil.co, y 22 fallan. Son muy pocas para sacar un porcentaje.</p>
+<h2>3 de cada 4 fallan por lo mismo: no dicen cuál es su foto</h2>
+<p>Son 381 de las 496. Las otras 115 sí lo dicen, pero la foto o la línea que la nombra tiene un problema. Algunas tienen más de uno:</p>
+<table class="why">
+<caption>Qué les pasa a esas 115</caption>
+<thead><tr><th scope="col">Problema</th><th scope="col">Webs</th></tr></thead>
+<tbody>
+<tr><td>La foto mide menos de 300 píxeles de ancho</td><td>32</td></tr>
+<tr><td>La foto no se deja abrir</td><td>22</td></tr>
+<tr><td>La foto pesa 600 KB o más</td><td>19</td></tr>
+<tr><td>La dirección de la foto está incompleta</td><td>16</td></tr>
+<tr><td>La foto es más de 4 veces más ancha que alta</td><td>12</td></tr>
+<tr><td>La línea está fuera de <code>&lt;head&gt;</code></td><td>7</td></tr>
+<tr><td>La línea está tan abajo que WhatsApp no llega a leerla</td><td>6</td></tr>
+<tr><td>La línea está vacía</td><td>6</td></tr>
+<tr><td>La línea está mal escrita</td><td>1</td></tr>
+</tbody>
+</table>
+<h2>¿Y la tuya?</h2>
+<p>Se arregla con cuatro líneas. <a href="../link-preview/es/">Cópialas y revisa tu página gratis</a>.</p>
+<h2>Cómo lo contamos</h2>
+<ul>
+<li>Son las 1.000 primeras de <a href="https://tranco-list.eu/list/WNVV9/1000000" hreflang="en">la lista WNVV9 de Tranco</a> que terminan en .com.co, .gov.co, .edu.co, .org.co, .net.co o .mil.co. Las que terminan solo en .co no entran.</li>
+<li>Miramos solo la portada, con <a href="https://github.com/mateopinto56-go/web-release-gates/blob/main/README.es.md">un programa de código abierto</a> que lee la página como llega, sin ejecutar su JavaScript.</li>
+<li>No pudimos contar 297. De ellas, 38 mandan a otra dirección, piden comprobar que eres una persona o están casi vacías; las demás no se dejaron leer.</li>
+<li>Leímos más o menos la misma parte de cada tipo: el 71 % de las del Gobierno, el 75 % de las de educación y el 71 % de las comerciales.</li>
+<li>El resultado vale para las más visitadas, no para todas las webs del país. No nombramos a ninguna.</li>
+</ul>
+<p>Para repetir la cuenta, guarda los dominios en un archivo, uno por línea, y corre <code>node scripts/shared-links.js dominios.txt</code> en una copia del proyecto. Puedes usar estas cifras si enlazas esta página.</p>
+<p><a href="https://github.com/mateopinto56-go/web-release-gates/blob/main/README.es.md">web-release-gates en GitHub</a> · <a href="../link-preview/es/">¿Por qué mi link sale sin imagen en WhatsApp?</a></p>
+</main>
+</body>
+</html>
