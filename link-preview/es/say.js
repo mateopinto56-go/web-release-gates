@@ -14,6 +14,7 @@ export const ES = [
 ];
 const PAGE = {
   "Paste the HTML of a page first.": "Pega primero el HTML de una página.",
+  "That is not the HTML of a page: it has no tags.": "Eso no es el código de la página. Cópialo como dice arriba.",
   "no picture": "sin foto",
   "your picture goes here": "aquí va tu foto",
   "no title": "sin título",
