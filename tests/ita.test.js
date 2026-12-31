@@ -55,10 +55,12 @@ test("what only a person can judge is counted and not called a fault", () => {
   assert.match(facts(document)[2].text, /2 enlaces a documentos/);
   const still = new JSDOM(page(`${good}<video autoplay muted src="a.mp4"></video>`, "", '<meta http-equiv="refresh" content="0; url=/new">')).window.document;
   assert.deepEqual(facts(still).map((f) => f.letter), ["b"]);
+  const without = new JSDOM(page(`${good}<noscript><video></video><a href="a.pdf">A</a></noscript>`, 'lang="es"', '<noscript><meta http-equiv="refresh" content="5; url=/old"></noscript>')).window.document;
+  assert.deepEqual(facts(without), []);
 });
 
 test("what could run or call another site is taken out of the copy, and the page keeps the rest", () => {
-  const { document } = new JSDOM(page('<script>1</script><p>Hola</p>', 'lang="es"', '<base href="https://example.com/"><link rel="preconnect" href="https://example.com"><meta http-equiv="refresh" content="0"><title>A</title>')).window;
+  const { document } = new JSDOM(page('<script>1</script><noscript><img src="a.gif"></noscript><p>Hola</p>', 'lang="es"', '<base href="https://example.com/"><link rel="preconnect" href="https://example.com"><meta http-equiv="refresh" content="0"><title>A</title>')).window;
   assert.equal(clean(document).documentElement.outerHTML, '<html lang="es"><head><title>A</title></head><body><p>Hola</p></body></html>');
   assert.equal(document.querySelectorAll("script, base, link, meta").length, 4);
 });

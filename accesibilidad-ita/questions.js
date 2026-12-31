@@ -86,11 +86,11 @@ const snip = (html) => html.replace(/\s+/g, " ").slice(0, 160);
 
 // What is read straight from the page: [question, "fix" or "see", the text, the elements]
 export function facts(doc) {
-  const all = (css) => [...doc.querySelectorAll(css)];
+  const all = (css) => [...doc.querySelectorAll(css)].filter((e) => !e.closest("noscript")); // nobody with JavaScript sees what is in <noscript>
   const found = [], add = (letter, kind, text, list = []) => found.push({ letter, kind, text, count: list.length, html: list[0] ? snip(list[0].outerHTML) : "" });
   const films = all(FILM), bare = films.filter((v) => v.localName === "video" && !v.querySelector("track[kind=captions], track[kind=subtitles], track:not([kind])"));
   if (films.length) add("b", "see", `Hay ${many(films.length, "video", "videos")}. ${bare.length ? "Alguno no trae archivo de subtítulos (<track>): mira si los lleva dentro." : "Mira que tengan subtítulos."}`);
-  if (!doc.querySelector(SEARCH)) add("d", "see", "No encontré el buscador. Si lo tiene, mira que se llegue a él con el teclado.");
+  if (!all(SEARCH).length) add("d", "see", "No encontré el buscador. Si lo tiene, mira que se llegue a él con el teclado.");
   const loud = all("video[autoplay]:not([muted]), audio[autoplay]:not([muted])");
   if (loud.length) add("g", "fix", "Algo suena solo al abrir la página. Quita autoplay.", loud);
   const timed = all("meta[http-equiv=refresh i]").filter((m) => parseFloat(m.content) > 0);
@@ -105,7 +105,7 @@ export function facts(doc) {
 // The page without what could run or call other sites, ready for axe
 export function clean(doc) {
   const copy = doc.cloneNode(true);
-  for (const e of copy.querySelectorAll("script, base, link, meta[http-equiv]")) e.remove();
+  for (const e of copy.querySelectorAll("script, noscript, base, link, meta[http-equiv]")) e.remove();
   return copy;
 }
 
