@@ -21,4 +21,5 @@ if grep -Eiq '<(script|iframe|object|embed)|<[a-z][^>]* on[a-z]+=' _site/index.h
 grep -q '<main>' _site/index.html
 bash scripts/build-try.sh
 node bin/seo-gate.js _site # our own pages pass our own check
+node bin/link-preview.js _site || echo '::warning::A page of ours has no picture when it is shared' # GitHub may not have answered with it
 cp -R examples/before _site/bakery # the page that the README tells people to check, with its mistakes
