@@ -2,7 +2,7 @@
 
 What changed in each release, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
-## [v0.12.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.12.0) - 2026-12-31
+## [v0.12.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.12.0) - 2027-01-01
 
 - New: [the nine questions about web accessibility of the ITA](https://mateopinto56-go.github.io/web-release-gates/accesibilidad-ita/), a page in Spanish for the public bodies of Colombia, which answer them every year. It reads the HTML you paste with axe-core and says, for each question, what to correct and what a person has to look at.
 
