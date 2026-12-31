@@ -11,6 +11,7 @@ async function check(html) {
   const { document } = new JSDOM(html).window;
   const { window } = new JSDOM(clean(document).documentElement.outerHTML, { runScripts: "outside-only", pretendToBeVisual: true });
   window.eval(axe.source);
+  for (const m of window.document.querySelectorAll("marquee")) m.style.setProperty("overflow", "visible", "important"); // jsdom hides it, as lib/axe.js says; browsers do not
   const { violations } = await window.axe.run({ runOnly: { type: "rule", values: Object.keys(rules) }, iframes: false, preload: false });
   window.close();
   return report(violations, document);
