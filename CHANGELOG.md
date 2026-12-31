@@ -2,6 +2,11 @@
 
 What changed in each release, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
+## [v0.13.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.13.0) - 2026-12-31
+
+- New: `seo-gate ADDRESS --site` checks a whole site that is already published. It reads the pages in its sitemap, 200 at most unless you set `--max`, and finds what one page cannot show: titles and descriptions that are repeated, and pages of the sitemap that do not open. Before, it checked one page of a published site, and a whole site only from its folder.
+- Our own pages have a sitemap.
+
 ## [v0.12.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.12.0) - 2026-12-31
 
 - New: [the nine questions about web accessibility of the ITA](https://mateopinto56-go.github.io/web-release-gates/accesibilidad-ita/), a page in Spanish for the public bodies of Colombia, which answer them every year. It reads the HTML you paste with axe-core and says, for each question, what to correct and what a person has to look at.

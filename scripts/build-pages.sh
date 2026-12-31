@@ -20,6 +20,9 @@ perl -pi -e 's/<pre(?=[\s>])/<pre tabindex="0"/g' _site/index.html
 if grep -Eiq '<(script|iframe|object|embed)|<[a-z][^>]* on[a-z]+=' _site/index.html; then echo 'Active HTML in the output'; exit 1; fi
 grep -q '<main>' _site/index.html
 bash scripts/build-try.sh
+# Every page that is there now: the example with mistakes comes later.
+{ echo '<?xml version="1.0" encoding="UTF-8"?>'; echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+  find _site -name index.html | sort | sed "s|^_site/\(.*\)index.html$|<url><loc>https://mateopinto56-go.github.io/${source_url##*/}/\1</loc></url>|"; echo '</urlset>'; } > _site/sitemap.xml
 node bin/seo-gate.js _site # our own pages pass our own check
 node bin/link-preview.js _site || echo '::warning::A page of ours has no picture when it is shared' # GitHub may not have answered with it
 cp -R examples/before _site/bakery # the page that the README tells people to check, with its mistakes

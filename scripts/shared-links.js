@@ -5,7 +5,7 @@
 import { execFile } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { get } from "../bin/seo-gate.js";
+import { get } from "../lib/site.js";
 
 const TOOL = fileURLToPath(new URL("../bin/link-preview.js", import.meta.url));
 const list = async (path) => (await get(`https://hacker-news.firebaseio.com/v0/${path}.json`)).json();

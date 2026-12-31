@@ -14,7 +14,13 @@ npx -y --allow-git=root github:mateopinto56-go/web-release-gates https://mateopi
 
 It checks [the page of the picture](https://mateopinto56-go.github.io/web-release-gates/bakery/) and finds the same four problems.
 
-Now put the address of your page. `http://localhost:3000` works too. To check a whole site before you publish it, give the folder of its built HTML instead. That also finds titles and descriptions that are repeated:
+Now put the address of your page. `http://localhost:3000` works too. If the site is already published, add `--site` and it checks all the pages in its sitemap. That also finds titles and descriptions that are repeated, and pages of the sitemap that do not open:
+
+```sh
+npx -y --allow-git=root github:mateopinto56-go/web-release-gates https://mateopinto56-go.github.io/web-release-gates/ --site
+```
+
+To check a whole site before you publish it, give the folder of its built HTML instead:
 
 ```sh
 npx -y --allow-git=root github:mateopinto56-go/web-release-gates dist
@@ -48,7 +54,7 @@ Nobody had noticed, because you do not see these problems by looking at the page
 
 | Tool | What it checks |
 | --- | --- |
-| `seo-gate` | Per page: title and meta description (presence, length range, not cut off with an ellipsis), one `rel=canonical` (absolute https), exactly one `<h1>`, `lang`, images with `alt`, JSON-LD is valid JSON; across the site: duplicate titles and descriptions. |
+| `seo-gate` | Per page: title and meta description (presence, length range, not cut off with an ellipsis), one `rel=canonical` (absolute https), exactly one `<h1>`, `lang`, images with `alt`, JSON-LD is valid JSON; across the site: duplicate titles and descriptions and, with `--site`, pages of the sitemap that do not open. |
 | `link-preview` | Why a shared link has no title or no picture in WhatsApp: `og:title`, `og:description`, `og:url` and `og:image`, and the weight and size of the picture. |
 | `llms-txt` | `generate` an `llms.txt` from the title and description of every page that has a title and may be indexed, or `check` an existing file against the format. |
 | `ai-readiness` | `robots.txt` (access of named crawlers, `Sitemap` line), `sitemap.xml`, `llms.txt` format, and JSON-LD well-formedness (required properties per type). |
@@ -106,7 +112,7 @@ node bin/contrast.js "#767676" "#ffffff" --level AA
 ## Options
 
 ```text
-seo-gate DIR|URL [--config gate.json] [--json]
+seo-gate DIR|URL [--site [--max N]] [--config gate.json] [--json]
 link-preview DIR|URL [--json]
 llms-txt generate DIR --site-url URL --name NAME [--summary TEXT] [--optional /prefix]... [--out FILE]
 llms-txt check FILE
@@ -118,6 +124,7 @@ contrast FG BG [--level AA|AAA] [--large]
 
 - `--json` prints the result as JSON. An option can also be written as `--option=VALUE`.
 - With an address, `seo-gate` checks that one page as the server sends it, also if it is marked `noindex`. Then it gives a warning too, because search engines will not show that page: it looks at `<meta name="robots">`, `<meta name="googlebot">` and the `X-Robots-Tag` header. It follows the redirects of the server, but not the links of the page. Some sites answer 403 to programs: open the page, copy its HTML and [paste it in the browser version](https://mateopinto56-go.github.io/web-release-gates/try/).
+- With `--site`, `seo-gate` reads the sitemap that `robots.txt` names, or `sitemap.xml`, and up to 200 of its pages, four at a time; `--max` gives another number. A page that the sitemap lists and does not open is a problem. It skips the pages marked `noindex`, the files that are not HTML and the pages that send you to another site, and says how many. If the sitemap has only addresses of another site, as in a test copy, it reads the same paths in the address you gave.
 - `seo-gate --config` changes only the values that your file names; the rest keep their defaults. `min` and `max` must be numbers. A name it does not know is ignored with a warning, and the exit code does not change: check the spelling.
 - In a folder, `seo-gate` skips three kinds of page and says how many: those marked `noindex`, the error page (a file called `404.html`, or `/404/index.html`) and those that only redirect (`<meta http-equiv="refresh">` with 0 seconds and an address). Set `"skipNoindex": false` in the configuration to check them all. `llms-txt generate` always leaves them out.
 - `llms-txt --optional` puts the pages whose path starts with that prefix in the `Optional` section. It can be repeated. Without `--out`, the text goes to the console. `--out` replaces the file if it exists, unless it is a page that it reads in `DIR` or a link to one: then it writes nothing and exits with `2`.
