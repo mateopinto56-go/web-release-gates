@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'">
 <title>¿Por qué mi link sale sin imagen en WhatsApp?</title>
-<meta name="description" content="Pega el HTML de tu página y mira por qué el enlace sale sin foto ni vista previa en WhatsApp: qué etiqueta falta o qué le pasa a la imagen. Es gratis.">
+<meta name="description" content="Tu enlace sale sin foto ni vista previa en WhatsApp porque a la página le faltan unas etiquetas. Copia las cuatro que hacen falta y revisa tu página gratis.">
 <link rel="canonical" href="https://mateopinto56-go.github.io/web-release-gates/link-preview/es/">
 <link rel="alternate" hreflang="es" href="https://mateopinto56-go.github.io/web-release-gates/link-preview/es/">
 <link rel="alternate" hreflang="en" href="https://mateopinto56-go.github.io/web-release-gates/link-preview/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es">
 <meta property="og:title" content="¿Por qué mi link sale sin imagen en WhatsApp?">
-<meta property="og:description" content="Pega el HTML de tu página y mira qué le falta para salir con foto.">
+<meta property="og:description" content="Se arregla con cuatro líneas. Cópialas y revisa gratis tu página.">
 <meta property="og:url" content="https://mateopinto56-go.github.io/web-release-gates/link-preview/es/">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../try/try.css">
@@ -22,10 +22,28 @@
 <body>
 <main>
 <h1>¿Por qué mi link sale sin imagen en WhatsApp?</h1>
-<p>Porque a la página le falta algo de <a href="https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/" hreflang="en">la lista que publica Meta</a>: casi siempre, la etiqueta que dice cuál es la foto. Pega el HTML de tu página encima del ejemplo y verás qué falta. Tu página y tu foto no salen de tu navegador.</p>
+<p>Lo más común es que la página no diga cuál es su foto. Se arregla con cuatro líneas.</p>
+<div class="pair">
+<figure><figcaption>Así sale</figcaption><div class="card"><p class="t">Pan del día</p><p class="u">example.com</p></div></figure>
+<figure><figcaption>Así tiene que salir</figcaption><div class="card"><div class="shot"><img src="../../bakery/bread.webp" width="1100" height="1007" alt="Panes y baguettes en los estantes de una panadería"></div><p class="t">Pan del día</p><p class="d">Sale del horno a las seis.</p><p class="u">example.com</p></div></figure>
+</div>
+<h2>Cómo se arregla</h2>
+<p>Pon estas cuatro líneas dentro de <code>&lt;head&gt;</code>, con los datos de tu página. Si no la hiciste tú, mándaselas a quien la hizo.</p>
+<pre tabindex="0"><code>&lt;meta property="og:title" content="Pan del día"&gt;
+&lt;meta property="og:description" content="Sale del horno a las seis."&gt;
+&lt;meta property="og:url" content="https://example.com/pan"&gt;
+&lt;meta property="og:image" content="https://example.com/pan.jpg"&gt;</code></pre>
+<ul>
+<li>La dirección de la foto va entera, desde <code>https://</code>.</li>
+<li>La foto pesa menos de 600 KB, tiene 300 píxeles de ancho o más y es como mucho 4 veces más ancha que alta.</li>
+<li>Las cuatro líneas están en los primeros 300 KB de la página.</li>
+</ul>
+<p>Es <a href="https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/" hreflang="en">lo que pide Meta</a>, la dueña de WhatsApp. Para probarlo, escribe el link en un chat y no lo envíes todavía: si en 10 segundos no aparece la vista previa, falta algo.</p>
+<h2>Mira qué le falta a tu página</h2>
+<p>Pega su código encima del ejemplo. Ni la página ni la foto salen de tu navegador.</p>
 <form id="form">
-<label for="in">HTML de la página</label>
-<p class="note" id="how">En un computador, abre tu página, haz clic derecho, elige «Ver código fuente» y copia todo.</p>
+<label for="in">Código de la página (HTML)</label>
+<p class="note" id="how">En un computador, abre tu página, haz clic derecho en un espacio vacío, elige «Ver código fuente de la página» y copia todo.</p>
 <textarea id="in" aria-describedby="how" spellcheck="false" autocapitalize="off">&lt;!doctype html&gt;
 &lt;html lang="es"&gt;
 &lt;head&gt;
@@ -44,19 +62,7 @@
 <div id="card" class="card" hidden><div id="shot" class="shot"></div><p id="t" class="t"></p><p id="d" class="d"></p><p id="u" class="u"></p></div>
 <output id="out" for="in pic" aria-live="polite">Aquí sale la respuesta.</output>
 </div>
-<noscript><p>Esta página necesita JavaScript. La lista de abajo se lee sin él.</p></noscript>
-<h2>Cómo se arregla</h2>
-<p>Estas cuatro líneas van dentro de <code>&lt;head&gt;</code>, con los datos de tu página:</p>
-<pre tabindex="0"><code>&lt;meta property="og:title" content="Pan del día"&gt;
-&lt;meta property="og:description" content="Sale del horno a las seis."&gt;
-&lt;meta property="og:url" content="https://example.com/pan"&gt;
-&lt;meta property="og:image" content="https://example.com/pan.jpg"&gt;</code></pre>
-<ul>
-<li>La dirección de la foto va entera, desde <code>https://</code>.</li>
-<li>La foto pesa menos de 600 KB, tiene 300 píxeles de ancho o más y es como mucho 4 veces más ancha que alta.</li>
-<li>Las cuatro líneas están en los primeros 300 KB de la página.</li>
-</ul>
-<p>Para probarlo, escribe el link en un chat y no lo envíes todavía. Si en 10 segundos no aparece la vista previa, revisa otra vez la lista.</p>
+<noscript><p>Esta página necesita JavaScript. La lista de arriba se lee sin él.</p></noscript>
 <h2>En Colombia le pasa a 7 de cada 10</h2>
 <p>El 31 de diciembre de 2026 abrimos la portada de 1.000 webs colombianas, de las más visitadas. Se dejaron leer 733, y 523 tenían un problema con la foto: 404 no dicen cuál es, y 119 tienen una que no carga o que no cumple la lista. <a href="https://github.com/mateopinto56-go/web-release-gates/blob/main/README.es.md#tu-enlace-sale-sin-imagen-en-whatsapp">Cómo lo contamos</a>.</p>
 <p>Si todavía no has publicado tu página, el programa <code>link-preview</code> revisa la carpeta entera antes.</p>
