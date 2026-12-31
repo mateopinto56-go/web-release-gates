@@ -38,6 +38,12 @@ Pasa mucho. El 31 de diciembre de 2026 le dimos las páginas que la gente estaba
 
 Ese mismo día le dimos la portada de 1.000 webs colombianas. Pudo leer 701, y 494 tenían un problema con la imagen: 380 no tenían `og:image`, y 114 tenían una que no carga o que la lista no admite. Otras 40 no cuentan, porque te mandan a otra dirección, piden comprobar que eres una persona o están casi vacías; las demás no se dejaron leer. Son las 1.000 primeras de la lista WNVV9 de [Tranco](https://tranco-list.eu/) que terminan en `.com.co`, `.gov.co`, `.edu.co`, `.org.co`, `.net.co` o `.mil.co`. Para volver a contarlas, guarda los dominios en un archivo, uno por línea, y corre `node scripts/shared-links.js dominios.txt`.
 
+## ¿Tu página no aparece en Google?
+
+A veces es la propia página la que pide no salir, con `noindex`: es un ajuste que se pone mientras se construye la web y que se olvida quitar. `seo-gate` avisa si lo encuentra en la página de una dirección. También lo dice, sin instalar nada, [la página para revisarlo en el navegador](https://mateopinto56-go.github.io/web-release-gates/no-aparece-en-google/).
+
+El 31 de diciembre de 2026 revisamos así las mismas 1.000 portadas colombianas. Pudimos leer 705: 173 no tenían descripción, 10 no tenían título y 5 pedían no salir en los buscadores.
+
 ## Encontró fallos en nuestras propias páginas
 
 El 30 de diciembre de 2026 le dimos a `seo-gate` nuestras 19 páginas, y 17 no pasaron. Esta es una de ellas, [la de media-qa](https://mateopinto56-go.github.io/media-qa/), antes y después:
