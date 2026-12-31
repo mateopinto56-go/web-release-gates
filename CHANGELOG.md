@@ -2,6 +2,10 @@
 
 What changed in each release, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
+## [v0.12.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.12.0) - 2026-12-31
+
+- New: [the nine questions about web accessibility of the ITA](https://mateopinto56-go.github.io/web-release-gates/accesibilidad-ita/), a page in Spanish for the public bodies of Colombia, which answer them every year. It reads the HTML you paste with axe-core and says, for each question, what to correct and what a person has to look at.
+
 ## [v0.11.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.11.0) - 2026-12-31
 
 - `seo-gate` warns when the page of an address asks search engines not to show it, with `noindex` in `<meta name="robots">`, in `<meta name="googlebot">` or in the `X-Robots-Tag` header. Before, it checked that page and did not say it.

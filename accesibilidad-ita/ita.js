@@ -27,7 +27,6 @@ const item = ({ text, count, html }) => make("li", "", text, ...count > 1 ? [` P
 function done({ violations, error }) {
   clearTimeout(late);
   frame.remove();
-  $("go").disabled = false;
   if (error) { $("sum").textContent = "No se pudo revisar esta página. Prueba con otra o recarga."; return; }
   const all = report(violations, page), bad = all.filter((q) => q.fix.length).length;
   $("sum").textContent = bad ? `Hay algo que corregir en ${bad} de las 9 preguntas. Las demás todavía hay que mirarlas a mano.` : "No encontré errores de los que se ven en el código. Eso no quiere decir que cumpla: falta mirar a mano las 9 preguntas.";
@@ -48,7 +47,6 @@ $("form").addEventListener("submit", (e) => {
   $("copy").hidden = true;
   if (!hasTags(html)) { $("sum").textContent = html.trim() ? "Eso no es el código de la página. Cópialo como dice arriba." : "Pega primero el código de una página."; $("in").focus(); return; }
   $("sum").textContent = "Revisando…";
-  $("go").disabled = true;
   start(html);
 });
 $("copy").addEventListener("click", async () => {

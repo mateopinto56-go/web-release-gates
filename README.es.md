@@ -44,6 +44,12 @@ A veces es la propia página la que pide no salir, con `noindex`: es un ajuste q
 
 El 31 de diciembre de 2026 revisamos así las mismas 1.000 portadas colombianas. Pudimos leer 705: 173 no tenían descripción, 10 no tenían título y 5 pedían no salir en los buscadores.
 
+## ¿Te toca llenar el ITA?
+
+La Procuraduría les hace cada año a las entidades públicas de Colombia nueve preguntas sobre la accesibilidad de su página. [Aquí pegas el código de la tuya](https://mateopinto56-go.github.io/web-release-gates/accesibilidad-ita/) y ves, pregunta por pregunta, qué hay que corregir y qué hay que mirar a mano. No dice que cumples: eso ningún programa lo puede saber.
+
+Usa las mismas reglas de axe-core que `a11y-gate`, y añade seis comprobaciones: el idioma que declara la página, los videos, los documentos, el buscador, si se recarga sola y si algo suena solo.
+
 ## Encontró fallos en nuestras propias páginas
 
 El 30 de diciembre de 2026 le dimos a `seo-gate` nuestras 19 páginas, y 17 no pasaron. Esta es una de ellas, [la de media-qa](https://mateopinto56-go.github.io/media-qa/), antes y después:
