@@ -4,12 +4,12 @@ th, td { padding: .6rem 0; border-top: 1px solid #dfe3e6; text-align: left; font
 thead th { padding: .3rem 0; border-top: 0; color: #4b535b; font-size: .875rem }
 th:last-child, td:last-child { padding-left: 1rem; text-align: right; white-space: nowrap }
 tbody th { padding-right: 1rem; font-weight: 600 }
-tbody th span { display: block; color: #4b535b; font-size: .875rem; font-weight: 400 }
-.bars td:nth-child(2) { display: flex; align-items: center; gap: .75rem; padding-block: 1.1rem }
-.bar { flex: 1; min-width: 4rem; height: 1rem; border-radius: 0 4px 4px 0; background: #e4e9ed }
+tbody span:not(.bar) { display: block; color: #4b535b; font-size: .875rem; font-weight: 400 }
+.bars thead th:last-child { padding-left: 0; text-align: left }
+.bars td:nth-child(2) { width: 100% }
+.bar { display: block; height: 1.25rem; border-radius: 0 4px 4px 0; background: #e4e9ed }
 .bar i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: #0a5391 }
 .gov { width: 85.4% }
 .edu { width: 69.9% }
 .com { width: 63.2% }
-.bars b { flex: none; width: 3.2rem }
 @media (forced-colors: active) { .bar { outline: 1px solid } .bar i { background: CanvasText; forced-color-adjust: none } }
