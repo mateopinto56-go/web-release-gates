@@ -38,7 +38,7 @@ Or [paste one page in your browser](https://mateopinto56-go.github.io/web-releas
 npx -y --allow-git=root --package=github:mateopinto56-go/web-release-gates link-preview https://mateopinto56-go.github.io/web-release-gates/bakery/
 ```
 
-Or [paste your page in the browser](https://mateopinto56-go.github.io/web-release-gates/link-preview/). It also reads a folder before you publish it, and measures the pictures that are in it. It leaves out the 404 page and the pages that only send you to another address.
+Add `--site` to know which pages of a published site have a problem. Or [paste your page in the browser](https://mateopinto56-go.github.io/web-release-gates/link-preview/). It also reads a folder before you publish it, and measures the pictures that are in it. It leaves out the 404 page and the pages that only send you to another address.
 
 It happens a lot. On 31 December 2026 we gave it the pages that people were sharing on Hacker News, one for each site. It could read 307, and 110 of them had a problem with the picture: 77 had no `og:image`, and 33 had one that does not load or that the list does not accept, for example because it weighs too much. To count them again, run `npm ci && node scripts/shared-links.js` in a copy of this repository.
 
@@ -113,7 +113,7 @@ node bin/contrast.js "#767676" "#ffffff" --level AA
 
 ```text
 seo-gate DIR|URL [--site [--max N]] [--config gate.json] [--json]
-link-preview DIR|URL [--json]
+link-preview DIR|URL [--site [--max N]] [--json]
 llms-txt generate DIR --site-url URL --name NAME [--summary TEXT] [--optional /prefix]... [--out FILE]
 llms-txt check FILE
 ai-readiness DIR [--require-llms] [--crawlers A,B] [--json]
@@ -124,7 +124,7 @@ contrast FG BG [--level AA|AAA] [--large]
 
 - `--json` prints the result as JSON. An option can also be written as `--option=VALUE`.
 - With an address, `seo-gate` checks that one page as the server sends it, also if it is marked `noindex`. Then it gives a warning too, because search engines will not show that page: it looks at `<meta name="robots">`, `<meta name="googlebot">` and the `X-Robots-Tag` header. It follows the redirects of the server, but not the links of the page. Some sites answer 403 to programs: open the page, copy its HTML and [paste it in the browser version](https://mateopinto56-go.github.io/web-release-gates/try/).
-- With `--site`, `seo-gate` reads the sitemap that `robots.txt` names, or `sitemap.xml`, and up to 200 of its pages, four at a time; `--max` gives another number. A page that the sitemap lists and does not open is a problem. It skips the pages marked `noindex`, the files that are not HTML and the pages that send you to another site, and says how many. If the sitemap has only addresses of another site, as in a test copy, it reads the same paths in the address you gave.
+- With `--site`, `seo-gate` and `link-preview` read the sitemap that `robots.txt` names, or `sitemap.xml`, and up to 200 of its pages, four at a time; `--max` gives another number. A page that the sitemap lists and does not open is a problem. Both leave out the files that are not HTML and the pages that send you to another site; `seo-gate` also skips the pages marked `noindex`, and says how many it skipped. If the sitemap has only addresses of another site, as in a test copy, they read the same paths in the address you gave.
 - `seo-gate --config` changes only the values that your file names; the rest keep their defaults. `min` and `max` must be numbers. A name it does not know is ignored with a warning, and the exit code does not change: check the spelling.
 - In a folder, `seo-gate` skips three kinds of page and says how many: those marked `noindex`, the error page (a file called `404.html`, or `/404/index.html`) and those that only redirect (`<meta http-equiv="refresh">` with 0 seconds and an address). Set `"skipNoindex": false` in the configuration to check them all. `llms-txt generate` always leaves them out.
 - `llms-txt --optional` puts the pages whose path starts with that prefix in the `Optional` section. It can be repeated. Without `--out`, the text goes to the console. `--out` replaces the file if it exists, unless it is a page that it reads in `DIR` or a link to one: then it writes nothing and exits with `2`.

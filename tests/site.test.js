@@ -1,8 +1,9 @@
-// seo-gate ADDRESS --site: all the pages that the sitemap of a published site lists.
+// seo-gate and link-preview with ADDRESS --site: all the pages that the sitemap of a published site lists.
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { join } from "node:path";
 import { ROOT, site } from "./tmp.js";
@@ -26,8 +27,9 @@ async function serve(make) {
   return { base, asked };
 }
 
-async function gate(...args) {
-  const child = spawn("node", [join(ROOT, "bin", "seo-gate.js"), ...args]);
+const gate = (...args) => run("seo-gate", ...args);
+async function run(tool, ...args) {
+  const child = spawn("node", [join(ROOT, "bin", tool + ".js"), ...args]);
   let stdout = "", stderr = "";
   child.stdout.on("data", (d) => { stdout += d; });
   child.stderr.on("data", (d) => { stderr += d; });
@@ -54,7 +56,7 @@ test("it reads every page of the sitemaps that robots.txt names, and also finds 
   }));
   const r = await gate(base, "--site");
   assert.deepEqual(r, { status: 1, stderr: "", stdout: [
-    "FAIL /lost.xml [sitemap] it is not there, or it is not a sitemap",
+    "FAIL /lost.xml [sitemap] it cannot be read, or it is not a sitemap",
     "FAIL /gone [sitemap] the sitemap lists this page, but the server answered 404",
     'FAIL /bread, /cakes [title-duplicate] same title on 2 pages: "The same title twice"',
     "3 problem(s) in 5 page(s), 4 skipped (redirect, not HTML, noindex)", ""].join("\n") });
@@ -94,16 +96,46 @@ test("it reads 200 pages at most, says so, and --max gives another number", asyn
   assert.deepEqual(await gate(base, "--site", "--max", "205"), { status: 0, stdout: "OK: 205 page(s) checked\n", stderr: "" });
 });
 
+test("a sitemap with 50,000 addresses, the most it can have, is read in seconds", { timeout: 20_000 }, async () => {
+  const { base } = await serve((base) => ({ "/": page("everything"), "/sitemap.xml": map(`${base}/`, ...Array.from({ length: 49_999 }, (_, i) => `${base}/a-page-with-a-long-address-as-they-are-in-a-real-shop/${i}`)) }));
+  const r = await gate(base, "--site", "--max", "1");
+  assert.deepEqual([r.status, r.stdout], [0, "OK: 1 page(s) checked\n"]);
+});
+
 test("a site that cannot be read whole is exit 2 with the reason, never a pass", async () => {
   const { base } = await serve((base) => ({ "/": page("everything"), "/sitemap.xml": page("not a sitemap"), "/empty/": page("empty"), "/empty/sitemap.xml": map(), "/busy/": page("busy"), "/busy/sitemap.xml": map(`${base}/busy/`, `${base}/busy/2`), "/busy/2": [429, {}, "slow down"] }));
-  for (const [path, reason] of [["/", `no page in its sitemap, ${base}/sitemap.xml. Give the folder of the site instead`], ["/empty/", `no page in its sitemap, ${base}/empty/sitemap.xml. Give the folder of the site instead`], ["/busy/", "the server answered 429: it asks for fewer requests. Give the folder of the site instead"], ["/none", "the server answered 404"]])
+  for (const [path, reason] of [["/", "no page found in its sitemap: /sitemap.xml cannot be read, or it is not a sitemap. Give the folder of the site instead"], ["/empty/", `no page found in its sitemap: ${base}/empty/sitemap.xml is empty. Give the folder of the site instead`], ["/busy/", "the server answered 429: it asks for fewer requests. Give the folder of the site instead"], ["/none", "the server answered 404"]])
     assert.deepEqual(await gate(base + path, "--site"), { status: 2, stdout: "", stderr: `cannot read ${base + path}: ${reason}\n` });
+});
+
+test("link-preview says which pages of a site have no picture, and asks for each picture once", async () => {
+  const card = (base, name, picture) => page(name).replace("</head>", `${[["title", `About ${name}`], ["description", `All about ${name}`], ["url", `${base}/${name}`], ...(picture ? [["image", picture]] : [])].map(([k, v]) => `<meta property="og:${k}" content="${v}">`).join("")}</head>`);
+  const picture = readFileSync(join(ROOT, "docs/seo-gate.webp")), webp = { "content-type": "image/webp" };
+  const { base, asked } = await serve((base) => ({
+    "/sitemap.xml": map(...["", "bread", "cakes", "none", "gone", "menu.pdf", "jump", "broken", "hidden"].map((n) => `${base}/${n}`)),
+    "/": card(base, "", `${base}/a.webp`), "/bread": card(base, "bread", `${base}/a.webp`), "/cakes": card(base, "cakes", `${base}/a.webp`),
+    "/none": card(base, "none"),
+    "/menu.pdf": [200, { "content-type": "application/pdf" }, "%PDF"],
+    "/jump": '<!doctype html><title>Moved</title><meta http-equiv="refresh" content="0; url=/cakes">',
+    "/broken": card(base, "broken", `${base}/lost.webp`),
+    "/hidden": [200, { "x-robots-tag": "noindex" }, card(base, "hidden")],
+    "/a.webp": [200, webp, picture],
+  }));
+  assert.deepEqual(await run("link-preview", base, "--site"), { status: 1, stderr: "", stdout: [
+    "FAIL /gone [sitemap] the sitemap lists this page, but the server answered 404",
+    'FAIL /none [og:image] missing <meta property="og:image">',
+    "FAIL /broken [og:image] the picture cannot be read: the server answered 404",
+    'FAIL /hidden [og:image] missing <meta property="og:image">',
+    "4 problem(s) in 6 page(s)", ""].join("\n") });
+  assert.equal(asked.filter((a) => a === "/a.webp").length, 1);
 });
 
 test("--site is for an address, and --max is a number that goes with it", async () => {
   for (const [args, reason] of [[[site({ "index.html": page("a") }), "--site"], /^--site is for a web address/], [["http://127.0.0.1:9/", "--max", "5"], /^--max is /], [["http://127.0.0.1:9/", "--site", "--max", "0"], /^--max is /], [["http://127.0.0.1:9/", "--site", "--max", "ten"], /^--max is /]]) {
-    const r = await gate(...args);
-    assert.deepEqual([r.status, r.stdout], [2, ""], args.join(" "));
-    assert.match(r.stderr, reason);
+    for (const tool of ["seo-gate", "link-preview"]) {
+      const r = await run(tool, ...args);
+      assert.deepEqual([r.status, r.stdout], [2, ""], args.join(" "));
+      assert.match(r.stderr, reason);
+    }
   }
 });

@@ -38,7 +38,7 @@ O [pega una página en el navegador](https://mateopinto56-go.github.io/web-relea
 npx -y --allow-git=root --package=github:mateopinto56-go/web-release-gates link-preview https://mateopinto56-go.github.io/web-release-gates/bakery/
 ```
 
-O [pega tu página en el navegador](https://mateopinto56-go.github.io/web-release-gates/link-preview/es/). También lee una carpeta antes de publicarla y mide las imágenes que hay en ella. Deja fuera la página 404 y las que solo te mandan a otra dirección.
+Añade `--site` para saber qué páginas de un sitio publicado tienen un problema. O [pega tu página en el navegador](https://mateopinto56-go.github.io/web-release-gates/link-preview/es/). También lee una carpeta antes de publicarla y mide las imágenes que hay en ella. Deja fuera la página 404 y las que solo te mandan a otra dirección.
 
 Pasa mucho. El 31 de diciembre de 2026 le dimos las páginas que la gente estaba compartiendo en Hacker News, una por sitio. Pudo leer 307, y 110 tenían un problema con la imagen: 77 no tenían `og:image`, y 33 tenían una que no carga o que la lista no admite, por ejemplo porque pesa demasiado. Para volver a contarlas, corre `npm ci && node scripts/shared-links.js` en una copia de este repositorio.
 
@@ -129,7 +129,7 @@ node bin/contrast.js "#767676" "#ffffff" --level AA
 
 ```text
 seo-gate DIR|URL [--site [--max N]] [--config gate.json] [--json]
-link-preview DIR|URL [--json]
+link-preview DIR|URL [--site [--max N]] [--json]
 llms-txt generate DIR --site-url URL --name NAME [--summary TEXT] [--optional /prefix]... [--out FILE]
 llms-txt check FILE
 ai-readiness DIR [--require-llms] [--crawlers A,B] [--json]
@@ -140,7 +140,7 @@ contrast FG BG [--level AA|AAA] [--large]
 
 - `--json` imprime el resultado en JSON. Una opción también se puede escribir como `--opción=VALOR`.
 - Con una dirección, `seo-gate` comprueba esa sola página tal como la manda el servidor, también si está marcada `noindex`. En ese caso avisa además de que los buscadores no la van a mostrar: mira `<meta name="robots">`, `<meta name="googlebot">` y la cabecera `X-Robots-Tag`. Sigue las redirecciones del servidor, pero no los enlaces de la página. Algunos sitios responden 403 a los programas: abre la página, copia su HTML y [pégalo en la versión del navegador](https://mateopinto56-go.github.io/web-release-gates/try/) (en inglés).
-- Con `--site`, `seo-gate` lee el sitemap que nombra `robots.txt`, o `sitemap.xml`, y hasta 200 de sus páginas, de cuatro en cuatro; `--max` pone otro número. Una página que el sitemap nombra y no abre es un problema. Se salta las páginas marcadas `noindex`, los archivos que no son HTML y las páginas que te mandan a otro sitio, y dice cuántas. Si el sitemap solo tiene direcciones de otro sitio, como en una copia de pruebas, lee las mismas rutas en la dirección que le diste.
+- Con `--site`, `seo-gate` y `link-preview` leen el sitemap que nombra `robots.txt`, o `sitemap.xml`, y hasta 200 de sus páginas, de cuatro en cuatro; `--max` pone otro número. Una página que el sitemap nombra y no abre es un problema. Las dos dejan fuera los archivos que no son HTML y las páginas que te mandan a otro sitio; `seo-gate` se salta además las marcadas `noindex`, y dice cuántas se saltó. Si el sitemap solo tiene direcciones de otro sitio, como en una copia de pruebas, leen las mismas rutas en la dirección que les diste.
 - `seo-gate --config` cambia solo los valores que nombra tu archivo; los demás siguen con los de fábrica. `min` y `max` deben ser números. Un nombre que no conoce se ignora con un aviso y el código de salida no cambia: revisa cómo está escrito.
 - En una carpeta, `seo-gate` se salta tres clases de página y dice cuántas son: las marcadas `noindex`, la de error (un archivo llamado `404.html`, o `/404/index.html`) y las que solo redirigen (`<meta http-equiv="refresh">` con 0 segundos y una dirección). Pon `"skipNoindex": false` en la configuración para comprobarlas todas. `llms-txt generate` las deja fuera siempre.
 - `llms-txt --optional` pone en la sección `Optional` las páginas cuya ruta empieza por ese prefijo. Se puede repetir. Sin `--out`, el texto sale por la consola. `--out` reemplaza el archivo si ya existe, salvo que sea una página que lee en `DIR` o un enlace a una: entonces no escribe nada y sale con `2`.

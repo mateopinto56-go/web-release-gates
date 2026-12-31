@@ -5,7 +5,7 @@
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { existsSync, readFileSync, statSync } from "node:fs";
-import { main, readArgs } from "../lib/args.js";
+import { SITE, main, readArgs, sitePages } from "../lib/args.js";
 import { DEFAULTS, checkSite, isNoindex, notIndexed } from "../lib/rules.js";
 import { readPages } from "../lib/html.js";
 import { fetchPage, fetchSite } from "../lib/site.js";
@@ -31,7 +31,7 @@ const unknownNames = (user) => [
 ];
 
 export async function run(argv) {
-  const args = readArgs(argv, { site: { type: "boolean" }, max: { type: "string" }, config: { type: "string" }, json: { type: "boolean" } }, 1, USAGE);
+  const args = readArgs(argv, { ...SITE, config: { type: "string" }, json: { type: "boolean" } }, 1, USAGE);
   if (!args) return 2;
   const [dir] = args.operands;
   const isAddress = /^https?:\/\//i.test(dir);
@@ -40,11 +40,8 @@ export async function run(argv) {
     console.error(`"${dir}" is not a folder. For a web page, give its whole address, with http:// or https://\n${USAGE}`);
     return 2;
   }
-  const { site, max = "200" } = args.values;
-  if ((site && !isAddress) || (args.values.max !== undefined && !site) || !/^[1-9]\d{0,5}$/.test(max)) {
-    console.error(`${site && !isAddress ? "--site is for a web address: a folder is always checked whole" : "--max is the most pages that --site reads, a number from 1"}\n${USAGE}`);
-    return 2;
-  }
+  const { site } = args.values, max = sitePages(args.values, isAddress, USAGE);
+  if (!max) return 2;
   let cfg = DEFAULTS;
   if (args.values.config !== undefined) {
     const cfgPath = args.values.config;
@@ -62,9 +59,9 @@ export async function run(argv) {
   }
   const onePage = isAddress && !site;
   if (onePage) cfg = { ...cfg, skipNoindex: false }; // who gives an address wants that page checked
-  let pages, others = 0, ofSitemap = [], more = false;
+  let pages, others = 0, ofSitemap = [];
   try {
-    if (site) ({ pages, others, problems: ofSitemap, more } = await fetchSite(dir, Number(max)));
+    if (site) ({ pages, others, problems: ofSitemap } = await fetchSite(dir, max));
     else pages = onePage ? [await fetchPage(dir)] : readPages(dir);
   } catch (e) {
     if (!isAddress) throw e;
@@ -82,7 +79,6 @@ export async function run(argv) {
   const asks = name ? `<meta name="${name}">` : onePage && pages[0].hidden && "the X-Robots-Tag header";
   if (asks) console.error(`warning: this page asks search engines not to show it: noindex in ${asks}`);
   if (!checked && reasons.includes("noindex")) console.error("warning: no page was checked: they ask search engines not to show them (noindex)");
-  if (more) console.error(`warning: the sitemap has more than ${max} pages, and only the first ${max} were read. --max gives another number`);
   if (args.values.json) console.log(JSON.stringify({ pages: checked, skipped, problems }, null, 2));
   else {
     for (const p of problems) console.log(`FAIL ${p.route} [${p.rule}] ${p.message}`);
