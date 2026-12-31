@@ -5,6 +5,8 @@ What changed in each release, newest first. Versions follow [Semantic Versioning
 ## Unreleased
 
 - `link-preview` says that a JPEG is cut short also when a camera left a small one inside it.
+- With a web address, `link-preview` asks for the picture with its name, as it does for the page. Some servers answered 403 to a request with no name, and a picture that works was reported as unreadable.
+- When a server answers 401, 402, 403 or 429, `seo-gate` and `link-preview` say what it may mean and what to do: give the folder of the site instead.
 
 ## [v0.9.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.9.0) - 2026-12-31
 

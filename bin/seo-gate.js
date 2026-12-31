@@ -29,11 +29,14 @@ const unknownNames = (user) => [
   ...["title", "description"].flatMap((key) => Object.keys(user[key] ?? {}).filter((k) => !Object.hasOwn(DEFAULTS[key], k)).map((k) => `${key}.${k}`)),
 ];
 
+// With its name: some servers turn away a program that does not say which one it is.
+export const get = (address) => fetch(address, { signal: AbortSignal.timeout(30_000), headers: { "user-agent": "web-release-gates (+https://github.com/mateopinto56-go/web-release-gates)" } });
+
 // The page that a web address answers, as the server sends it: no script runs.
 export async function fetchPage(address) {
-  const res = await fetch(address, { signal: AbortSignal.timeout(30_000), headers: { "user-agent": "web-release-gates (+https://github.com/mateopinto56-go/web-release-gates)" } });
+  const res = await get(address);
   const type = res.headers.get("content-type") ?? "";
-  const reason = res.ok ? !/html/i.test(type) && `it is not an HTML page (${type || "no content type"})` : `the server answered ${res.status}`;
+  const reason = res.ok ? !/html/i.test(type) && `it is not an HTML page (${type || "no content type"})` : `the server answered ${res.status}${[401, 402, 403, 429].includes(res.status) ? ". It may turn programs away: give the folder of the site instead" : ""}`;
   if (reason) {
     await res.body?.cancel(); // or an answer that never ends would keep the tool open
     throw new Error(reason);

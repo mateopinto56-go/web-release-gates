@@ -116,6 +116,8 @@ test("the 404 page is not shared, so it is not checked", async () => {
 test("an address: the picture is downloaded and measured", async (t) => {
   const server = createServer((q, s) => {
     const own = `http://${q.headers.host}`;
+    // some servers turn away a program that does not say its name
+    if (!q.headers["user-agent"].startsWith("web-release-gates ")) { s.statusCode = 403; return s.end("no"); }
     if (q.url === "/og.png") { s.setHeader("content-type", "image/png"); return s.end(png(1200, 630)); }
     if (q.url === "/gone.png") { s.statusCode = 404; return s.end("no"); }
     s.setHeader("content-type", "text/html");
