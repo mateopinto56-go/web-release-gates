@@ -483,3 +483,10 @@ for (const [tool, ...args] of [
     assert.deepEqual(result(linked), result(direct));
   });
 }
+
+test("a11y-gate reads a page where a border that inherits or uses var() is next to another border property", async () => {
+  for (const css of ["border: inherit; border-width: 1px", "border-left: 1px solid var(--line); border-width: 1px", "BORDER:unset;border-color:red"]) {
+    const found = await auditA11y(`<!doctype html><html lang="en"><title>x</title><style>img { ${css} }</style><main><h1>x</h1><img src="a.png"></main>`);
+    assert.deepEqual([...found].map((v) => v.id), ["image-alt"], css);
+  }
+});
