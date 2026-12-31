@@ -493,7 +493,7 @@ test("a11y-gate reads a page where a border that inherits or uses var() is next 
   // without quotes, the value ends at the space: the alt after it stays
   assert.deepEqual(await ids("<img style=border:inherit alt=Logo src=a.png><img style=border-top:var(--x) alt=Logo src=a.png>"), []);
   // a comment ends where it ended, and nothing after it is lost
-  for (const css of ["/* border: 1px solid var(--line) */ display: none", "border: inherit /* a; b */; display: none", "border: var(--a) /* c */ ; display: none"]) assert.deepEqual(await ids(`<style>.x { ${css} }</style><img class="x" src="a.png">`), [], css);
+  for (const css of ["/* border: 1px solid var(--line) */ display: none", "border: inherit /* a; b */; display: none", "border: var(--a) /* c */ ; display: none", "border: var(--a) /*/ a; b */; display: none"]) assert.deepEqual(await ids(`<style>.x { ${css} }</style><img class="x" src="a.png">`), [], css);
   // a text written so that looking for the borders never ends
   const start = performance.now();
   await ids(`<p>border:${" ".repeat(150)}${"var(".repeat(37)}${" ".repeat(20000)}= ${"border:var(".repeat(2000)}</p>`);
