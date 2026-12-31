@@ -489,11 +489,13 @@ test("a11y-gate reads a page where a border that inherits or uses var() is next 
     const found = await auditA11y(`<!doctype html><html lang="en"><title>x</title><style>img { ${css} }</style><main><h1>x</h1><img src="a.png"></main>`);
     assert.deepEqual([...found].map((v) => v.id), ["image-alt"], css);
   }
+  const ids = async (body) => [...await auditA11y(`<!doctype html><html lang="en"><title>x</title><style>h1 { border: inherit; border-width: 1px }</style><main><h1>x</h1>${body}</main>`)].map((v) => v.id);
   // without quotes, the value ends at the space: the alt after it stays
-  const found = await auditA11y('<!doctype html><html lang="en"><title>x</title><main><h1>x</h1><img style=border:inherit alt=Logo src=a.png><img style=border-top:var(--x) alt=Logo src=a.png></main>');
-  assert.deepEqual([...found].map((v) => v.id), []);
+  assert.deepEqual(await ids("<img style=border:inherit alt=Logo src=a.png><img style=border-top:var(--x) alt=Logo src=a.png>"), []);
+  // a comment ends where it ended, and nothing after it is lost
+  for (const css of ["/* border: 1px solid var(--line) */ display: none", "border: inherit /* a; b */; display: none", "border: var(--a) /* c */ ; display: none", "border: var(--a) /*/ a; b */; display: none"]) assert.deepEqual(await ids(`<style>.x { ${css} }</style><img class="x" src="a.png">`), [], css);
   // a text written so that looking for the borders never ends
   const start = performance.now();
-  await auditA11y(`<!doctype html><html lang="en"><title>x</title><main><h1>x</h1><p>border:${" ".repeat(150)}${"var(".repeat(37)}${" ".repeat(20000)}= ${"border:var(".repeat(2000)}</p></main>`);
+  await ids(`<p>border:${" ".repeat(150)}${"var(".repeat(37)}${" ".repeat(20000)}= ${"border:var(".repeat(2000)}</p>`);
   assert.ok(performance.now() - start < 10000);
 });
