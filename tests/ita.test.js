@@ -142,6 +142,12 @@ test("a <li> of a list with another role says so", async () => {
   assert.ok(d.fix.some((f) => f.text === rules.listitem[1]));
 });
 
+test("a fault of the whole page shows its tag, without the style that we add", async () => {
+  const [, , , d] = await check(page("<main><p>Hola</p></main>", 'lang="es" class="a"', ""));
+  assert.ok(d.fix.length);
+  for (const { html } of d.fix) assert.deepEqual(new Set(html), new Set(['<html lang="es" class="a">']));
+});
+
 test("the same fault twice is one line with its count", async () => {
   const [a] = await check(page(`${good}<img src="a.jpg"><img src="b.jpg">`));
   assert.deepEqual(a.fix.map((f) => f.html.length), [2]);

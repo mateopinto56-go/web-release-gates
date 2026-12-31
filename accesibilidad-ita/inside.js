@@ -45,12 +45,14 @@ async function check({ html, ids }) {
   // Not .documentElement: a form with that name in the page would take its place
   const root = Reflect.get(Document.prototype, "documentElement", new DOMParser().parseFromString(html, "text/html"));
   const found = facts(root), title = root.querySelector("title")?.textContent.trim();
-  clean(root).querySelector("head").prepend(document.querySelector("style"));
+  const tag = clean(root).cloneNode().outerHTML.slice(0, -"</html>".length);
+  root.querySelector("head").prepend(document.querySelector("style"));
   // The same nodes go in. Written as text and read again, some HTML changes, and a <link> that clean() did not see comes out of it.
   // Our policy came with the first page of the frame, and it stays when its tag goes
   document.documentElement.replaceWith(root);
+  await new Promise((done) => setTimeout(done, 100)); // Firefox shows the text inside an <object> when it knows that the file does not load. It took 3 ms, and a slow computer needs more
   const { violations } = await axe.run({ runOnly: { type: "rule", values: ids }, iframes: false, preload: false, resultTypes: ["violations"] });
-  return { found, title, violations: violations.map(({ id, nodes }) => ({ id, html: nodes.map((n) => snip(n.html)) })) };
+  return { found, title, violations: violations.map(({ id, nodes }) => ({ id, html: nodes.map((n) => snip(n.html.startsWith(tag) ? tag : n.html)) })) }; // axe-core gives all of a short page, with our <style> in it
 }
 
 addEventListener("message", (e) => {
