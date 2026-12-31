@@ -42,7 +42,7 @@ Ese mismo día le dimos la portada de 1.000 webs colombianas. Pudo leer 703, y 4
 
 A veces es la propia página la que pide no salir, con `noindex`: es un ajuste que se pone mientras se construye la web y que se olvida quitar. `seo-gate` avisa si lo encuentra en la página de una dirección. También lo dice, sin instalar nada, [la página para revisarlo en el navegador](https://mateopinto56-go.github.io/web-release-gates/no-aparece-en-google/).
 
-El 31 de diciembre de 2026 revisamos así las mismas 1.000 portadas colombianas. Pudimos leer 705: 173 no tenían descripción, 10 no tenían título y 5 pedían no salir en los buscadores.
+El 31 de diciembre de 2026 revisamos así las mismas 1.000 portadas colombianas. Pudimos leer 705, dos más que para la foto: es una cuenta de una hora antes, y no todas las webs contestan siempre. De ellas, 173 no tenían descripción, 10 no tenían título y 5 pedían no salir en los buscadores.
 
 ## ¿Te toca llenar el ITA?
 
