@@ -23,12 +23,12 @@ test("the page in Spanish says in Spanish everything that lib/share.js can answe
   const written = read("lib/share.js").match(/(?:message: |bad\()[`"]/g).length;
   assert.equal(used.size, written, "lib/share.js has an answer that this test does not ask for");
   assert.equal(ES.length, written);
-  assert.equal(say('missing <meta property="og:image">'), 'falta <meta property="og:image">');
-  assert.equal(say('"/a.jpg" is not a whole address, such as https://example.com/page'), '"/a.jpg" no es una dirección entera, como https://example.com/pagina');
+  assert.equal(say('missing <meta property="og:image">'), "falta. Añade la línea de og:image que está arriba");
+  assert.equal(say('"/a.jpg" is not a whole address, such as https://example.com/page'), '"/a.jpg" no es una dirección entera. Escríbela desde https://');
 });
 
 test("the page in Spanish says in Spanish what link-preview.js writes by itself", () => {
   const written = [...read("link-preview/link-preview.js").matchAll(/say\("([^"]+)"\)/g)].map((m) => m[1]);
   assert.ok(written.length > 7);
-  for (const text of [...written, ...SHARE_TAGS.map((tag) => `FAIL [${tag}]`)]) assert.notEqual(say(text), text);
+  for (const text of [...written, ...SHARE_TAGS]) assert.notEqual(say(text), text);
 });

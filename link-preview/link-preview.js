@@ -5,6 +5,7 @@ import { checkImage, checkShare, isAbsolute } from "../try/lib/share.js";
 import { say as inSpanish } from "./es/say.js";
 const say = document.documentElement.lang === "es" ? inSpanish : (text) => text;
 const $ = (id) => document.getElementById(id);
+const make = (name, ...inside) => { const e = document.createElement(name); e.append(...inside); return e; };
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const out = $("out");
@@ -21,7 +22,12 @@ $("form").addEventListener("submit", async (e) => {
   $("d").textContent = says("og:description");
   $("u").textContent = URL.canParse(says("og:url")) ? new URL(says("og:url")).host : "";
   $("card").hidden = false;
-  out.textContent = problems.length ? [...problems.map((p) => `${say(`FAIL [${p.rule}]`)} ${say(p.message)}`), `${problems.length} ${say("problem(s)")}`].join("\n")
-    : say("OK: the four tags are right") + (!file ? say(". Add the picture to check its size") : picture.measured ? say(", and the picture too") : say(". This page does not read the size of that kind of picture: it must be 300 pixels wide or more"));
+  $("whose").textContent = $("in").value === $("in").defaultValue ? say("Result of the example") : say("Your page");
+  if (problems.length) out.replaceChildren(make("p", make("b", `${problems.length} ${say("to correct")}`)), make("ul", ...problems.map((p) => make("li", make("b", say(p.rule)), `: ${say(p.message)}`))));
+  else out.textContent = say("OK: the four tags are right") + (!file ? say(". Add the picture to check its size") : picture.measured ? say(", and the picture too") : say(". This page does not read the size of that kind of picture: it must be 300 pixels wide or more"));
+});
+$("copy")?.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("lines").textContent); $("copy").textContent = say("Copied"); }
+  catch { getSelection().selectAllChildren($("lines")); } // the browser does not let the page copy: they are selected, ready to copy by hand
 });
 $("form").requestSubmit(); // the example is checked at once, so the card and the answer are there to see
