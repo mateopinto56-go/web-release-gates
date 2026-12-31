@@ -32,7 +32,7 @@ Or [paste one page in your browser](https://mateopinto56-go.github.io/web-releas
 npx -y --allow-git=root --package=github:mateopinto56-go/web-release-gates link-preview https://mateopinto56-go.github.io/web-release-gates/bakery/
 ```
 
-Or [paste your page in the browser](https://mateopinto56-go.github.io/web-release-gates/link-preview/). It also reads a folder before you publish it, and measures the pictures that are in it.
+Or [paste your page in the browser](https://mateopinto56-go.github.io/web-release-gates/link-preview/). It also reads a folder before you publish it, and measures the pictures that are in it. It leaves out the 404 page and the pages that only send you to another address.
 
 ## It found problems in our own pages
 
@@ -70,7 +70,7 @@ git clone https://github.com/mateopinto56-go/web-release-gates.git && cd web-rel
 node bin/seo-gate.js /path/to/your-site/dist
 ```
 
-Three dependencies: `parse5`, for the four tools that read your pages, and `axe-core` and `jsdom`, only for `a11y-gate`.
+Three dependencies: `parse5`, for the five tools that read your pages, and `axe-core` and `jsdom`, only for `a11y-gate`.
 
 Releases are also published to GitHub Packages. The registry asks you to log in even for public packages: use your GitHub username and a personal access token (classic) with `read:packages` as the password ([GitHub docs](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry)).
 

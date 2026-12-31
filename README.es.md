@@ -32,7 +32,7 @@ O [pega una página en el navegador](https://mateopinto56-go.github.io/web-relea
 npx -y --allow-git=root --package=github:mateopinto56-go/web-release-gates link-preview https://mateopinto56-go.github.io/web-release-gates/bakery/
 ```
 
-O [pega tu página en el navegador](https://mateopinto56-go.github.io/web-release-gates/link-preview/) (en inglés). También lee una carpeta antes de publicarla y mide las imágenes que hay en ella.
+O [pega tu página en el navegador](https://mateopinto56-go.github.io/web-release-gates/link-preview/) (en inglés). También lee una carpeta antes de publicarla y mide las imágenes que hay en ella. Deja fuera la página 404 y las que solo te mandan a otra dirección.
 
 ## Encontró fallos en nuestras propias páginas
 
@@ -70,7 +70,7 @@ git clone https://github.com/mateopinto56-go/web-release-gates.git && cd web-rel
 node bin/seo-gate.js /ruta/a/tu-sitio/dist
 ```
 
-Tres dependencias: `parse5`, para las cuatro herramientas que leen tus páginas, y `axe-core` y `jsdom`, solo para `a11y-gate`.
+Tres dependencias: `parse5`, para las cinco herramientas que leen tus páginas, y `axe-core` y `jsdom`, solo para `a11y-gate`.
 
 Cada versión se publica también en GitHub Packages. El registro pide iniciar sesión incluso para paquetes públicos: usa tu usuario de GitHub y, como contraseña, un token personal (classic) con `read:packages` ([documentación de GitHub](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry)).
 

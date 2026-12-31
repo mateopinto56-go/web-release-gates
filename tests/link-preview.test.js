@@ -42,6 +42,13 @@ for (const [name, head, body, files, says] of [
   ["a tag in the body", tags({ "og:title": null }), '<p>x</p><meta property="og:title" content="A">', { "og.png": png(1200, 630) }, "[og:title] it is outside <head>"],
   ["tags after the first 300 KB", `<style>${"a{}".repeat(100_000)}</style>${tags()}`, "", { "og.png": png(1200, 630) }, "[og:image] it comes 301 KB into the page: WhatsApp reads the first 300 KB"],
   ["a relative address", tags({ "og:image": "/og.png" }), "", { "og.png": png(1200, 630) }, '"/og.png" is not a whole address'],
+  ["og:url without a whole address", tags({ "og:url": "/docs/" }) + '<link rel="canonical" href="https://site.test/docs/">', "", { "og.png": png(1200, 630) }, '[og:url] "/docs/" is not a whole address'],
+  ["a broken og:url", tags({ "og:url": "https://[x" }), "", { "og.png": png(1200, 630) }, '[og:url] "https://[x" is not a whole address'],
+  ["a broken og:image", tags({ "og:image": "https://[x" }), "", {}, '[og:image] "https://[x" is not a whole address'],
+  ["an empty file", tags(), "", { "og.png": "" }, "[og:image] the picture is an empty file"],
+  ["a text with the name of a picture", tags(), "", { "og.png": "hello" }, "[og:image] the file is not a picture, or it is cut short"],
+  ["a picture cut short", tags(), "", { "og.png": png(1200, 630).subarray(0, 18) }, "[og:image] the file is not a picture, or it is cut short"],
+  ["a picture outside the folder", tags({ "og:image": "https://site.test/docs/..%2f..%2fetc%2fhosts" }), "", {}, "is not in the folder"],
   ["a picture that is not in the folder", tags(), "", {}, '"https://site.test/docs/og.png" is not in the folder'],
   ["a heavy picture", tags(), "", { "og.png": png(1200, 630, 600_000) }, "the picture weighs 600 KB: it must be under 600 KB"],
   ["a narrow picture", tags(), "", { "og.png": png(299, 299) }, "the picture is 299 pixels wide"],
@@ -49,6 +56,32 @@ for (const [name, head, body, files, says] of [
 ]) test(`fails on ${name}`, async () => {
   const r = await run(site(page(head, body), files));
   assert.equal(r.code, 1); assert.ok(r.out.includes(says), r.out);
+});
+
+test("finds the picture when the address of the page is written in another way", async () => {
+  const dir = site(page(tags({ "og:url": "https://site.test/docs" })), { "og.png": png(1200, 630), "mañana y café.png": png(1200, 630) });
+  const add = (file, url, image = "og.png") => {
+    mkdirSync(join(dir, file, ".."), { recursive: true });
+    writeFileSync(join(dir, file), page(tags({ "og:url": `https://site.test/docs/${url}`, "og:image": `https://site.test/docs/${image}` })));
+  };
+  add("about.html", "about/"); add("old.htm", "old.htm"); add("panadería.html", "panader%C3%ADa.html"); add("mi pagina.html", "mi%20pagina.html");
+  add("blog/index.html", "blog"); add("blog/one.html", "blog/one", "ma%C3%B1ana%20y%20caf%C3%A9.png"); add("two/index.html", "two/index.html");
+  const r = await run(dir);
+  assert.deepEqual([r.code, r.out], [0, "OK: 8 page(s) checked\n"]);
+});
+
+test("a page whose og:url is another page's address: the picture is not measured, and that is said", async () => {
+  const dir = site(page(tags()), { "og.png": png(1200, 630) });
+  writeFileSync(join(dir, "about.html"), page(tags({ "og:image": "https://site.test/docs/none.png" })));
+  const r = await run(dir);
+  assert.deepEqual([r.code, r.out], [0, "OK: 2 page(s) checked, 1 picture(s) that may be on another site not measured: check them with their page's address\n"]);
+});
+
+test("SVG and AVIF: the size is not read, and that is said", async () => {
+  for (const data of ['<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>', Buffer.from("\0\0\0\x20ftypavif", "latin1")]) {
+    const r = await run(site(page(tags()), { "og.png": data }));
+    assert.deepEqual([r.code, r.out], [0, "OK: 1 page(s) checked, 1 picture(s) with a size that this tool does not read, such as SVG or AVIF\n"]);
+  }
 });
 
 test("a picture on another site is named, not judged", async () => {
