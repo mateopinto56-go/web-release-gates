@@ -41,6 +41,7 @@ for (const [name, letters, html] of [
   ["a link that is only an icon", "d", page(`${good}<a href="/x"><i></i></a>`)],
   ["no title and no main heading", "d", page("<main><p>Hola</p></main>", 'lang="es"', "")],
   ["a field and a list without a label", "e", page(`${good}<input type="text"><select><option>1</option></select>`)],
+  ["a list that is used as tabs", "d", page(`${good}<ul role="tablist"><li><button role="tab">Pagos</button></li></ul>`)],
   ["the Tab key in another order", "f", page(`${good}<a href="/x" tabindex="5">Pagos</a>`)],
   ["text that moves", "g", page(`${good}<marquee>Aviso</marquee>`)],
   ["a page that reloads by itself", "g", page(good, 'lang="es"', '<title>A</title><meta http-equiv="Refresh" content="30">')],
@@ -66,6 +67,8 @@ test("what could run or call another site is taken out of the copy, and the page
   const pasted = root(page('<script>1</script><noscript><img src="a.gif"></noscript><p>Hola</p>', 'lang="es"', '<base href="https://example.com/"><link rel="preconnect" href="https://example.com"><meta http-equiv="refresh" content="0"><title>A</title>'));
   assert.equal(clean(pasted).outerHTML, '<html lang="es"><head><title>A</title></head><body><p>Hola</p></body></html>');
   assert.equal(pasted.querySelectorAll("script, base, link, meta").length, 4);
+  const shadow = root(page('<div><template shadowrootmode="open"><link rel="preconnect" href="https://example.com"><template><script>1</script></template><p>Hola</p></template></div>'));
+  assert.equal(clean(shadow).querySelector("div").innerHTML, '<template shadowrootmode="open"><template></template><p>Hola</p></template>');
 });
 
 test("our policy goes before the page, also when a form in it takes the name of the head", () => {

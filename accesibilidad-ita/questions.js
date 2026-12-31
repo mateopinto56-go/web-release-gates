@@ -36,7 +36,7 @@ export const rules = {
   "label-content-name-mismatch": ["d", "Un botón o un enlace muestra un texto y al lector de pantalla le dice otro. Que su aria-label empiece por lo que se ve."],
   "summary-name": ["d", "Un desplegable no tiene texto. Escríbelo en su <summary>."],
   "list": ["d", "Una lista está mal armada. Dentro de <ul> y <ol> solo van <li>."],
-  "listitem": ["d", "Hay un <li> suelto. Ponlo dentro de un <ul> o un <ol>."],
+  "listitem": ["d", 'Un <li> está fuera de una lista, o su <ul> tiene otro role. Ponlo en un <ul> o un <ol>, o escríbele role="presentation".'],
   "definition-list": ["d", "Una lista de definiciones está mal armada. Dentro de <dl> van <dt> y <dd>, en ese orden."],
   "dlitem": ["d", "Hay un <dt> o un <dd> suelto. Ponlo dentro de un <dl>."],
   "td-headers-attr": ["d", "Una celda dice en headers un encabezado que no está en su tabla. Corrige ese id."],
@@ -113,13 +113,18 @@ export function facts(root) {
 // The page without what could run or call other sites, ready for axe
 export function clean(root) {
   const copy = root.cloneNode(true);
-  for (const e of copy.querySelectorAll("script, noscript, base, link, meta[http-equiv]")) e.remove();
+  const sweep = (part) => {
+    for (const e of part.querySelectorAll("script, noscript, base, link, meta[http-equiv]")) e.remove();
+    for (const t of part.querySelectorAll("template")) sweep(t.content); // with shadowrootmode, what it has inside is on the page
+  };
+  sweep(copy);
   return copy;
 }
 
-// What goes in the frame. Our policy is the first thing in the text, before anything that was pasted, so nothing in the page can move it
+// What goes in the frame. Our policy is the first thing in the text, before anything that was pasted, so nothing in the page can move it.
+// Some pages stay hidden until a script of theirs runs, and here it does not: axe would skip everything. The first layer wins over the !important in their styles
 export const framed = (root, here) => `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src ${here}">`
-  + `<script src="${here}axe/axe.min.js"></script><script src="${here}inside.js" data-ids="${Object.keys(rules).join(" ")}"></script>${clean(root).outerHTML}`;
+  + `<script src="${here}axe/axe.min.js"></script><script src="${here}inside.js" data-ids="${Object.keys(rules).join(" ")}"></script><style>@layer{html,body{display:block!important;visibility:visible!important}}</style>${clean(root).outerHTML}`;
 
 // One entry for each question: { letter, ask, byHand, fix, see }
 export function report(violations, root) {
