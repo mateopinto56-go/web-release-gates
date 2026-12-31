@@ -2,7 +2,7 @@
 // llms-txt generate DIR --site-url URL --name NAME [--summary TEXT] [--optional /prefix]... [--out FILE]
 // llms-txt check FILE
 // Options also accept --option=VALUE, which is how to pass a value that is itself the name of an option.
-// Builds llms.txt (https://llmstxt.org format) from the title and meta description of every built page,
+// Builds llms.txt (https://llmstxt.org format) from the title and meta description of the built pages (the README says which ones are left out),
 // or validates an existing file against that format. Exit 0 ok, 1 invalid, 2 usage, read or write error.
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";

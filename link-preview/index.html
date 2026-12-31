@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>Why does my link have no picture in WhatsApp?</title>
+<meta name="description" content="Paste the HTML of your page and see what WhatsApp asks for and does not find: the og:image, its size, the title or the description. Nothing leaves your browser.">
+<link rel="canonical" href="https://mateopinto56-go.github.io/web-release-gates/link-preview/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Why does my link have no picture in WhatsApp?">
+<meta property="og:description" content="Paste the HTML of your page and see what WhatsApp asks for and does not find.">
+<meta property="og:url" content="https://mateopinto56-go.github.io/web-release-gates/link-preview/">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../try/try.css">
+<link rel="stylesheet" href="card.css">
+<script type="module" src="link-preview.js"></script>
+</head>
+<body>
+<main>
+<h1>Why does my link have no picture in WhatsApp?</h1>
+<p>Paste the HTML of your page. You see the card that its tags ask for, and what is missing from <a href="https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/">the list that Meta publishes</a>. Your page and your picture do not leave your browser.</p>
+<form id="form">
+<label for="in">HTML of the page</label>
+<p class="note" id="how">In your browser, open the page, choose “View page source” and copy everything.</p>
+<textarea id="in" aria-describedby="how" spellcheck="false" autocapitalize="off">&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+&lt;title&gt;Bread of the day&lt;/title&gt;
+&lt;meta property="og:title" content="Bread of the day"&gt;
+&lt;meta property="og:description" content="Baked at six, sold until it runs out."&gt;
+&lt;meta property="og:image" content="/bread.jpg"&gt;
+&lt;/head&gt;
+&lt;body&gt;&lt;/body&gt;
+&lt;/html&gt;</textarea>
+<label for="pic">The picture, to check its size too (optional)</label>
+<input id="pic" type="file" accept="image/*">
+<button>Check the link</button>
+</form>
+<div id="card" class="card" hidden><div id="shot" class="shot"></div><p id="t" class="t"></p><p id="d" class="d"></p><p id="u" class="u"></p></div>
+<output id="out" for="in pic" aria-live="polite">The answer appears here.</output>
+<noscript><p>This page needs JavaScript. The command in the README does not.</p></noscript>
+<p class="note">WhatsApp reads the page while you write the message. If no card comes up in 10 seconds, check this list. The command <code>link-preview</code> checks a whole site before you publish it, or one page by its address, picture included.</p>
+<p><a href="https://github.com/mateopinto56-go/web-release-gates">web-release-gates on GitHub</a></p>
+</main>
+</body>
+</html>

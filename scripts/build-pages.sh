@@ -12,10 +12,14 @@ mkdir _site
 pandoc README.md --from=gfm-raw_html --to=html5 --standalone \
   --lua-filter=scripts/pages-links.lua --template=scripts/pages.html --metadata pagetitle="$(sed -n '/^# /{s///p;q;}' README.md)" \
   --metadata canonical="https://mateopinto56-go.github.io/${source_url##*/}/" --metadata description="Check the SEO meta tags of a web page (title, description and canonical), also on localhost, and find missing alt text and broken JSON-LD." \
+  --metadata image="$(curl -fsSL --max-time 20 "$source_url" | sed -n 's/.*<meta property="og:image" content="\([^"]*\)".*/\1/p' | head -1)" \
   --output=_site/index.html
+# Long commands scroll sideways: with the keyboard too.
+perl -pi -e 's/<pre(?=[\s>])/<pre tabindex="0"/g' _site/index.html
 # No active tags in the output.
 if grep -Eiq '<(script|iframe|object|embed)|<[a-z][^>]* on[a-z]+=' _site/index.html; then echo 'Active HTML in the output'; exit 1; fi
 grep -q '<main>' _site/index.html
 bash scripts/build-try.sh
 node bin/seo-gate.js _site # our own pages pass our own check
+node bin/link-preview.js _site || echo '::warning::A page of ours has no picture when it is shared' # GitHub may not have answered with it
 cp -R examples/before _site/bakery # the page that the README tells people to check, with its mistakes

@@ -24,6 +24,16 @@ Solo lee, y sale con 1 si alguna página tiene un problema. No ejecuta scripts. 
 
 O [pega una página en el navegador](https://mateopinto56-go.github.io/web-release-gates/try/) (en inglés), sin instalar nada. La página de la imagen está en `examples/before`, y la corregida, en `examples/after`. La foto del pan es [de Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bread_at_L%27Appartement_4F.jpg), CC0.
 
+## ¿Tu enlace sale sin imagen en WhatsApp?
+
+`link-preview` compara una página con [la lista que publica Meta](https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/): las cuatro etiquetas `og:` dentro de `<head>` y en los primeros 300 KB, y una imagen con la dirección entera, de menos de 600 KB, de 300 píxeles de ancho o más y como mucho 4 veces más ancha que alta.
+
+```sh
+npx -y --allow-git=root --package=github:mateopinto56-go/web-release-gates link-preview https://mateopinto56-go.github.io/web-release-gates/bakery/
+```
+
+O [pega tu página en el navegador](https://mateopinto56-go.github.io/web-release-gates/link-preview/) (en inglés). También lee una carpeta antes de publicarla y mide las imágenes que hay en ella. Deja fuera la página 404 y las que solo te mandan a otra dirección.
+
 ## Encontró fallos en nuestras propias páginas
 
 El 30 de diciembre de 2026 le dimos a `seo-gate` nuestras 19 páginas, y 17 no pasaron. Esta es una de ellas, [la de media-qa](https://mateopinto56-go.github.io/media-qa/), antes y después:
@@ -37,7 +47,8 @@ Nadie lo había notado, porque estos fallos no se ven mirando la página. Ahora 
 | Herramienta | Qué comprueba |
 | --- | --- |
 | `seo-gate` | Por página: título y meta descripción (presencia, rango de longitud, sin cortar con puntos suspensivos), un solo `rel=canonical` (https absoluto), exactamente un `<h1>`, `lang`, imágenes con `alt`, JSON-LD con JSON válido; en todo el sitio: títulos y descripciones duplicados. |
-| `llms-txt` | `generate` crea un `llms.txt` con el título y la descripción de cada página construida, o `check` valida un archivo existente contra el formato. |
+| `link-preview` | Por qué un enlace compartido sale sin título o sin imagen en WhatsApp: `og:title`, `og:description`, `og:url` y `og:image`, y el peso y el tamaño de la imagen. |
+| `llms-txt` | `generate` crea un `llms.txt` con el título y la descripción de cada página que tiene título y se puede indexar, o `check` valida un archivo existente contra el formato. |
 | `ai-readiness` | `robots.txt` (acceso de rastreadores con nombre, línea `Sitemap`), `sitemap.xml`, formato de `llms.txt` y JSON-LD bien formado (propiedades requeridas por tipo). |
 | `a11y-gate` | [axe-core](https://github.com/dequelabs/axe-core) en cada página, salvo el contraste de color, que necesita un navegador real. Su `--self-test` demuestra que la compuerta falla ante una página con defectos sembrados. |
 | `contrast` | Razón de contraste WCAG de dos colores que escribes tú, AA o AAA, texto normal o grande. No lee tus páginas. |
@@ -59,7 +70,7 @@ git clone https://github.com/mateopinto56-go/web-release-gates.git && cd web-rel
 node bin/seo-gate.js /ruta/a/tu-sitio/dist
 ```
 
-Tres dependencias: `parse5`, para las cuatro herramientas que leen tus páginas, y `axe-core` y `jsdom`, solo para `a11y-gate`.
+Tres dependencias: `parse5`, para las cinco herramientas que leen tus páginas, y `axe-core` y `jsdom`, solo para `a11y-gate`.
 
 Cada versión se publica también en GitHub Packages. El registro pide iniciar sesión incluso para paquetes públicos: usa tu usuario de GitHub y, como contraseña, un token personal (classic) con `read:packages` ([documentación de GitHub](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry)).
 
@@ -94,6 +105,7 @@ node bin/contrast.js "#767676" "#ffffff" --level AA
 
 ```text
 seo-gate DIR|URL [--config gate.json] [--json]
+link-preview DIR|URL [--json]
 llms-txt generate DIR --site-url URL --name NAME [--summary TEXT] [--optional /prefix]... [--out FILE]
 llms-txt check FILE
 ai-readiness DIR [--require-llms] [--crawlers A,B] [--json]
@@ -112,7 +124,11 @@ contrast FG BG [--level AA|AAA] [--large]
 
 Códigos de salida: `0` pasa, `1` hay problemas, `2` error de uso, o un archivo, una carpeta o una dirección que no se puede leer, o un archivo que no se puede escribir. Una opción que no existe o un argumento de más sale con `2`; un nombre desconocido dentro de `--config` solo avisa. Úsalos como pasos de CI.
 
-`ai-readiness` falla (`1`) cuando `robots.txt` bloquea a todos los rastreadores, `sitemap.xml` o `sitemap-index.xml` no empieza y acaba como un sitemap (o como un canal RSS o Atom), `llms.txt` no es válido o un bloque JSON-LD está mal. Un `Product` sin `review`, `aggregateRating` ni `offers` es un bloque mal; si tiene `@id`, `isVariantOf` o `inProductGroupWithID`, pueden estar en otro sitio y solo es un aviso. De una variante con página propia aquí basta su `url`. Un `Product` dentro de otro elemento (que no esté directamente en `@graph`) no se comprueba para esto. `ai-readiness` también solo avisa, y sale con `0`, cuando falta `robots.txt`, su línea `Sitemap`, el sitemap o `llms.txt`; con `--require-llms`, que falte `llms.txt` es un fallo. El acceso de cada rastreador con nombre solo se informa. Una carpeta sin páginas HTML sale con `2`.
+- `ai-readiness` falla (`1`) cuando el grupo `User-agent: *` de `robots.txt` lleva `Disallow: /`, aunque otras reglas dejen entrar a algún rastreador o a alguna página, `sitemap.xml` o `sitemap-index.xml` no empieza y acaba como un sitemap (o como un canal RSS o Atom), `llms.txt` no es válido o un bloque JSON-LD está mal.
+- Un `Product` sin `review`, `aggregateRating` ni `offers` es un bloque mal; si tiene `@id`, `isVariantOf` o `inProductGroupWithID`, pueden estar en otro sitio y solo es un aviso.
+- De una variante con página propia aquí basta su `url`. En un `Product` dentro de otro elemento (que no esté directamente en `@graph`) no se comprueba si lleva `review`, `aggregateRating` u `offers`.
+- `ai-readiness` también solo avisa, y sale con `0`, cuando falta `robots.txt`, su línea `Sitemap`, el sitemap o `llms.txt`; con `--require-llms`, que falte `llms.txt` es un fallo.
+- El acceso de cada rastreador con nombre solo se informa. Una carpeta sin páginas HTML sale con `2`.
 
 ## Reglas y fuentes
 
@@ -129,7 +145,10 @@ Estas son las fuentes. Los límites de longitud, el `<h1>` único y el aviso de 
 
 ## Límites
 
-Estas compuertas comprueban el formato y unas reglas fijas. No predicen posicionamiento, citas ni experiencia de usuario, y no revisan Open Graph ni otras etiquetas para redes sociales. El HTML se lee con `parse5`, que sigue el estándar de HTML, y los scripts no se ejecutan: el texto dentro de un `<script>` o de un comentario no es parte de la página, y tampoco lo que añadiría un script. `seo-gate` comprueba las imágenes y los títulos dentro de un `<select>`, porque Chrome actual los muestra; `a11y-gate` no los ve. `a11y-gate` corre en jsdom, que no tiene motor de maquetación: allí el contraste de color está desactivado y otras reglas que necesitan renderizado pueden no avisar de nada (usa `contrast` para pares de colores conocidos y un navegador real para el resto), y no sustituye la revisión manual con teclado y lector de pantalla.
+- Estas compuertas comprueban el formato y unas reglas fijas. No predicen posicionamiento, citas ni experiencia de usuario, y no revisan Open Graph ni otras etiquetas para redes sociales.
+- El HTML se lee con `parse5`, que sigue el estándar de HTML, y los scripts no se ejecutan: el texto dentro de un `<script>` o de un comentario no es parte de la página, y tampoco lo que añadiría un script.
+- `seo-gate` comprueba las imágenes y los títulos dentro de un `<select>`, porque Chrome actual los muestra; `a11y-gate` no los ve.
+- `a11y-gate` corre en jsdom, que no tiene motor de maquetación: allí el contraste de color está desactivado y otras reglas que necesitan renderizado pueden no avisar de nada (usa `contrast` para pares de colores conocidos y un navegador real para el resto), y no sustituye la revisión manual con teclado y lector de pantalla.
 
 ## También en este repositorio
 

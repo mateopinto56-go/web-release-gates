@@ -24,6 +24,16 @@ It only reads, and exits with 1 if a page has a problem. It does not run scripts
 
 Or [paste one page in your browser](https://mateopinto56-go.github.io/web-release-gates/try/), with nothing to install. The page of the picture is in `examples/before`, and the corrected one in `examples/after`. The photo of the bread is [from Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bread_at_L%27Appartement_4F.jpg), CC0.
 
+## No picture when you share your link in WhatsApp?
+
+`link-preview` compares a page with [the list that Meta publishes](https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/): the four `og:` tags inside `<head>` and in the first 300 KB, and a picture with a whole address, under 600 KB, at least 300 pixels wide and at most 4 times as wide as it is high.
+
+```sh
+npx -y --allow-git=root --package=github:mateopinto56-go/web-release-gates link-preview https://mateopinto56-go.github.io/web-release-gates/bakery/
+```
+
+Or [paste your page in the browser](https://mateopinto56-go.github.io/web-release-gates/link-preview/). It also reads a folder before you publish it, and measures the pictures that are in it. It leaves out the 404 page and the pages that only send you to another address.
+
 ## It found problems in our own pages
 
 On 30 December 2026 we gave `seo-gate` our own 19 pages, and 17 failed. This is one of them, [the page of media-qa](https://mateopinto56-go.github.io/media-qa/), before and after:
@@ -37,7 +47,8 @@ Nobody had noticed, because you do not see these problems by looking at the page
 | Tool | What it checks |
 | --- | --- |
 | `seo-gate` | Per page: title and meta description (presence, length range, not cut off with an ellipsis), one `rel=canonical` (absolute https), exactly one `<h1>`, `lang`, images with `alt`, JSON-LD is valid JSON; across the site: duplicate titles and descriptions. |
-| `llms-txt` | `generate` an `llms.txt` from the title and description of every built page, or `check` an existing file against the format. |
+| `link-preview` | Why a shared link has no title or no picture in WhatsApp: `og:title`, `og:description`, `og:url` and `og:image`, and the weight and size of the picture. |
+| `llms-txt` | `generate` an `llms.txt` from the title and description of every page that has a title and may be indexed, or `check` an existing file against the format. |
 | `ai-readiness` | `robots.txt` (access of named crawlers, `Sitemap` line), `sitemap.xml`, `llms.txt` format, and JSON-LD well-formedness (required properties per type). |
 | `a11y-gate` | [axe-core](https://github.com/dequelabs/axe-core) on every page, except color contrast, which needs a real browser. Its `--self-test` proves that the gate fails on a page with seeded defects. |
 | `contrast` | WCAG contrast ratio of two colors that you type, AA or AAA, normal or large text. It does not read your pages. |
@@ -59,7 +70,7 @@ git clone https://github.com/mateopinto56-go/web-release-gates.git && cd web-rel
 node bin/seo-gate.js /path/to/your-site/dist
 ```
 
-Three dependencies: `parse5`, for the four tools that read your pages, and `axe-core` and `jsdom`, only for `a11y-gate`.
+Three dependencies: `parse5`, for the five tools that read your pages, and `axe-core` and `jsdom`, only for `a11y-gate`.
 
 Releases are also published to GitHub Packages. The registry asks you to log in even for public packages: use your GitHub username and a personal access token (classic) with `read:packages` as the password ([GitHub docs](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry)).
 
@@ -94,6 +105,7 @@ node bin/contrast.js "#767676" "#ffffff" --level AA
 
 ```text
 seo-gate DIR|URL [--config gate.json] [--json]
+link-preview DIR|URL [--json]
 llms-txt generate DIR --site-url URL --name NAME [--summary TEXT] [--optional /prefix]... [--out FILE]
 llms-txt check FILE
 ai-readiness DIR [--require-llms] [--crawlers A,B] [--json]
@@ -112,7 +124,11 @@ contrast FG BG [--level AA|AAA] [--large]
 
 Exit codes: `0` passed, `1` problems found, `2` usage error, or a file, folder or address that cannot be read, or a file that cannot be written. Unknown options and extra arguments exit with `2`; unknown names inside `--config` only warn. Use them as CI steps.
 
-`ai-readiness` fails (`1`) when `robots.txt` blocks all crawlers, `sitemap.xml` or `sitemap-index.xml` does not begin and end like a sitemap (or an RSS or Atom feed), `llms.txt` is not valid or a JSON-LD block is wrong. A `Product` with none of `review`, `aggregateRating` and `offers` is a wrong block; if it has an `@id`, `isVariantOf` or `inProductGroupWithID`, those may be elsewhere, so it is only a warning. A variant that has its own page can be just its `url` here. A `Product` inside another item (not directly in `@graph`) is not checked for this. `ai-readiness` also only warns, and still exits with `0`, when `robots.txt`, its `Sitemap` line, the sitemap or `llms.txt` is missing; with `--require-llms`, a missing `llms.txt` is a failure. The access of each named crawler is only reported. A folder with no HTML pages exits with `2`.
+- `ai-readiness` fails (`1`) when the `User-agent: *` group of `robots.txt` has `Disallow: /`, even if other rules let some crawlers or pages in, `sitemap.xml` or `sitemap-index.xml` does not begin and end like a sitemap (or an RSS or Atom feed), `llms.txt` is not valid or a JSON-LD block is wrong.
+- A `Product` with none of `review`, `aggregateRating` and `offers` is a wrong block; if it has an `@id`, `isVariantOf` or `inProductGroupWithID`, those may be elsewhere, so it is only a warning.
+- A variant that has its own page can be just its `url` here. A `Product` inside another item (not directly in `@graph`) is not checked for `review`, `aggregateRating` or `offers`.
+- `ai-readiness` also only warns, and still exits with `0`, when `robots.txt`, its `Sitemap` line, the sitemap or `llms.txt` is missing; with `--require-llms`, a missing `llms.txt` is a failure.
+- The access of each named crawler is only reported. A folder with no HTML pages exits with `2`.
 
 ## Rules and sources
 
@@ -129,7 +145,10 @@ The sources follow. The length limits, the single `<h1>` and the ellipsis check 
 
 ## Limits
 
-These gates check format and a fixed set of rules. They do not predict rankings, citations or user experience, and they do not check Open Graph or other social tags. The HTML is read with `parse5`, which follows the HTML standard, and scripts do not run: text inside a `<script>` or a comment is not part of the page, and neither is what a script would add. `seo-gate` checks images and headings inside a `<select>`, because current Chrome shows them; `a11y-gate` does not see them. `a11y-gate` runs in jsdom, which has no layout: color-contrast is disabled there, and other rules that need rendering may not report anything (use `contrast` for known color pairs and a real browser for the rest), and it does not replace manual review with a keyboard and a screen reader.
+- These gates check format and a fixed set of rules. They do not predict rankings, citations or user experience, and they do not check Open Graph or other social tags.
+- The HTML is read with `parse5`, which follows the HTML standard, and scripts do not run: text inside a `<script>` or a comment is not part of the page, and neither is what a script would add.
+- `seo-gate` checks images and headings inside a `<select>`, because current Chrome shows them; `a11y-gate` does not see them.
+- `a11y-gate` runs in jsdom, which has no layout: color-contrast is disabled there, and other rules that need rendering may not report anything (use `contrast` for known color pairs and a real browser for the rest), and it does not replace manual review with a keyboard and a screen reader.
 
 ## Also in this repository
 
