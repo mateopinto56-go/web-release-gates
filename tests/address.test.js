@@ -30,7 +30,7 @@ const PAGES = {
   "/noindex-googlebot": [200, "text/html", file("after").toString().replace("<title>", '<meta name="googlebot" content="noindex"><title>')],
   "/noindex-header": [200, "text/html", file("after"), { "x-robots-tag": "unavailable_after: Wed, 25 Jun 2030 15:00:00 PST, NoIndex" }],
   "/noindex-google": [200, "text/html", file("after"), { "x-robots-tag": "otherbot: nofollow, googlebot: none" }],
-  "/other-robot": [200, "text/html", file("after"), { "x-robots-tag": "max-image-preview:none, unavailable_after: 25 Jun 2030 15:00:00 PST, otherbot: nofollow, noindex" }],
+  "/other-robot": [200, "text/html", file("after"), { "x-robots-tag": "max-image-preview:none, unavailable_after: 25 Jun 2030 15:00:00 PST, archive.org_bot: nofollow, noindex" }],
   "/jump": [200, "text/html", '<!doctype html><title>Moved</title><meta http-equiv="refresh" content="0; url=/good">'],
   "/data": [200, "application/json", "{}"],
   "/private": [403, "text/html", file("after")],
