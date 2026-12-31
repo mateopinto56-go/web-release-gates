@@ -13,3 +13,4 @@ tbody span:not(.bar) { display: block; color: #4b535b; font-size: .875rem; font-
 .edu { width: 69.9% }
 .com { width: 63.2% }
 @media (forced-colors: active) { .bar { outline: 1px solid } .bar i { background: CanvasText; forced-color-adjust: none } }
+.pair { max-width: 40rem }
