@@ -79,6 +79,19 @@ test("our policy goes before the page, also when a form in it takes the name of 
   assert.equal(document.querySelector("html").lang, "es");
 });
 
+test("an odd page is read too, and a page hidden in its own tag", async () => {
+  for (const odd of ["<svg><template><script>1</script></template></svg>", "<math><template></template></math>", '<template><svg><template><link rel="preconnect" href="https://example.com"></template></svg></template>', '<svg><style>a{}</style><a href="b.pdf"></a><video></video></svg>', '<form name="style"><input name="content"><input name="closest"></form>'])
+    assert.ok((await check(page(`${good}<img src="a.jpg">${odd}`)))[0].fix.length, odd);
+  assert.equal((await check('<!doctype html><html lang="es"><title>A</title><frameset><frame src="a.html"></frameset></html>')).length, 9);
+  const hidden = page(`${good}<img src="a.jpg">`).replace("<body>", '<body style="color: red; display: none !important; visibility: hidden !important">');
+  assert.equal(clean(root(hidden)).querySelector("body").getAttribute("style"), "color: red;");
+});
+
+test("a <li> of a list with another role says so", async () => {
+  const [, , , d] = await check(page(`${good}<ul role="tablist"><li><button role="tab">Pagos</button></li></ul>`));
+  assert.ok(d.fix.some((f) => f.text === rules.listitem[1]));
+});
+
 test("the same fault twice is one line with its count", async () => {
   const [a] = await check(page(`${good}<img src="a.jpg"><img src="b.jpg">`));
   assert.deepEqual(a.fix.map((f) => f.html.length), [2]);

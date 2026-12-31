@@ -2,6 +2,10 @@
 
 What changed in each release, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
+## [v0.12.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.12.0) - 2026-12-31
+
+- New: [the nine questions about web accessibility of the ITA](https://mateopinto56-go.github.io/web-release-gates/accesibilidad-ita/), a page in Spanish for the public bodies of Colombia, which answer them every year. It reads the HTML you paste with axe-core and says, for each question, what to correct and what a person has to look at.
+
 ## [v0.11.0](https://github.com/mateopinto56-go/web-release-gates/releases/tag/v0.11.0) - 2026-12-31
 
 - `seo-gate` warns when the page of an address asks search engines not to show it, with `noindex` in `<meta name="robots">`, in `<meta name="googlebot">` or in the `X-Robots-Tag` header. Before, it checked that page and did not say it.
@@ -12,7 +16,6 @@ What changed in each release, newest first. Versions follow [Semantic Versioning
 - New: [the page to check a link, in Spanish](https://mateopinto56-go.github.io/web-release-gates/link-preview/es/).
 - New: [why a site is not in Google](https://mateopinto56-go.github.io/web-release-gates/no-aparece-en-google/), a page in Spanish that also reads the HTML you paste.
 - New: [how many of the most visited sites in Colombia have a problem with the picture that WhatsApp shows](https://mateopinto56-go.github.io/web-release-gates/estudio-colombia/), a study in Spanish with its data and its method.
-- New: [the nine questions about web accessibility of the ITA](https://mateopinto56-go.github.io/web-release-gates/accesibilidad-ita/), a page in Spanish for the public bodies of Colombia, which answer them every year. It reads the HTML you paste with axe-core and says, for each question, what to correct and what a person has to look at.
 - The pages to try a tool select their example at the first click, and say so when what you paste is not HTML.
 - `node scripts/shared-links.js FILE` counts the domains of a list, one in each line, instead of the pages that people were sharing that day.
 

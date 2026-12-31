@@ -115,9 +115,11 @@ export function clean(root) {
   const copy = root.cloneNode(true);
   const sweep = (part) => {
     for (const e of part.querySelectorAll("script, noscript, base, link, meta[http-equiv]")) e.remove();
-    for (const t of part.querySelectorAll("template")) sweep(t.content); // with shadowrootmode, what it has inside is on the page
+    for (const t of part.querySelectorAll("template")) if (t.content) sweep(t.content); // with shadowrootmode, what it has inside is on the page; in an <svg> it is only a name
   };
   sweep(copy);
+  // In the tag itself, "display: none !important" wins over the layer that framed() adds
+  for (const e of [copy, copy.querySelector("body")]) for (const p of ["display", "visibility"]) if (e?.style.getPropertyPriority(p)) e.style.removeProperty(p);
   return copy;
 }
 
