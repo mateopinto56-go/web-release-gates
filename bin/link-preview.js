@@ -25,9 +25,9 @@ function localPicture(dir, page, address) {
     if (new URL(own).host !== picture.host || place === undefined) continue;
     const prefix = home.slice(0, home.length - place.length);
     if (!path.startsWith(`${prefix}/`)) continue; // the same host, but another site
-    const file = join(dir, path.slice(prefix.length));
-    if (relative(dir, file).startsWith("..")) return null;
-    return [file, file.normalize("NFD")].find((f) => existsSync(f) && statSync(f).isFile()) ?? null;
+    // the second one: a home page that is a copy of /en/ and gives the address of /en/
+    return [path.slice(prefix.length), path].flatMap((p) => [join(dir, p), join(dir, p).normalize("NFD")])
+      .find((f) => !relative(dir, f).startsWith("..") && existsSync(f) && statSync(f).isFile()) ?? null;
   }
   return undefined;
 }

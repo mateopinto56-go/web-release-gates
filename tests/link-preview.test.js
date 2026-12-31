@@ -6,7 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ROOT, mkdtempSync } from "./tmp.js";
-import { imageSize } from "../lib/share.js";
+import { checkImage, imageSize } from "../lib/share.js";
 
 const run = (...args) => new Promise((done) => {
   const p = spawn(process.execPath, [join(ROOT, "bin/link-preview.js"), ...args]);
@@ -17,7 +17,7 @@ const run = (...args) => new Promise((done) => {
 const tmp = () => mkdtempSync(join(tmpdir(), "wrg-"));
 const png = (w, h, bytes = 100) => {
   const b = Buffer.alloc(bytes);
-  b.write("\x89PNG\r\n\x1a\n", "latin1"); b.writeUInt32BE(13, 8); b.write("IHDR", 12); b.writeUInt32BE(w, 16); b.writeUInt32BE(h, 20);
+  b.write("\x89PNG\r\n\x1a\n", "latin1"); b.writeUInt32BE(13, 8); b.write("IHDR", 12); b.writeUInt32BE(w, 16); b.writeUInt32BE(h, 20); b.write("IEND", bytes - 8);
   return b;
 };
 const tags = (over = {}) => Object.entries({ "og:title": "A", "og:description": "B", "og:url": "https://site.test/docs/", "og:image": "https://site.test/docs/og.png", ...over })
@@ -48,6 +48,9 @@ for (const [name, head, body, files, says] of [
   ["an empty file", tags(), "", { "og.png": "" }, "[og:image] the picture is an empty file"],
   ["a text with the name of a picture", tags(), "", { "og.png": "hello" }, "[og:image] the file is not a picture, or it is cut short"],
   ["a picture cut short", tags(), "", { "og.png": png(1200, 630).subarray(0, 18) }, "[og:image] the file is not a picture, or it is cut short"],
+  ["a picture with its size but without its end", tags(), "", { "og.png": png(1200, 630).subarray(0, 60) }, "[og:image] the file is not a picture, or it is cut short"],
+  ["a WebP cut short", tags(), "", { "og.png": readFileSync(join(ROOT, "docs/seo-gate.webp")).subarray(0, 5000) }, "[og:image] the file is not a picture, or it is cut short"],
+  ["a JPEG cut short", tags(), "", { "og.png": Buffer.from([0xff, 0xd8, 0xff, 0xc0, 0, 11, 8, 2, 0x76, 4, 0xb0, 1, 1, 0x11, 0, 0xff, 0xda, 0, 8, 1, 2, 3]) }, "[og:image] the file is not a picture, or it is cut short"],
   ["a picture outside the folder", tags({ "og:image": "https://site.test/docs/..%2f..%2fetc%2fhosts" }), "", {}, "is not in the folder"],
   ["a picture that is not in the folder", tags(), "", {}, '"https://site.test/docs/og.png" is not in the folder'],
   ["a heavy picture", tags(), "", { "og.png": png(1200, 630, 600_000) }, "the picture weighs 600 KB: it must be under 600 KB"],
@@ -70,6 +73,18 @@ test("finds the picture when the address of the page is written in another way",
   assert.deepEqual([r.code, r.out], [0, "OK: 8 page(s) checked\n"]);
 });
 
+test("a home page that is a copy of /en/ and gives its address", async () => {
+  const dir = site(page(tags({ "og:url": "https://site.test/en/", "og:image": "https://site.test/en/og.png" })), { "en/og.png": png(1200, 630) });
+  const r = await run(dir);
+  assert.deepEqual([r.code, r.out], [0, "OK: 1 page(s) checked\n"]);
+});
+
+test("whole pictures made by other programs are not taken for cut ones", () => {
+  assert.deepEqual(checkImage(readFileSync(join(ROOT, "docs/seo-gate.webp"))).problems.filter((p) => /cut short/.test(p.message)), []);
+  const jpeg = Uint8Array.from([0xff, 0xd8, 0xff, 0xc0, 0, 11, 8, 2, 0x76, 4, 0xb0, 1, 1, 0x11, 0, 0xff, 0xda, 0, 8, 1, 2, 3, 0xff, 0xd9]);
+  assert.deepEqual(checkImage(jpeg), { problems: [], measured: true });
+});
+
 test("a page whose og:url is another page's address: the picture is not measured, and that is said", async () => {
   const dir = site(page(tags()), { "og.png": png(1200, 630) });
   writeFileSync(join(dir, "about.html"), page(tags({ "og:image": "https://site.test/docs/none.png" })));
@@ -77,8 +92,8 @@ test("a page whose og:url is another page's address: the picture is not measured
   assert.deepEqual([r.code, r.out], [0, "OK: 2 page(s) checked, 1 picture(s) that may be on another site not measured: check them with their page's address\n"]);
 });
 
-test("SVG and AVIF: the size is not read, and that is said", async () => {
-  for (const data of ['<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>', Buffer.from("\0\0\0\x20ftypavif", "latin1")]) {
+test("SVG, AVIF and BMP: the size is not read, and that is said", async () => {
+  for (const data of ['<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>', Buffer.from("\0\0\0\x20ftypavif", "latin1"), Buffer.from("BM\x46\0\0\0\0\0\0\0\x36\0", "latin1")]) {
     const r = await run(site(page(tags()), { "og.png": data }));
     assert.deepEqual([r.code, r.out], [0, "OK: 1 page(s) checked, 1 picture(s) with a size that this tool does not read, such as SVG or AVIF\n"]);
   }
