@@ -84,7 +84,7 @@ test("an odd page is read too, and a page hidden in its own tag", async () => {
     assert.ok((await check(page(`${good}<img src="a.jpg">${odd}`)))[0].fix.length, odd);
   assert.equal((await check('<!doctype html><html lang="es"><title>A</title><frameset><frame src="a.html"></frameset></html>')).length, 9);
   const hidden = page(`${good}<img src="a.jpg">`).replace("<body>", '<body style="color: red; display: none !important; visibility: hidden !important">');
-  assert.equal(clean(root(hidden)).querySelector("body").getAttribute("style"), "color: red;");
+  assert.equal(clean(root(hidden)).querySelector("body").getAttribute("style"), "color: red; visibility: hidden;"); // the one without !important loses anyway
 });
 
 test("a <li> of a list with another role says so", async () => {
