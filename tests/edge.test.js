@@ -29,6 +29,7 @@ test("the same properties are still required elsewhere", () => {
   assert.ok(ld({ "@type": "Review", reviewRating: {}, author: "A" }).some((p) => /itemReviewed/.test(p)));
   assert.ok(ld({ "@type": "FAQPage", mainEntity: [{ "@type": "Question", name: "Q", suggestedAnswer: { "@type": "Answer", text: "A" } }] }).some((p) => /acceptedAnswer/.test(p)));
   assert.ok(ld({ "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, item: "https://example.com/" }] }).some((p) => /"name"/.test(p)));
+  assert.ok(ld({ "@type": "QAPage", mainEntity: { "@type": "Question", suggestedAnswer: { "@type": "Answer", text: "A" } } }).some((p) => /"name"/.test(p)));
 });
 
 // Shortened from the complete examples in https://developers.google.com/search/docs/appearance/structured-data

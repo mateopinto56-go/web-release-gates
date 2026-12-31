@@ -386,6 +386,7 @@ test("a11y-gate validates --min-impact and accepts case-insensitive values", asy
   assert.equal(cli("a11y-gate", moderateOnly, "--min-impact").status, 2);
   await assert.rejects(() => auditA11y(page(), { minImpact: "high" }), RangeError);
   await assert.rejects(() => auditA11y(page(), { minImpact: null }), RangeError);
+  assert.ok((await auditA11y("<main><h1>One</h1></main>", { minImpact: "minor" })).length > 0); // the lowest one is valid
 });
 
 test("parsePage and seo-gate ignore HTML comments when counting h1 and images", () => {

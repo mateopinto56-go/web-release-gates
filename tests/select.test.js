@@ -9,6 +9,7 @@ test("images and headings inside a <select> are checked, as current browsers sho
 });
 
 test("a <select> that is never closed does not hide the rest of the page", () => {
+  assert.deepEqual(read("<select><h1>One"), { h1: 1, imagesWithoutAlt: 0 });
   assert.deepEqual(read('<h1>One</h1><select><option>Spain<div><h1>Two</h1><img src="big.png"></div><p><img src="last.png">'), { h1: 2, imagesWithoutAlt: 2 });
 });
 
