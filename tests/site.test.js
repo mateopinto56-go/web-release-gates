@@ -107,6 +107,11 @@ test("a sitemap whose names have a prefix is read, and a feed gets a warning", a
   assert.deepEqual(await gate(base, "--site"), { status: 0, stdout: "OK: 2 page(s) checked\n", stderr: "warning: /feed.xml is a feed, RSS or Atom, and its pages were not read\n" });
 });
 
+test("a sitemap that mixes names with and without a prefix is read, and one that gives no address gets a warning", async () => {
+  const { base } = await serve((base) => ({ "/": page("everything"), "/bread": page("bread"), "/sitemap.xml": index(`${base}/mixed.xml`, `${base}/none.xml`), "/none.xml": map(), "/mixed.xml": map(`${base}/`, `${base}/bread`).replace("<urlset", '<sm:urlset xmlns:sm="http://www.sitemaps.org/schemas/sitemap/0.9"').replace("</urlset>", "</sm:urlset>") }));
+  assert.deepEqual(await gate(base, "--site"), { status: 0, stdout: "OK: 2 page(s) checked\n", stderr: "warning: no address was found in /none.xml\n" });
+});
+
 test("a sitemap that opens no page of the site is exit 2, not OK with 0 pages", async () => {
   const { base } = await serve((base) => ({ "/": page("everything"), "/menu.pdf": [200, { "content-type": "application/pdf" }, "%PDF"], "/away": [302, { location: `${base.replace("127.0.0.1", "localhost")}/` }, ""], "/sitemap.xml": map(`${base}/menu.pdf`, `${base}/away`) }));
   assert.deepEqual(await gate(base, "--site"), { status: 2, stdout: "", stderr: `cannot read ${base}: no address in its sitemap opens a page of this site. Give the folder of the site instead\n` });
