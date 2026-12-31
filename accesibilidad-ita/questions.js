@@ -87,54 +87,15 @@ export const leftOut = {
   "video-caption": "it cannot decide without the video, facts() counts them",
 };
 
-const FILM = "video, iframe[src*='youtube'], iframe[src*='youtu.be'], iframe[src*='vimeo']";
-const SEARCH = "[type=search], [role=search], search, input[name=s], input[name=q], input[name*=busca i], input[name*=search i], input[id*=busca i], input[id*=search i], input[placeholder*=busca i], a[href*=buscador i]";
-const many = (n, one, more) => (n === 1 ? `1 ${one}` : `${n} ${more}`);
-const snip = (html) => html.replace(/\s+/g, " ").slice(0, 160);
-
-// What is read straight from the page: [question, "fix" or "see", the text, the elements]
-export function facts(root) {
-  const all = (css) => [...root.querySelectorAll(css)].filter((e) => !e.closest("noscript")); // nobody with JavaScript sees what is in <noscript>
-  const found = [], add = (letter, kind, text, list = []) => found.push({ letter, kind, text, html: list.map((e) => snip(e.outerHTML)) });
-  const films = all(FILM), bare = films.filter((v) => v.localName === "video" && !v.querySelector("track[kind=captions], track[kind=subtitles], track:not([kind])"));
-  if (films.length) add("b", "see", `Hay ${many(films.length, "video", "videos")}. ${bare.length ? "Alguno no trae archivo de subtítulos (<track>): mira si los lleva dentro." : "Mira que tengan subtítulos."}`);
-  if (!all(SEARCH).length) add("d", "see", "No encontré el buscador. Si lo tiene, mira que se llegue a él con el teclado.");
-  const loud = all("video[autoplay]:not([muted], [controls]), audio[autoplay]:not([muted], [controls])");
-  if (loud.length) add("g", "fix", "Algo puede sonar solo al abrir la página, sin un botón para pararlo. Quita autoplay o ponle controls.", loud);
-  const timed = all("meta[http-equiv=refresh i]").filter((m) => parseFloat(m.content) > 0);
-  if (timed.length) add("g", "fix", "La página se recarga o cambia sola, sin avisar. Quita esa línea.", timed);
-  const lang = root.lang.trim();
-  if (/^[a-z]{2,3}(-|$)/i.test(lang) && !/^es(-|$)/i.test(lang)) add("h", "fix", `La página dice que está en otro idioma (${lang}). Si está en español, escribe <html lang="es">.`);
-  const files = all("a[href]").filter((a) => /\.(pdf|docx?|xlsx?|pptx?)([?#]|$)/i.test(a.getAttribute("href")));
-  if (files.length) add("i", "see", `Hay ${many(files.length, "enlace a un documento", "enlaces a documentos")}. Aquí no se abren.`);
-  return found;
-}
-
-// The page without what could run or call other sites, ready for axe
-export function clean(root) {
-  const copy = root.cloneNode(true);
-  const sweep = (part) => {
-    for (const e of part.querySelectorAll("script, noscript, base, link, meta[http-equiv]")) e.remove();
-    for (const e of part.querySelectorAll("[srcdoc]")) e.removeAttribute("srcdoc"); // a page inside the page, with links of its own
-    for (const t of part.querySelectorAll("template")) if (t.content) sweep(t.content); // with shadowrootmode, what it has inside is on the page; in an <svg> it is only a name
-  };
-  sweep(copy);
-  // In the tag itself, "display: none !important" wins over the layer that framed() adds
-  for (const e of [copy, copy.querySelector("body")]) for (const p of ["display", "visibility"]) if (e?.style.getPropertyPriority(p)) e.style.removeProperty(p);
-  return copy;
-}
-
-// What goes in the frame. Our policy is the first thing in the text, before anything that was pasted, so nothing in the page can move it.
+// The first page of the frame, with nothing of what was pasted. inside.js reads that and puts it in the place of this page.
 // Some pages stay hidden until a script of theirs runs, and here it does not: axe would skip everything. The first layer wins over the !important in their styles
-export const framed = (root, here) => `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src ${here}">`
-  + `<script src="${here}axe/axe.min.js"></script><script src="${here}inside.js" data-ids="${Object.keys(rules).join(" ")}"></script><style>@layer{html,body{display:block!important;visibility:visible!important}}</style>${clean(root).outerHTML}`;
+export const framed = (here) => `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src ${here}">`
+  + `<style>@layer{html,body{display:block!important;visibility:visible!important}}</style><script src="${here}axe/axe.min.js"></script><script src="${here}inside.js"></script>`;
 
 // One entry for each question: { letter, ask, byHand, fix, see }
-export function report(violations, root) {
-  const found = facts(root);
-  for (const { id, nodes } of violations) {
+export function report({ found, violations }) {
+  for (const { id, html } of violations) {
     const [letter, text] = rules[id], same = found.find((f) => f.letter === letter && f.text === text);
-    const html = nodes.map((n) => snip(n.html));
     if (same) same.html.push(...html);
     else found.push({ letter, kind: "fix", text, html });
   }
