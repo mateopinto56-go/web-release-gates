@@ -90,7 +90,7 @@ npm install --save-dev --@mateopinto56-go:registry=https://npm.pkg.github.com @m
 ./node_modules/.bin/seo-gate dist
 ```
 
-Las otras herramientas están en la misma carpeta: `llms-txt`, `ai-readiness`, `a11y-gate` y `contrast`.
+Las otras herramientas están en la misma carpeta: `link-preview`, `llms-txt`, `ai-readiness`, `a11y-gate` y `contrast`.
 
 No uses `npx seo-gate`: si este paquete no está instalado en la carpeta actual, `npx` puede descargar de npmjs.com el paquete `seo-gate`, que es de otro autor y no tiene relación con este. Lo mismo pasa con `ai-readiness`, `a11y-gate` y `contrast`, que allí también son de otros autores.
 
@@ -155,7 +155,7 @@ Estas son las fuentes. Los límites de longitud, el `<h1>` único y el aviso de 
 
 ## Límites
 
-- Estas compuertas comprueban el formato y unas reglas fijas. No predicen posicionamiento, citas ni experiencia de usuario, y no revisan Open Graph ni otras etiquetas para redes sociales.
+- Estas compuertas comprueban el formato y unas reglas fijas. No predicen posicionamiento, citas ni experiencia de usuario, y solo `link-preview` lee Open Graph: las cuatro etiquetas que usa WhatsApp.
 - El HTML se lee con `parse5`, que sigue el estándar de HTML, y los scripts no se ejecutan: el texto dentro de un `<script>` o de un comentario no es parte de la página, y tampoco lo que añadiría un script.
 - `seo-gate` comprueba las imágenes y los títulos dentro de un `<select>`, porque Chrome actual los muestra; `a11y-gate` no los ve.
 - `a11y-gate` corre en jsdom, que no tiene motor de maquetación: allí el contraste de color está desactivado y otras reglas que necesitan renderizado pueden no avisar de nada (usa `contrast` para pares de colores conocidos y un navegador real para el resto), y no sustituye la revisión manual con teclado y lector de pantalla.

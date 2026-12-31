@@ -33,7 +33,7 @@ jobs:
           comment: "true"
 ```
 
-The same file is in [`examples/workflow.yml`](examples/workflow.yml).
+The same workflow, with comments in Spanish, is in [`examples/workflow.yml`](examples/workflow.yml).
 
 ## Inputs
 
@@ -61,6 +61,10 @@ The same file is in [`examples/workflow.yml`](examples/workflow.yml).
 | `noindex` | warning | `meta robots` with `noindex`/`none` (only when `production` is true) |
 
 Try it locally with the files in [`ejemplos/`](ejemplos/): `bueno.html` passes, `con-fallos.html` triggers most rules.
+
+```sh
+INPUT_PATH=ejemplos INPUT_COMMENT=false node src/index.js
+```
 
 ## Limits
 

@@ -82,7 +82,7 @@ npm install --save-dev --@mateopinto56-go:registry=https://npm.pkg.github.com @m
 ./node_modules/.bin/seo-gate dist
 ```
 
-The other tools are in the same folder: `llms-txt`, `ai-readiness`, `a11y-gate` and `contrast`.
+The other tools are in the same folder: `link-preview`, `llms-txt`, `ai-readiness`, `a11y-gate` and `contrast`.
 
 Do not use `npx seo-gate`: if this package is not installed in the current folder, `npx` can download the unrelated `seo-gate` package from npmjs.com. The same goes for `ai-readiness`, `a11y-gate` and `contrast`, which are also other authors' packages there.
 
@@ -147,7 +147,7 @@ The sources follow. The length limits, the single `<h1>` and the ellipsis check 
 
 ## Limits
 
-- These gates check format and a fixed set of rules. They do not predict rankings, citations or user experience, and they do not check Open Graph or other social tags.
+- These gates check format and a fixed set of rules. They do not predict rankings, citations or user experience, and only `link-preview` reads Open Graph: the four tags that WhatsApp uses.
 - The HTML is read with `parse5`, which follows the HTML standard, and scripts do not run: text inside a `<script>` or a comment is not part of the page, and neither is what a script would add.
 - `seo-gate` checks images and headings inside a `<select>`, because current Chrome shows them; `a11y-gate` does not see them.
 - `a11y-gate` runs in jsdom, which has no layout: color-contrast is disabled there, and other rules that need rendering may not report anything (use `contrast` for known color pairs and a real browser for the rest), and it does not replace manual review with a keyboard and a screen reader.
