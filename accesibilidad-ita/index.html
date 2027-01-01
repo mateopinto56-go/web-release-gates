@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Accesibilidad web del ITA: revisa tu página antes de firmar</title>
+<meta name="description" content="Las 9 preguntas de accesibilidad web del ITA (Resolución 1519 de 2020). Pega el código de tu página y mira qué hay que corregir y qué se mira a mano. Gratis.">
+<link rel="canonical" href="https://mateopinto56-go.github.io/web-release-gates/accesibilidad-ita/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CO">
+<meta property="og:title" content="Accesibilidad web del ITA: revisa tu página antes de firmar">
+<meta property="og:description" content="Pega el código y mira, pregunta por pregunta, qué hay que corregir.">
+<meta property="og:url" content="https://mateopinto56-go.github.io/web-release-gates/accesibilidad-ita/">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../try/try.css">
+<link rel="stylesheet" href="../link-preview/card.css">
+<link rel="stylesheet" href="ita.css">
+<script type="module" src="ita.js"></script>
+</head>
+<body>
+<main>
+<h1>Accesibilidad web del ITA: revisa tu página antes de firmar</h1>
+<p>Cada año, la Procuraduría les hace a las entidades públicas de Colombia nueve preguntas sobre la accesibilidad de su página. En siete pide enlazar un certificado de que se cumple, del representante legal o de otro responsable. Aquí ves qué hay que corregir antes.</p>
+<h2 id="revisa">Revisa una página</h2>
+<p>Borra el ejemplo y pega ahí el código de la tuya. No sale de tu navegador.</p>
+<form id="form">
+<label for="in">Código de la página (HTML)</label>
+<p class="note" id="how">En un computador, abre tu página, haz clic derecho en un espacio vacío, elige «Ver código fuente de la página» y copia todo.</p>
+<textarea id="in" aria-describedby="how" spellcheck="false" autocapitalize="off">&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;&lt;title&gt;Alcaldía de ejemplo&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;main&gt;
+&lt;h1&gt;Paga tu predial&lt;/h1&gt;
+&lt;img src="banner.jpg"&gt;
+&lt;p&gt;Número de cédula&lt;/p&gt;
+&lt;input type="text"&gt;
+&lt;a href="calendario.pdf"&gt;Fechas de pago&lt;/a&gt;
+&lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;</textarea>
+<button>Revisar la página</button>
+</form>
+<h3 id="whose">Resultado del ejemplo</h3>
+<p id="sum" role="status">Aquí sale la respuesta.</p>
+<ol id="out"></ol>
+<button type="button" id="copy" class="example" hidden>Copiar el resultado</button>
+<noscript><p>Esta página necesita JavaScript.</p></noscript>
+<h2>Casi 9 de cada 10 portadas tienen algo que corregir</h2>
+<p>El 31 de diciembre de 2026 revisamos así la portada de 162 entidades de Colombia, de las más visitadas. En 142 había algo en el código. Lo más común: enlaces sin texto (77), títulos que se saltan un nivel (65) y páginas que no dejan ampliar en el celular (39). <a href="https://github.com/mateopinto56-go/web-release-gates/blob/main/README.es.md#te-toca-llenar-el-ita">Cómo lo contamos</a>.</p>
+<h2>Lo que esta revisión no puede decir</h2>
+<p>Que tu página cumple. Lee el código, y muchas cosas solo las ve una persona. También lo advierte <a href="https://gobiernodigital.mintic.gov.co/692/articles-160770_Directrices_Accesibilidad_web.pdf">la guía de MinTIC</a>: pasar un validador automático no garantiza que la página sea accesible.</p>
+<ul>
+<li>Revisa una página cada vez. Empieza por la portada, un trámite y un formulario.</li>
+<li>No lee los archivos de estilos: un menú escondido puede salir como error aunque nadie lo vea.</li>
+<li>No revisa lo que la página esconde en su propio código, como un formulario que se abre con un botón.</li>
+<li>Si tu página se arma con JavaScript, el código fuente llega casi vacío. En ese caso, haz clic derecho, elige «Inspeccionar» y copia desde ahí la etiqueta <code>&lt;html&gt;</code>.</li>
+</ul>
+<h2>Quién lo llena y cuándo</h2>
+<p>Las entidades públicas, los partidos políticos y quienes prestan servicios públicos o manejan recursos públicos, según <a href="https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=56882">el artículo 5 de la Ley 1712 de 2014</a>. En 2026 se llenó <a href="https://www.procuraduria.gov.co/Documents/2026/6.%20Junio/Directiva%20No.%20011%20del%204%20de%20junio%20de%202026.pdf">en julio</a>, y la Procuraduría lo alargó <a href="https://www.procuraduria.gov.co/Documents/2026/7.%20Julio/Directiva%20014%20del%2031%20de%20julio%20de%202026.pdf">hasta el 31 de agosto</a>.</p>
+<p>Las preguntas son las del Anexo Técnico 1 de <a href="https://www.procuraduria.gov.co/Documents/2026/6.%20Junio/Matriz%20vigilancia%20del%20Cumplimiento%20Normativo%20de%20la%20Ley%201712%20de%202014%20-%20Versi%c3%b3n%202026.xlsx">la matriz de 2026</a>, que sigue <a href="https://normograma.mintic.gov.co/mintic/compilacion/docs/resolucion_mintic_1519_2020.htm">la Resolución 1519 de 2020</a>. Aquí están resumidas. Esta página no es de la Procuraduría ni de MinTIC.</p>
+<p>Los errores los busca <a href="https://github.com/dequelabs/axe-core" hreflang="en">axe-core</a>. Si tienes la carpeta de tu sitio, el programa <code>a11y-gate</code> la revisa entera con el mismo motor.</p>
+<p><a href="https://github.com/mateopinto56-go/web-release-gates/blob/main/README.es.md">web-release-gates en GitHub</a> · <a href="../no-aparece-en-google/">¿Por qué mi página web no aparece en Google?</a></p>
+</main>
+</body>
+</html>

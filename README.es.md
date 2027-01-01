@@ -42,7 +42,15 @@ Ese mismo día le dimos la portada de 1.000 webs colombianas. Pudo leer 703, y 4
 
 A veces es la propia página la que pide no salir, con `noindex`: es un ajuste que se pone mientras se construye la web y que se olvida quitar. `seo-gate` avisa si lo encuentra en la página de una dirección. También lo dice, sin instalar nada, [la página para revisarlo en el navegador](https://mateopinto56-go.github.io/web-release-gates/no-aparece-en-google/).
 
-El 31 de diciembre de 2026 revisamos así las mismas 1.000 portadas colombianas. Pudimos leer 705: 173 no tenían descripción, 10 no tenían título y 5 pedían no salir en los buscadores.
+El 31 de diciembre de 2026 revisamos así las mismas 1.000 portadas colombianas. Pudimos leer 705, dos más que para la foto: es una cuenta de una hora antes, y no todas las webs contestan siempre. De ellas, 173 no tenían descripción, 10 no tenían título y 5 pedían no salir en los buscadores.
+
+## ¿Te toca llenar el ITA?
+
+La Procuraduría les hace cada año a las entidades públicas de Colombia nueve preguntas sobre la accesibilidad de su página. [Aquí pegas el código de la tuya](https://mateopinto56-go.github.io/web-release-gates/accesibilidad-ita/) y ves, pregunta por pregunta, qué hay que corregir y qué hay que mirar a mano. No dice que cumples: eso ningún programa lo puede saber.
+
+Usa axe-core, como `a11y-gate`, y añade seis comprobaciones: el idioma que declara la página, los videos, los documentos, el buscador, si se recarga sola y si algo puede sonar solo.
+
+El 31 de diciembre de 2026 revisamos así las portadas `.gov.co` que hay entre esas mismas 1.000, que son 232. Pudimos leer 162, y 142 tenían algo que corregir en el código: 77 con enlaces sin texto, 65 con títulos que se saltan un nivel y 39 que no dejan ampliar en el celular. Las otras 70 no cuentan: 60 no se dejaron leer, 7 te mandan a otra dirección, piden comprobar que eres una persona o están casi vacías, y con 3 el programa no pudo. Como no se leen los archivos de estilos, alguno de esos errores puede estar en algo que no se ve.
 
 ## Encontró fallos en nuestras propias páginas
 
