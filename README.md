@@ -14,7 +14,13 @@ npx -y --allow-git=root github:mateopinto56-go/web-release-gates https://mateopi
 
 It checks [the page of the picture](https://mateopinto56-go.github.io/web-release-gates/bakery/) and finds the same four problems.
 
-Now put the address of your page. `http://localhost:3000` works too. To check a whole site before you publish it, give the folder of its built HTML instead. That also finds titles and descriptions that are repeated:
+Now put the address of your page. `http://localhost:3000` works too. If the site is already published, add `--site` and it checks all the pages in its sitemap. That also finds titles and descriptions that are repeated, and pages of the sitemap that do not open:
+
+```sh
+npx -y --allow-git=root github:mateopinto56-go/web-release-gates https://mateopinto56-go.github.io/web-release-gates/ --site
+```
+
+To check a whole site before you publish it, give the folder of its built HTML instead:
 
 ```sh
 npx -y --allow-git=root github:mateopinto56-go/web-release-gates dist
@@ -32,7 +38,7 @@ Or [paste one page in your browser](https://mateopinto56-go.github.io/web-releas
 npx -y --allow-git=root --package=github:mateopinto56-go/web-release-gates link-preview https://mateopinto56-go.github.io/web-release-gates/bakery/
 ```
 
-Or [paste your page in the browser](https://mateopinto56-go.github.io/web-release-gates/link-preview/). It also reads a folder before you publish it, and measures the pictures that are in it. It leaves out the 404 page and the pages that only send you to another address.
+Add `--site` to know which pages of a published site have a problem. Or [paste your page in the browser](https://mateopinto56-go.github.io/web-release-gates/link-preview/). It also reads a folder before you publish it, and measures the pictures that are in it. It leaves out the 404 page and the pages that only send you to another address.
 
 It happens a lot. On 31 December 2026 we gave it the pages that people were sharing on Hacker News, one for each site. It could read 307, and 110 of them had a problem with the picture: 77 had no `og:image`, and 33 had one that does not load or that the list does not accept, for example because it weighs too much. To count them again, run `npm ci && node scripts/shared-links.js` in a copy of this repository.
 
@@ -48,7 +54,7 @@ Nobody had noticed, because you do not see these problems by looking at the page
 
 | Tool | What it checks |
 | --- | --- |
-| `seo-gate` | Per page: title and meta description (presence, length range, not cut off with an ellipsis), one `rel=canonical` (absolute https), exactly one `<h1>`, `lang`, images with `alt`, JSON-LD is valid JSON; across the site: duplicate titles and descriptions. |
+| `seo-gate` | Per page: title and meta description (presence, length range, not cut off with an ellipsis), one `rel=canonical` (absolute https), exactly one `<h1>`, `lang`, images with `alt`, JSON-LD is valid JSON; across the site: duplicate titles and descriptions and, with `--site`, pages of the sitemap that do not open. |
 | `link-preview` | Why a shared link has no title or no picture in WhatsApp: `og:title`, `og:description`, `og:url` and `og:image`, and the weight and size of the picture. |
 | `llms-txt` | `generate` an `llms.txt` from the title and description of every page that has a title and may be indexed, or `check` an existing file against the format. |
 | `ai-readiness` | `robots.txt` (access of named crawlers, `Sitemap` line), `sitemap.xml`, `llms.txt` format, and JSON-LD well-formedness (required properties per type). |
@@ -106,8 +112,8 @@ node bin/contrast.js "#767676" "#ffffff" --level AA
 ## Options
 
 ```text
-seo-gate DIR|URL [--config gate.json] [--json]
-link-preview DIR|URL [--json]
+seo-gate DIR|URL [--site [--max N]] [--config gate.json] [--json]
+link-preview DIR|URL [--site [--max N]] [--json]
 llms-txt generate DIR --site-url URL --name NAME [--summary TEXT] [--optional /prefix]... [--out FILE]
 llms-txt check FILE
 ai-readiness DIR [--require-llms] [--crawlers A,B] [--json]
@@ -118,6 +124,7 @@ contrast FG BG [--level AA|AAA] [--large]
 
 - `--json` prints the result as JSON. An option can also be written as `--option=VALUE`.
 - With an address, `seo-gate` checks that one page as the server sends it, also if it is marked `noindex`. Then it gives a warning too, because search engines will not show that page: it looks at `<meta name="robots">`, `<meta name="googlebot">` and the `X-Robots-Tag` header. It follows the redirects of the server, but not the links of the page. Some sites answer 403 to programs: open the page, copy its HTML and [paste it in the browser version](https://mateopinto56-go.github.io/web-release-gates/try/).
+- With `--site`, `seo-gate` and `link-preview` read the sitemap that `robots.txt` names, or `sitemap.xml`, and up to 200 of its pages, four at a time; `--max` gives another number. For an address below the root that has its own `sitemap.xml`, as `https://example.com/docs/` can have, they read only that one. A warning says how many addresses of other sites they left out. A page that the sitemap lists and does not open is a problem. Both leave out the files that are not HTML and the pages that send you to another site; `seo-gate` also skips the pages marked `noindex`, and says how many it skipped. If the sitemap has only addresses of another site, as in a test copy, they read the same paths in the address you gave.
 - `seo-gate --config` changes only the values that your file names; the rest keep their defaults. `min` and `max` must be numbers. A name it does not know is ignored with a warning, and the exit code does not change: check the spelling.
 - In a folder, `seo-gate` skips three kinds of page and says how many: those marked `noindex`, the error page (a file called `404.html`, or `/404/index.html`) and those that only redirect (`<meta http-equiv="refresh">` with 0 seconds and an address). Set `"skipNoindex": false` in the configuration to check them all. `llms-txt generate` always leaves them out.
 - `llms-txt --optional` puts the pages whose path starts with that prefix in the `Optional` section. It can be repeated. Without `--out`, the text goes to the console. `--out` replaces the file if it exists, unless it is a page that it reads in `DIR` or a link to one: then it writes nothing and exits with `2`.
