@@ -101,6 +101,13 @@ test("un script termina en «</script foo=\"bar\">» y un comentario en «--!>»
   assert.ok(ids(BASE.replace("<h1>", '<!-- a --!><img src="a.png"><!-- b --><h1>')).includes("img-sin-alt"));
 });
 
+test("lo que viene detrás de un <template> o de un comentario vacío también se mira", () => {
+  for (const antes of ['<template><img src="t.png"></template>', "<template><template></template></template>", "<!---->", "<!-->", "<!--->"]) {
+    assert.deepEqual(ids(BASE.replace("<h1>", `${antes}<h1>`)), [], antes);
+    assert.deepEqual(ids(BASE.replace("<h1>", `${antes}<img src="a.png"><h1>`)), ["img-sin-alt"], antes);
+  }
+});
+
 test("un enlace sin cerrar también se mira", () => {
   assert.ok(ids(BASE.replace("</body>", '<a href="/x"></body>')).includes("enlace-sin-texto"));
 });

@@ -41,6 +41,13 @@
 </ul>
 <p>¿Tu página está hecha con Wix, WordPress.com o Shopify? No hace falta tocar el código. Así se cambia la foto <a href="https://support.wix.com/es/article/editor-de-wix-cambiar-la-ogimage">en Wix</a>, <a href="https://wordpress.com/es/support/imagenes-destacadas/">en WordPress.com</a> y <a href="https://help.shopify.com/es/manual/online-store/images/showing-social-media-thumbnail-images">en Shopify</a>. En un WordPress instalado por tu cuenta lo hace un plugin, como <a href="https://yoast.com/help/getting-open-graph-for-your-articles/" hreflang="en">Yoast SEO</a>.</p>
 <p>La lista es <a href="https://developers.facebook.com/documentation/business-messaging/whatsapp/link-previews/" hreflang="en">lo que pide Meta</a>, la dueña de WhatsApp. Para probarlo, escribe el link en un chat y no lo envíes todavía: si en 10 segundos no aparece la vista previa, falta algo.</p>
+<h2 id="vieja">Cambié la foto y sigue saliendo la vieja</h2>
+<ol>
+<li>Sube la foto nueva con otro nombre, por ejemplo <code>pan-2.jpg</code>, y pon su dirección entera en la línea de <code>og:image</code>. Meta guarda cada foto <a href="https://developers.facebook.com/documentation/sharing/webmasters/images" hreflang="en">por su dirección</a>: si el nombre no cambia, Facebook sigue enseñando la vieja.</li>
+<li>Escribe el link en un chat con <code>?v=2</code> al final y no lo envíes: <code>https://example.com/pan?v=2</code>. Suele bastar para que WhatsApp lea la página otra vez, aunque Meta no lo dice. Si ahí sale la foto nueva, tu página ya está bien.</li>
+<li>Para Facebook, pasa el link por <a href="https://developers.facebook.com/tools/debug/" hreflang="en">su depurador</a>, que vuelve a leer la página. Pide entrar con una cuenta de Facebook.</li>
+</ol>
+<p>Lo que ya compartiste en Facebook no cambia solo. Cuánto tiempo guarda WhatsApp una vista previa, Meta tampoco lo dice.</p>
 <h2 id="revisa">Mira qué le falta a tu página</h2>
 <p>Borra el ejemplo y pega ahí su código. Ni la página ni la foto salen de tu navegador.</p>
 <form id="form">
