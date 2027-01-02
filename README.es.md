@@ -131,7 +131,7 @@ node bin/contrast.js "#767676" "#ffffff" --level AA
 seo-gate DIR|URL [--site [--max N]] [--config gate.json] [--json]
 link-preview DIR|URL [--site [--max N]] [--json]
 llms-txt generate DIR --site-url URL --name NAME [--summary TEXT] [--optional /prefix]... [--out FILE]
-llms-txt check FILE
+llms-txt check FILE [--json]
 ai-readiness DIR [--require-llms] [--crawlers A,B] [--json]
 a11y-gate DIR [--min-impact serious|critical|moderate|minor] [--json]
 a11y-gate --self-test
