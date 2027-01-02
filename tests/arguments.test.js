@@ -32,6 +32,23 @@ function usageError(message, tool, ...args) {
 
 const GENERATE = ["--site-url", "https://example.com", "--name", "Example"];
 
+test("llms-txt check --json returns problems and preserves exit codes", () => {
+  const invalidFile = config("# Ex\n\n## Pages\n\n- broken\n");
+  const invalid = cli("llms-txt", "check", invalidFile, "--json");
+  assert.equal(invalid.status, 1, invalid.stderr);
+  assert.equal(invalid.stderr, "");
+  const invalidResult = JSON.parse(invalid.stdout);
+  assert.equal(invalidResult.problems.length, 1);
+  assert.match(invalidResult.problems[0], /^malformed link item in "Pages":/);
+
+  const validFile = config("# Ex\n\n## Pages\n\n- [Home](https://example.com/)\n");
+  const valid = cli("llms-txt", "check", validFile, "--json");
+  assert.equal(valid.status, 0, valid.stderr);
+  assert.equal(valid.stderr, "");
+  assert.deepEqual(JSON.parse(valid.stdout), { problems: [] });
+});
+
+
 test("an option that does not exist is a usage error that names it", () => {
   const d = site();
   const llms = config("# Ex\n\n## Pages\n\n- [Home](https://example.com/)\n");
@@ -41,6 +58,7 @@ test("an option that does not exist is a usage error that names it", () => {
   usageError(/--larg\b[^e][\s\S]*usage: contrast/, "contrast", "#000", "#fff", "--larg");
   usageError(/--sumary\b[\s\S]*usage: llms-txt/, "llms-txt", "generate", d, ...GENERATE, "--sumary=Text");
   usageError(/--strict\b[\s\S]*usage: llms-txt/, "llms-txt", "check", llms, "--strict");
+  usageError(/"--json"[\s\S]*usage: llms-txt/, "llms-txt", "generate", d, ...GENERATE, "--json");
   for (const tool of ["seo-gate", "ai-readiness", "a11y-gate"]) usageError(/--help\b[\s\S]*usage: /, tool, d, "--help");
 });
 
