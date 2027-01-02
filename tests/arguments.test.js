@@ -33,7 +33,7 @@ function usageError(message, tool, ...args) {
 const GENERATE = ["--site-url", "https://example.com", "--name", "Example"];
 
 test("llms-txt check --json returns problems and preserves exit codes", () => {
-  const invalidFile = config("# Ex\n\n## Pages\n\n- broken\n");
+  const invalidFile = config("# Ex\n\n## Pages\n\n- [Home](https://example.com/)\n- broken\n");
   const invalid = cli("llms-txt", "check", invalidFile, "--json");
   assert.equal(invalid.status, 1, invalid.stderr);
   assert.equal(invalid.stderr, "");
