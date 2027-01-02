@@ -279,6 +279,14 @@ test("contrast ratio matches known WCAG values", () => {
   assert.equal(cli("contrast", "red", "#fff").status, 2);
 });
 
+test("contrast reads rgb() with spaces, but not mixed separators or transparency", () => {
+  assert.deepEqual(passes("rgb(119 119 119)", "#fff"), passes("rgb(119, 119, 119)", "#fff"));
+  assert.deepEqual(passes("rgb(119 119 119)", "#fff"), { ratio: 4.47, need: 4.5, passed: false });
+  for (const color of ["rgb(119, 119 119)", "rgb(119 119, 119)", "rgb(0 0 0 / 50%)"]) {
+    assert.throws(() => passes(color, "#fff"), /unsupported color/, color);
+  }
+});
+
 test("robots parsing and crawler access", () => {
   const r = parseRobots("User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nDisallow: /\n\nSitemap: https://example.com/sitemap.xml\n");
   assert.equal(crawlerAccess(r, "GPTBot"), "blocked");
