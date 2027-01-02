@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // llms-txt generate DIR --site-url URL --name NAME [--summary TEXT] [--optional /prefix]... [--out FILE]
-// llms-txt check FILE
+// llms-txt check FILE [--json]
 // Options also accept --option=VALUE, which is how to pass a value that is itself the name of an option.
 // Builds llms.txt (https://llmstxt.org format) from the title and meta description of the built pages (the README says which ones are left out),
 // or validates an existing file against that format. Exit 0 ok, 1 invalid, 2 usage, read or write error.
@@ -11,7 +11,7 @@ import { main } from "../lib/args.js";
 import { generate, validate } from "../lib/llms.js";
 import { readPages } from "../lib/html.js";
 
-const USAGE = "usage: llms-txt generate DIR --site-url URL --name NAME [--summary TEXT] [--optional /prefix]... [--out FILE] | llms-txt check FILE";
+const USAGE = "usage: llms-txt generate DIR --site-url URL --name NAME [--summary TEXT] [--optional /prefix]... [--out FILE] | llms-txt check FILE [--json]";
 
 // The files are compared, not their names: --out can be a link, a relative path or the same name in capitals.
 function isPage(out, pages) {
@@ -29,7 +29,10 @@ export function run(argv) {
     const token = rest[i];
     const equals = token.indexOf("=");
     const key = equals > 0 ? token.slice(0, equals) : token;
-    // check takes only FILE
+    if (cmd === "check" && key === "--json" && equals < 0) {
+      options.set(key, true);
+      continue;
+    }
     if (cmd === "check" || !recognizedOptions.has(key)) {
       console.error(`unexpected argument ${JSON.stringify(token)}\n${USAGE}`);
       return 2;
@@ -58,9 +61,13 @@ export function run(argv) {
   const opt = (key) => options.get(key);
   if (cmd === "check" && target && existsSync(target)) {
     const problems = validate(readFileSync(target, "utf8"));
-    for (const p of problems) console.log("FAIL " + p);
-    if (problems.some((p) => p.startsWith("malformed"))) console.log('Under an H2, a list item is "- [name](address)" or "- [name](address): notes". Lists of notes go above the first H2.');
-    console.log(problems.length ? `${problems.length} problem(s)` : "OK: valid llms.txt");
+    if (options.has("--json")) {
+      console.log(JSON.stringify({ problems }, null, 2));
+    } else {
+      for (const p of problems) console.log("FAIL " + p);
+      if (problems.some((p) => p.startsWith("malformed"))) console.log('Under an H2, a list item is "- [name](address)" or "- [name](address): notes". Lists of notes go above the first H2.');
+      console.log(problems.length ? `${problems.length} problem(s)` : "OK: valid llms.txt");
+    }
     return problems.length ? 1 : 0;
   }
   if (cmd === "generate" && target && existsSync(target) && !invalidOptions && opt("--site-url") && opt("--name")) {
